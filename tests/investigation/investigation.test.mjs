@@ -62,3 +62,24 @@ test('investigate collect + writeInvestigationReport writes only to outputDir, r
     fs.rmSync(base, { recursive: true, force: true });
   }
 });
+
+test('writeInvestigationReport blocks outputDir inside workspace (direct, nested, missing, and symlink)', () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'ei-inv-confine-'));
+  try {
+    const ws = path.join(base, 'workspace');
+    fs.mkdirSync(path.join(ws, 'sub'), { recursive: true });
+    const symlinkOut = path.join(base, 'symlink-to-ws');
+    fs.symlinkSync(ws, symlinkOut);
+
+    const evidence = { collectedAt: new Date().toISOString(), workspace: { path: ws, git: {} }, machine: { runtimes: { node: { version: process.version } } }, doctor: { status: 'PASS', warnings: [], errors: [] }, executionHistoryPointers: { sessions: [] } };
+
+    for (const badOut of [ws, path.join(ws, 'sub'), path.join(ws, 'nonexistent', 'nested'), path.join(symlinkOut, 'out')]) {
+      assert.throws(
+        () => writeInvestigationReport({ evidence, outputDir: badOut, topic: 'test', workspace: ws }),
+        /OUTPUT_DIR_INSIDE_WORKSPACE/,
+      );
+    }
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true });
+  }
+});

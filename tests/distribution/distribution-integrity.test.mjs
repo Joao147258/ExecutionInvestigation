@@ -16,7 +16,7 @@ import { verifyTemplate } from '../../scripts/verify-template.mjs';
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const DIST_ROOT = path.join(REPO_ROOT, 'dist', 'starter-kit');
 
-test('all repository-level verifiers PASS on InvestigationExecute and dist/starter-kit/', () => {
+test('all repository-level verifiers PASS on ExecutionInvestigation and dist/starter-kit/', () => {
   const cfg = verifyConfig({ target: REPO_ROOT });
   assert.equal(cfg.status, 'PASS', JSON.stringify(cfg));
 

@@ -12,7 +12,7 @@ import { verifyBoundaries } from '../../scripts/verify-boundaries.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
-test('InvestigationExecute validates itself with declarative FMA config and >0 files', () => {
+test('ExecutionInvestigation validates itself with declarative FMA config and >0 files', () => {
   const res = verifyBoundaries({ target: REPO_ROOT });
   assert.equal(res.status, 'PASS', JSON.stringify(res));
   assert.equal(res.configMode, 'declarative');
@@ -60,6 +60,30 @@ export { secretOrder, log };
     assert.ok(rules.has('FMA_CROSS_FEATURE_INTERNAL'), JSON.stringify(failRes.violations));
     assert.ok(rules.has('FMA_REEXPORT_BYPASS'), JSON.stringify(failRes.violations));
     assert.ok(rules.has('FMA_DEPENDENCY_CYCLE'), JSON.stringify(failRes.violations));
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('verifyBoundaries blocks features->app, platform->app, and app->feature(internal) by default', () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'ei-fma-rules-'));
+  try {
+    const src = path.join(base, 'apps', 'web', 'src');
+    fs.mkdirSync(path.join(src, 'app'), { recursive: true });
+    fs.mkdirSync(path.join(src, 'platform'), { recursive: true });
+    fs.mkdirSync(path.join(src, 'features', 'auth'), { recursive: true });
+
+    fs.writeFileSync(path.join(src, 'app', 'bootstrap.mjs'), 'import { x } from "../features/auth/internal.mjs";\nexport const b = x;\n');
+    fs.writeFileSync(path.join(src, 'platform', 'util.mjs'), 'import { b } from "../app/bootstrap.mjs";\nexport const u = b;\n');
+    fs.writeFileSync(path.join(src, 'features', 'auth', 'index.mjs'), 'export { x } from "./internal.mjs";\n');
+    fs.writeFileSync(path.join(src, 'features', 'auth', 'internal.mjs'), 'import { b } from "../../app/bootstrap.mjs";\nexport const x = b || 1;\n');
+
+    const res = verifyBoundaries({ target: base });
+    assert.equal(res.status, 'FAIL');
+    const rules = new Set(res.violations.map((v) => v.rule));
+    assert.ok(rules.has('FMA_FEATURE_TO_APP'), JSON.stringify(res.violations));
+    assert.ok(rules.has('FMA_PLATFORM_TO_APP'), JSON.stringify(res.violations));
+    assert.ok(rules.has('FMA_CROSS_FEATURE_INTERNAL'), JSON.stringify(res.violations));
   } finally {
     fs.rmSync(base, { recursive: true, force: true });
   }
@@ -127,6 +151,30 @@ export { x, dyn, missing };
     fs.writeFileSync(path.join(base, 'fma.config.json'), JSON.stringify(cfgWithExpired));
     const expRes = verifyBoundaries({ target: base, today: '2026-12-20' });
     assert.ok(expRes.violations.some((v) => v.rule === 'FMA_EXPIRED_EXCEPTION'));
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('verifyBoundaries blocks features->app, platform->app, and app->feature(internal) by default', () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'ei-fma-rules-'));
+  try {
+    const src = path.join(base, 'apps', 'web', 'src');
+    fs.mkdirSync(path.join(src, 'app'), { recursive: true });
+    fs.mkdirSync(path.join(src, 'platform'), { recursive: true });
+    fs.mkdirSync(path.join(src, 'features', 'auth'), { recursive: true });
+
+    fs.writeFileSync(path.join(src, 'app', 'bootstrap.mjs'), 'import { x } from "../features/auth/internal.mjs";\nexport const b = x;\n');
+    fs.writeFileSync(path.join(src, 'platform', 'util.mjs'), 'import { b } from "../app/bootstrap.mjs";\nexport const u = b;\n');
+    fs.writeFileSync(path.join(src, 'features', 'auth', 'index.mjs'), 'export { x } from "./internal.mjs";\n');
+    fs.writeFileSync(path.join(src, 'features', 'auth', 'internal.mjs'), 'import { b } from "../../app/bootstrap.mjs";\nexport const x = b || 1;\n');
+
+    const res = verifyBoundaries({ target: base });
+    assert.equal(res.status, 'FAIL');
+    const rules = new Set(res.violations.map((v) => v.rule));
+    assert.ok(rules.has('FMA_FEATURE_TO_APP'), JSON.stringify(res.violations));
+    assert.ok(rules.has('FMA_PLATFORM_TO_APP'), JSON.stringify(res.violations));
+    assert.ok(rules.has('FMA_CROSS_FEATURE_INTERNAL'), JSON.stringify(res.violations));
   } finally {
     fs.rmSync(base, { recursive: true, force: true });
   }

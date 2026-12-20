@@ -120,7 +120,7 @@ test('synthetic consumer without execution-history or Docker runs verify-all.mjs
     const applyRes = runStarterKitInit({
       target: projectDir,
       mode: 'apply',
-      modules: 'base,fma,validation',
+      modules: 'base,fma',
       gitInit: true,
       sourceRoot: DIST_ROOT,
       backupDir,

@@ -18,7 +18,7 @@ import {
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
-test('listSandboxProfiles and verifySandboxConfigs pass on InvestigationExecute', () => {
+test('listSandboxProfiles and verifySandboxConfigs pass on ExecutionInvestigation', () => {
   const listRes = listSandboxProfiles({ target: REPO_ROOT });
   assert.equal(listRes.ok, true);
   assert.ok(listRes.baseManifest);

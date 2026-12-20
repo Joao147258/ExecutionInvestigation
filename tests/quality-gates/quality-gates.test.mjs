@@ -17,7 +17,7 @@ import { verifySecurity } from '../../scripts/verify-security.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
-test('verify-all.mjs --profile fast passes on InvestigationExecute and release rejects --skip-tests', () => {
+test('verify-all.mjs --profile fast passes on ExecutionInvestigation and release rejects --skip-tests', () => {
   const fastRes = spawnSync(
     process.execPath,
     ['scripts/verify-all.mjs', '--target', REPO_ROOT, '--profile', 'fast'],
@@ -84,7 +84,26 @@ test('negative quality gates catch leaked secret, unsafe exec, broken doc link, 
     const pub = verifyPublication({ target: base });
     assert.equal(pub.status, 'FAIL');
     assert.ok(pub.errors.some((e) => e.rule === 'MISSING_PUBLICATION_FILE'));
+
+    // 6. Docs: âncora quebrada
+    fs.writeFileSync(path.join(base, 'AGENTS.md'), '# Agents\n');
+    fs.writeFileSync(path.join(base, 'README.md'), '# Demo\n[Broken anchor](#nonexistent-section)\n');
+    const docsAnchor = verifyDocs({ target: base });
+    assert.equal(docsAnchor.status, 'FAIL');
+    assert.ok(docsAnchor.errors.some((e) => e.rule === 'BROKEN_INTERNAL_ANCHOR'));
   } finally {
     fs.rmSync(base, { recursive: true, force: true });
   }
+});
+
+test('verify-all.mjs rejects invalid --profile with BLOCKED and exit code 2', () => {
+  const res = spawnSync(
+    process.execPath,
+    ['scripts/verify-all.mjs', '--target', REPO_ROOT, '--profile', 'unknown-profile'],
+    { cwd: REPO_ROOT, encoding: 'utf8' },
+  );
+  assert.equal(res.status, 2);
+  const json = JSON.parse(res.stdout);
+  assert.equal(json.status, 'BLOCKED');
+  assert.ok(json.errors.some((e) => e.startsWith('INVALID_PROFILE:')));
 });
