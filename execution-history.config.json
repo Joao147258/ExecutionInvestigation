@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.0",
+  "installedCoreVersion": "0.3.0-native",
+  "projectName": "InvestigationExecute",
+  "projectIdentifier": "investigationexecute-e2231892",
+  "directoryKey": "InvestigationExecute-e2231892",
+  "provider": "antigravity",
+  "timezone": "America/Sao_Paulo",
+  "capabilities": {
+    "stopHook": true,
+    "localMirror": true,
+    "externalProfile": false
+  },
+  "storage": {
+    "mirrorRelativeDir": "records/execution-history"
+  }
+}

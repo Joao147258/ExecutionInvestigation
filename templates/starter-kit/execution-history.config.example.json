@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.0",
+  "installedCoreVersion": "0.3.0-native",
+  "projectName": "MeuProjeto",
+  "projectIdentifier": "meu-projeto-00000000",
+  "directoryKey": "MeuProjeto-00000000",
+  "provider": "antigravity",
+  "timezone": "America/Sao_Paulo",
+  "capabilities": {
+    "stopHook": true,
+    "localMirror": true,
+    "externalProfile": false
+  },
+  "storage": {
+    "mirrorRelativeDir": "records/execution-history"
+  }
+}

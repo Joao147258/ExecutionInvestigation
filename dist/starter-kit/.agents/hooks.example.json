@@ -1,0 +1,11 @@
+{
+  "execution-history-bootstrap": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node ../scripts/history/on-stop.mjs",
+        "timeout": 15
+      }
+    ]
+  }
+}

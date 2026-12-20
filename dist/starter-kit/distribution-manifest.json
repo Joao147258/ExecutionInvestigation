@@ -1,0 +1,197 @@
+{
+  "schemaVersion": "1.0",
+  "coreVersion": "0.3.0-native",
+  "fileCount": 38,
+  "files": [
+    {
+      "path": ".agents/hooks.example.json",
+      "source": "templates/starter-kit/.agents/hooks.example.json",
+      "sha256": "22b59dbcfe34d449199f598709ab8bf443681be7bd7f3344a04aeb1b2c2b1773"
+    },
+    {
+      "path": "execution-history.config.example.json",
+      "source": "templates/starter-kit/execution-history.config.example.json",
+      "sha256": "daa4b377176c2890ef7a1d471c08ddb497e2b2da2f6e9e7bf84c31e1debe9e7a"
+    },
+    {
+      "path": "scripts/history/cli.mjs",
+      "source": "scripts/history/cli.mjs",
+      "sha256": "dc1cbb4a114fbae1e310212bd762267f2ef0bf491078eb2cc51017d2f3547a7f"
+    },
+    {
+      "path": "scripts/history/init.mjs",
+      "source": "scripts/history/init.mjs",
+      "sha256": "1c3bd94e1d0c9ab803f6acd6fb2c4566da4c9c3cae6206719fa6d0070d72f6e2"
+    },
+    {
+      "path": "scripts/history/on-stop.mjs",
+      "source": "scripts/history/on-stop.mjs",
+      "sha256": "b7a07098fa6fce078e22fe31334e3501341e46fbea8d263e5e35b0ce3c0bb04d"
+    },
+    {
+      "path": "scripts/verify-config.mjs",
+      "source": "scripts/verify-config.mjs",
+      "sha256": "993b84a73dee6cdceb9ed8fe87f20ca51795515fa35ec48c7baffeff5cb98f99"
+    },
+    {
+      "path": "scripts/verify-integration.mjs",
+      "source": "scripts/verify-integration.mjs",
+      "sha256": "03f3d0512525a7550a2106d91e87371204891c20c1eae558fc70b66b414b0b39"
+    },
+    {
+      "path": "SETUP.md",
+      "source": "templates/starter-kit/SETUP.md",
+      "sha256": "5454ddd72cceda9ae0b3fdfc82928dc775e7bb80960bebae2c395f182d3e2284"
+    },
+    {
+      "path": "tools/execution-history/adapters/antigravity/discovery.mjs",
+      "source": "tools/execution-history/adapters/antigravity/discovery.mjs",
+      "sha256": "e531fdfb13eaf1788598e01a201d4a94ca7ba1a8e5e1281acf1ca46bf6d547a9"
+    },
+    {
+      "path": "tools/execution-history/adapters/antigravity/index.mjs",
+      "source": "tools/execution-history/adapters/antigravity/index.mjs",
+      "sha256": "90ff4354e5979cefabf6d7dd06d6ec77246fb2931f3cc17907b96a0ebb05edc1"
+    },
+    {
+      "path": "tools/execution-history/adapters/antigravity/parser.mjs",
+      "source": "tools/execution-history/adapters/antigravity/parser.mjs",
+      "sha256": "b9191a3732bf47706f9881e540e5211248cd0a97aa15eb51152b002379555184"
+    },
+    {
+      "path": "tools/execution-history/adapters/antigravity/reader.mjs",
+      "source": "tools/execution-history/adapters/antigravity/reader.mjs",
+      "sha256": "95ba352d78dcbae9c2e5c9222330a924d8f8c0a5cf64d5b49f3802a564a06e38"
+    },
+    {
+      "path": "tools/execution-history/config.mjs",
+      "source": "tools/execution-history/config.mjs",
+      "sha256": "74189564e8928a5ce118a08eb4f7957f84739991a8f953d1fc3679971852223a"
+    },
+    {
+      "path": "tools/execution-history/contracts/types.mjs",
+      "source": "tools/execution-history/contracts/types.mjs",
+      "sha256": "dda57b0eb95d07db2874e64fc88f5c0d7693ee3242c3f1bae58749beed9e50e6"
+    },
+    {
+      "path": "tools/execution-history/export/markdown.mjs",
+      "source": "tools/execution-history/export/markdown.mjs",
+      "sha256": "3240cb15792abf68a7cbeabbd2c1261f3690251c2473ecbe5453c030ce2d74a3"
+    },
+    {
+      "path": "tools/execution-history/export/reconstructor.mjs",
+      "source": "tools/execution-history/export/reconstructor.mjs",
+      "sha256": "87c31874786fe61ae45616b371191481906d4eff01917b7bc67e7d4b9018e86c"
+    },
+    {
+      "path": "tools/execution-history/hierarchy/resolver.mjs",
+      "source": "tools/execution-history/hierarchy/resolver.mjs",
+      "sha256": "edaa00b4c58f706c2560deea267d7b2d989e565bb7f86dc840fdc56f2789a051"
+    },
+    {
+      "path": "tools/execution-history/hierarchy/task-graph.mjs",
+      "source": "tools/execution-history/hierarchy/task-graph.mjs",
+      "sha256": "f326cbd507fd63f672a02dbec19ebd504e95d2f32afa7600adbca74a3f4f1d75"
+    },
+    {
+      "path": "tools/execution-history/migration.mjs",
+      "source": "tools/execution-history/migration.mjs",
+      "sha256": "55b217ed9f347344efb1d22ba7c742399aa253cd3d2179f386e664760e99544a"
+    },
+    {
+      "path": "tools/execution-history/pipeline.mjs",
+      "source": "tools/execution-history/pipeline.mjs",
+      "sha256": "18b7ec29b8e08d4184b7c7b698b9c726bbb0779775e5edf0c8a003653b69d888"
+    },
+    {
+      "path": "tools/execution-history/presentation/content-store.mjs",
+      "source": "tools/execution-history/presentation/content-store.mjs",
+      "sha256": "094e878196fcebec1359fd2a1438440f8470f5d27652622308978ecd9c09a663"
+    },
+    {
+      "path": "tools/execution-history/presentation/markdown-safety.mjs",
+      "source": "tools/execution-history/presentation/markdown-safety.mjs",
+      "sha256": "8c7865c59550805e06baea7923fb5ba531738acbb1b06838de8fcee6e56fc524"
+    },
+    {
+      "path": "tools/execution-history/presentation/model.mjs",
+      "source": "tools/execution-history/presentation/model.mjs",
+      "sha256": "aa20eb73b8ed3e7533ca157417d77389048e785aa752555467df97d42674f698"
+    },
+    {
+      "path": "tools/execution-history/presentation/naming.mjs",
+      "source": "tools/execution-history/presentation/naming.mjs",
+      "sha256": "1105cc150f2a381cb7965787ff29d1ce5b860c1df1c0269a22731fbfbbae5814"
+    },
+    {
+      "path": "tools/execution-history/processing/consolidator.mjs",
+      "source": "tools/execution-history/processing/consolidator.mjs",
+      "sha256": "e5fb7ff4f3fe656996edc9655cd43f31dbd08293a7f50caef30c9e75b9dc70b5"
+    },
+    {
+      "path": "tools/execution-history/processing/normalizer.mjs",
+      "source": "tools/execution-history/processing/normalizer.mjs",
+      "sha256": "ec6580d927239667589ab6867b4c98d8e3fc1c4e624378a783894b5ecc864a91"
+    },
+    {
+      "path": "tools/execution-history/processing/sanitizer.mjs",
+      "source": "tools/execution-history/processing/sanitizer.mjs",
+      "sha256": "5409314f74266544aaff597f2eb45eb349e1b028ff1c8aea720aea496afbf997"
+    },
+    {
+      "path": "tools/execution-history/processing/temporal.mjs",
+      "source": "tools/execution-history/processing/temporal.mjs",
+      "sha256": "70a8516cf935d16d50cb1c03e0f1325f9d4607044a188fbfaf34fdee9ab6578d"
+    },
+    {
+      "path": "tools/execution-history/README.md",
+      "source": "tools/execution-history/README.md",
+      "sha256": "59e1700a0d793aafee3ac000c2d6d3d764433ad590ec5c440fc682bc1b607e76"
+    },
+    {
+      "path": "tools/execution-history/recovery.mjs",
+      "source": "tools/execution-history/recovery.mjs",
+      "sha256": "be3dbefa04f49f0a45046d6643010c77e4d942774ac5043ac7d712572ea4e41f"
+    },
+    {
+      "path": "tools/execution-history/reorganize.mjs",
+      "source": "tools/execution-history/reorganize.mjs",
+      "sha256": "d36b41411b8d9faad8f6eade270226835c4b89a8edab1687fa59490aa42dfe06"
+    },
+    {
+      "path": "tools/execution-history/storage/atomic.mjs",
+      "source": "tools/execution-history/storage/atomic.mjs",
+      "sha256": "d0e6434f87730a74270ed72e959f85d72270bff1095e0a4a9cc027d5f90705f9"
+    },
+    {
+      "path": "tools/execution-history/storage/index-doc.mjs",
+      "source": "tools/execution-history/storage/index-doc.mjs",
+      "sha256": "bfdb6f93aa077fc0c340be9abd61f93f388095d7a1d7ece6603de9d24e26c637"
+    },
+    {
+      "path": "tools/execution-history/storage/locks.mjs",
+      "source": "tools/execution-history/storage/locks.mjs",
+      "sha256": "34b07dc02aca77451202e4783d6d25003fa00a770e7cf4f5fcedaca053e61261"
+    },
+    {
+      "path": "tools/execution-history/storage/reconciler.mjs",
+      "source": "tools/execution-history/storage/reconciler.mjs",
+      "sha256": "eb00d7ea19d49667e140747c6c66d48b112398e456c3712f17b03a8904c3bbec"
+    },
+    {
+      "path": "tools/execution-history/storage/registry.mjs",
+      "source": "tools/execution-history/storage/registry.mjs",
+      "sha256": "e8e9d87337156a5ef6c6632a40bc9e2cb5e9e11636f04e309074bde24d527241"
+    },
+    {
+      "path": "tools/execution-history/storage/structure.mjs",
+      "source": "tools/execution-history/storage/structure.mjs",
+      "sha256": "8bebdde74f65d9ae0b22a97141e093588646cb037bb6ce4158ad552f588b7f79"
+    },
+    {
+      "path": "tools/execution-history/storage/verifier.mjs",
+      "source": "tools/execution-history/storage/verifier.mjs",
+      "sha256": "c58b5433683d9d5c9082d171455a156a6f0593974aa5c96433cf300de91a4dd0"
+    }
+  ]
+}
