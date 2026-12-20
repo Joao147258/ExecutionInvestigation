@@ -145,18 +145,32 @@ function main() {
         emit(evRes);
         return;
       }
-      const reportRes = writeInvestigationReport({ evidence: evRes.data, outputDir, topic });
-      emit({
-        ok: true,
-        status: 'PASS',
-        command: 'investigate collect',
-        data: {
-          ...reportRes,
+      try {
+        const reportRes = writeInvestigationReport({
           evidence: evRes.data,
-        },
-        warnings: evRes.warnings,
-        errors: [],
-      });
+          outputDir,
+          topic,
+          workspace,
+        });
+        emit({
+          ok: true,
+          status: 'PASS',
+          command: 'investigate collect',
+          data: {
+            ...reportRes,
+            evidence: evRes.data,
+          },
+          warnings: evRes.warnings,
+          errors: [],
+        });
+      } catch (err) {
+        emit({
+          ok: false,
+          status: 'FAIL',
+          command: 'investigate collect',
+          errors: [err instanceof Error ? err.message : String(err)],
+        });
+      }
       return;
     }
     emit({ ok: false, status: 'BLOCKED', command: 'investigate', errors: ['UNKNOWN_INVESTIGATE_SUBCOMMAND'] });

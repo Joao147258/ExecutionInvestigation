@@ -78,7 +78,7 @@ export function probeSandboxHost(options = {}) {
       sbxDaemonReachable: false,
       sbxSignedIn: false,
       missing: ['RUN_INSIDE_WSL2'],
-      recommendation: 'Instale o WSL2 (wsl --install -d Ubuntu), clone o repositorio dentro do filesystem Linux do WSL2 (ex.: ~/InvestigationExecute) e execute diretamente no terminal Linux do WSL2.',
+      recommendation: 'Instale o WSL2 (wsl --install -d Ubuntu), clone o repositorio dentro do filesystem Linux do WSL2 (ex.: ~/ExecutionInvestigation) e execute diretamente no terminal Linux do WSL2.',
     };
   }
 

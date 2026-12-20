@@ -822,11 +822,27 @@ export function verifyFmaBoundaries({ target, configPath = null, today = null })
       };
 
       // Regra 1: platform nunca importa de features ou app
-      if (srcInfo.layer === 'platform' && (dstInfo.layer === 'features' || dstInfo.layer === 'app')) {
+      if (srcInfo.layer === 'platform' && dstInfo.layer === 'features') {
         pushViolation(
           'FMA_PLATFORM_TO_FEATURE',
           `${srcInfo.layer} -> ${dstInfo.layer}`,
           `Platform module '${srcInfo.rel}' must not depend on ${dstInfo.layer} ('${dstInfo.rel}'). Invert the dependency via a port/callback.`,
+        );
+      }
+      if (srcInfo.layer === 'platform' && dstInfo.layer === 'app') {
+        pushViolation(
+          'FMA_PLATFORM_TO_APP',
+          `${srcInfo.layer} -> ${dstInfo.layer}`,
+          `Platform module '${srcInfo.rel}' must not depend on app layer ('${dstInfo.rel}').`,
+        );
+      }
+
+      // Regra 1b: features nunca importam de app
+      if (srcInfo.layer === 'features' && dstInfo.layer === 'app') {
+        pushViolation(
+          'FMA_FEATURE_TO_APP',
+          `${srcInfo.layer} -> ${dstInfo.layer}`,
+          `Feature '${srcInfo.feature}' ('${srcInfo.rel}') must not depend on app layer ('${dstInfo.rel}').`,
         );
       }
 
@@ -868,8 +884,9 @@ export function verifyFmaBoundaries({ target, configPath = null, today = null })
               `Feature '${srcInfo.feature}' must import '${dstInfo.feature}' only via its declared public entrypoint (${dstInfo.entrypoints.join(', ')}).`,
             );
           } else if (srcInfo.layer === 'app') {
-            // App também deve consumir features via entrypoint público quando configurado
-            if (config?.enforceAppUsesFeatureEntrypoint) {
+            // App também deve consumir features via entrypoint público (habilitado por padrão)
+            const enforceAppEntrypoint = config?.enforceAppUsesFeatureEntrypoint !== false;
+            if (enforceAppEntrypoint) {
               pushViolation(
                 'FMA_CROSS_FEATURE_INTERNAL',
                 `app -> ${dstInfo.feature} (internal)`,

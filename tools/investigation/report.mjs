@@ -7,10 +7,19 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { sanitizeValue } from '../execution-history/index.mjs';
-import { assertConfinedPath, validateSafeSlug, writeFileAtomic } from '../platform/index.mjs';
+import { assertConfinedPath, assertExternalOutputDir, validateSafeSlug, writeFileAtomic } from '../platform/index.mjs';
 
-export function writeInvestigationReport({ evidence, outputDir, topic = 'general' }) {
-  const outRoot = path.resolve(outputDir);
+/**
+ * Grava relatório estruturado de investigação (`evidence.json` e `investigation.md`)
+ * exclusivamente em `<outputDir>/<slug>/`, garantindo que o destino seja externo ao workspace.
+ *
+ * @param {{ evidence: object, outputDir: string, topic?: string, workspace?: string|null }} options
+ * @returns {{ ok: boolean, outputDir: string, evidencePath: string, markdownPath: string }}
+ * @throws {Error} Lança `OUTPUT_DIR_INSIDE_WORKSPACE`, `PATH_TRAVERSAL_BLOCKED` ou `SYMLINK_ESCAPE_BLOCKED`.
+ */
+export function writeInvestigationReport({ evidence, outputDir, topic = 'general', workspace = null }) {
+  const wsTarget = workspace || evidence?.workspace?.path || null;
+  const outRoot = wsTarget ? assertExternalOutputDir(wsTarget, outputDir) : path.resolve(outputDir);
   const safeEvidence = sanitizeValue(evidence, { profile: 'internal' }).sanitized;
 
   const safeSlug = validateSafeSlug(topic, 'general');

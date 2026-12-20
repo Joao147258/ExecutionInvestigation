@@ -109,6 +109,50 @@ export function assertConfinedPath(baseDir, candidatePath) {
 }
 
 /**
+ * Resolve o caminho canônico de um destino que pode ainda não existir,
+ * resolvendo symlinks do ancestral existente mais próximo.
+ *
+ * @param {string} targetPath
+ * @returns {string}
+ */
+function resolveCanonicalMaybeMissing(targetPath) {
+  const abs = path.resolve(targetPath);
+  const direct = safeRealpath(abs);
+  if (direct.real) return direct.real;
+
+  const missingParts = [];
+  let probe = abs;
+  while (probe && probe !== path.dirname(probe)) {
+    const check = safeRealpath(probe);
+    if (check.real) {
+      return path.join(check.real, ...missingParts.reverse());
+    }
+    missingParts.push(path.basename(probe));
+    probe = path.dirname(probe);
+  }
+  return abs;
+}
+
+/**
+ * Garante que `outputDir` seja estritamente externo ao `workspacePath` investigado,
+ * resolvendo caminhos relativos, destinos inexistentes e symlinks.
+ *
+ * @param {string} workspacePath Caminho do workspace investigado.
+ * @param {string} outputDir Diretório de destino para escrita.
+ * @returns {string} Caminho canônico validado de `outputDir`.
+ * @throws {Error} Lança `OUTPUT_DIR_INSIDE_WORKSPACE` se `outputDir` estiver dentro do workspace.
+ */
+export function assertExternalOutputDir(workspacePath, outputDir) {
+  const canonicalWs = resolveCanonicalMaybeMissing(workspacePath);
+  const canonicalOut = resolveCanonicalMaybeMissing(outputDir);
+  const rel = path.relative(canonicalWs, canonicalOut);
+  if (rel === '' || (rel !== '..' && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel))) {
+    throw new Error(`OUTPUT_DIR_INSIDE_WORKSPACE:${outputDir}`);
+  }
+  return canonicalOut;
+}
+
+/**
  * Grava um arquivo de forma atômica via arquivo temporário irmão + `renameSync`.
  *
  * @param {string} filePath Caminho de destino.

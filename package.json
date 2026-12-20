@@ -1,5 +1,5 @@
 {
-  "name": "investigation-execute",
+  "name": "execution-investigation",
   "version": "0.4.0",
   "description": "Deterministic engineering tooling for technical investigation, Linux environment diagnostics, project catalog, Execution History, and composable FMA Starter Kit.",
   "type": "module",

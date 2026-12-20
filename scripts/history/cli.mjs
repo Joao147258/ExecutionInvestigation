@@ -10,16 +10,20 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { discoverProjectConversations } from '../../tools/execution-history/adapters/antigravity/discovery.mjs';
-import { resolveBootstrapConfig, validateBootstrapConfig } from '../../tools/execution-history/config.mjs';
-import { planFormatAndNamingMigration } from '../../tools/execution-history/migration.mjs';
-import { runBootstrapPipeline } from '../../tools/execution-history/pipeline.mjs';
-import { recoverConversations } from '../../tools/execution-history/recovery.mjs';
-import { reorganizeLegacyLayout } from '../../tools/execution-history/reorganize.mjs';
-import { readJsonIfExists } from '../../tools/execution-history/storage/atomic.mjs';
-import { reconcileStorage } from '../../tools/execution-history/storage/reconciler.mjs';
-import { readRegistryReadOnly, renameConversationHistory } from '../../tools/execution-history/storage/registry.mjs';
-import { verifyBootstrapStorage } from '../../tools/execution-history/storage/verifier.mjs';
+import {
+  discoverProjectConversations,
+  planFormatAndNamingMigration,
+  readJsonIfExists,
+  readRegistryReadOnly,
+  reconcileStorage,
+  recoverConversations,
+  renameConversationHistory,
+  reorganizeLegacyLayout,
+  resolveBootstrapConfig,
+  runBootstrapPipeline,
+  validateBootstrapConfig,
+  verifyBootstrapStorage,
+} from '../../tools/execution-history/index.mjs';
 
 function getArgValue(args, flag) {
   const idx = args.indexOf(flag);

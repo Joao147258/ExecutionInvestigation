@@ -33,6 +33,11 @@ const DEFAULT_SOURCE_ROOT = path.resolve(SCRIPT_DIR, '../..');
 const LOCAL_MANIFEST_NAME = '.dev-base-manifest.json';
 const DEV_BASE_CONFIG_NAME = 'dev-base.config.json';
 const VALID_MODULES = new Set(['base', 'fma', 'containers', 'sandbox', 'validation', 'execution-history']);
+const MODULE_DEPENDENCIES = {
+  fma: ['validation'],
+  sandbox: ['validation'],
+  'execution-history': ['validation'],
+};
 
 function sha256File(filePath) {
   return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
@@ -84,13 +89,27 @@ function parseModules(rawModules) {
   return [...new Set(list)];
 }
 
-function validateModuleDependencies(modules) {
-  const warnings = [];
-  const modSet = new Set(modules);
-  if ((modSet.has('fma') || modSet.has('execution-history')) && !modSet.has('validation')) {
-    warnings.push('MODULE_RECOMMENDATION:validation_recommended_with_fma_or_execution_history');
+function resolveModuleDependencies(modules) {
+  const resolved = new Set(modules);
+  const autoAdded = [];
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const mod of [...resolved]) {
+      for (const dep of MODULE_DEPENDENCIES[mod] || []) {
+        if (!resolved.has(dep)) {
+          resolved.add(dep);
+          autoAdded.push(dep);
+          changed = true;
+        }
+      }
+    }
   }
-  return warnings;
+  return {
+    resolvedModules: [...resolved],
+    autoAddedModules: autoAdded,
+    warnings: autoAdded.map((dep) => `MODULE_DEPENDENCY_AUTO_ADDED:${dep}`),
+  };
 }
 
 function migrateLocalManifest(manifest) {
@@ -262,16 +281,18 @@ export function runStarterKitInit(options) {
     };
   }
 
-  const modules = rawModules
+  const requestedModules = rawModules
     ? parseModules(rawModules)
     : (existingLocalManifest?.modules || ['base', 'validation']);
 
-  const invalidModules = modules.filter((m) => !VALID_MODULES.has(m));
+  const invalidModules = requestedModules.filter((m) => !VALID_MODULES.has(m));
   if (invalidModules.length > 0) {
     return { ok: false, status: 'FAIL', mode, errors: [`INVALID_MODULES:${invalidModules.join(',')}`] };
   }
 
-  const warnings = validateModuleDependencies(modules);
+  const depRes = resolveModuleDependencies(requestedModules);
+  const modules = depRes.resolvedModules;
+  const warnings = depRes.warnings;
   const distRoot = resolveDistSourceRoot(explicitSource);
   const distRes = loadDistributionManifest(distRoot);
   if (!distRes.ok) {
@@ -369,7 +390,9 @@ export function runStarterKitInit(options) {
       mode: 'plan',
       targetRoot,
       coreVersion: distRes.manifest.coreVersion,
+      requestedModules,
       modules,
+      autoAddedModules: depRes.autoAddedModules,
       gitInit: Boolean(gitInit),
       actions,
       conflicts,
@@ -473,7 +496,9 @@ export function runStarterKitInit(options) {
       mode,
       targetRoot,
       coreVersion: distRes.manifest.coreVersion,
+      requestedModules,
       modules,
+      autoAddedModules: depRes.autoAddedModules,
       backupId: backup.backupId,
       localExclude,
       actions,

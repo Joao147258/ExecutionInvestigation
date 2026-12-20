@@ -18,6 +18,7 @@
     "tools/machine/**/*.mjs",
     "tools/projects/**/*.mjs",
     "tools/investigation/**/*.mjs",
+    "tools/sandbox/**/*.mjs",
     "scripts/**/*.mjs"
   ],
   "exclude": [
