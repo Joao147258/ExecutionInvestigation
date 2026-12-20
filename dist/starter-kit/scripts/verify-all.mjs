@@ -26,6 +26,21 @@ import { verifySecurity } from './verify-security.mjs';
 import { verifyVersioning } from './verify-versioning.mjs';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
+const VALID_PROFILES = new Set(['fast', 'full', 'consumer', 'release', 'sandbox']);
+const VALID_DELIVERIES = new Set(['all', 'core', 'inspector', 'template', 'machine', 'projects', 'investigation', 'consumer']);
+
+function discoverTestSuites(cwd) {
+  const testsRoot = path.join(cwd, 'tests');
+  if (!fs.existsSync(testsRoot)) return [];
+  const suites = [];
+  for (const name of fs.readdirSync(testsRoot).sort()) {
+    const full = path.join(testsRoot, name);
+    if (!fs.statSync(full).isDirectory()) continue;
+    const hasTests = fs.readdirSync(full).some((f) => f.endsWith('.test.mjs'));
+    if (hasTests) suites.push({ key: `test_${name}`, dir: `tests/${name}` });
+  }
+  return suites;
+}
 
 function runTestSuite(cwd, pattern) {
   const dir = path.join(cwd, pattern);
@@ -75,6 +90,27 @@ async function main() {
   const delivery = getArgValue(args, '--delivery') || (profile === 'consumer' ? 'consumer' : 'all');
   const skipTests = args.includes('--skip-tests');
   const requireSbx = args.includes('--require-sbx') || profile === 'sandbox';
+
+  if (profile && !VALID_PROFILES.has(profile)) {
+    process.stdout.write(`${JSON.stringify({
+      status: 'BLOCKED',
+      ok: false,
+      target,
+      errors: [`INVALID_PROFILE:${profile}`],
+    }, null, 2)}\n`);
+    process.exitCode = 2;
+    return;
+  }
+  if (!VALID_DELIVERIES.has(delivery)) {
+    process.stdout.write(`${JSON.stringify({
+      status: 'BLOCKED',
+      ok: false,
+      target,
+      errors: [`INVALID_DELIVERY:${delivery}`],
+    }, null, 2)}\n`);
+    process.exitCode = 2;
+    return;
+  }
 
   const effectiveProfile = profile || (delivery === 'consumer' ? 'consumer' : 'legacy');
   const checks = {};
@@ -225,6 +261,26 @@ async function main() {
       if (effectiveProfile === 'full' || effectiveProfile === 'release') {
         addSuite('testQualityGates', 'tests/quality-gates');
         addSuite('testSecurity', 'tests/security');
+        const knownDirs = new Set([
+          'tests/core',
+          'tests/config',
+          'tests/inspector',
+          'tests/integration',
+          'tests/distribution',
+          'tests/boundaries',
+          'tests/machine',
+          'tests/projects',
+          'tests/investigation',
+          'tests/quality-gates',
+          'tests/security',
+        ]);
+        if (delivery === 'all') {
+          for (const extra of discoverTestSuites(target)) {
+            if (!knownDirs.has(extra.dir)) {
+              addSuite(extra.key, extra.dir);
+            }
+          }
+        }
       }
 
       const relevantSuites = suiteResults.filter((s) => s.status !== 'NOT_APPLICABLE');
@@ -253,6 +309,17 @@ async function main() {
   const hasReleaseBlock = effectiveProfile === 'release' && statuses.some((s) => s === 'NOT_RUN');
   const ok = !hasFailOrBlocked && !hasReleaseBlock;
 
+  const optionalToolsNotRun = [];
+  for (const [gateId, gateObj] of Object.entries(gates)) {
+    if (gateObj?.optionalTools && typeof gateObj.optionalTools === 'object') {
+      for (const [toolName, info] of Object.entries(gateObj.optionalTools)) {
+        if (info?.status === 'NOT_RUN') {
+          optionalToolsNotRun.push({ gate: gateId, tool: toolName, status: 'NOT_RUN' });
+        }
+      }
+    }
+  }
+
   const report = {
     status: ok ? 'PASS' : 'FAIL',
     ok,
@@ -260,6 +327,7 @@ async function main() {
     delivery,
     target,
     summary,
+    optionalToolsNotRun,
     gates,
     checks,
   };

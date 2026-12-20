@@ -7,11 +7,21 @@
 
 export { discoverProjectConversations, listRegisteredWorkspaces } from './adapters/antigravity/discovery.mjs';
 export {
+  canonicalProjectId,
   CORE_VERSION,
+  deriveWorkspaceIdentity,
+  ensurePrivateDir,
   MANIFEST_FILENAME,
   resolveBootstrapConfig,
   validateBootstrapConfig,
 } from './config.mjs';
-export { runBootstrapPipeline } from './pipeline.mjs';
-export { containsUnredactedSecret, sanitizeValue } from './processing/sanitizer.mjs';
-export { readRegistryReadOnly } from './storage/registry.mjs';
+export { safeRealpath, validateStopHookPayload } from './contracts/types.mjs';
+export { planFormatAndNamingMigration } from './migration.mjs';
+export { appendDiagnostic, runBootstrapPipeline } from './pipeline.mjs';
+export { containsUnredactedSecret, sanitizeDiagnostic, sanitizeValue } from './processing/sanitizer.mjs';
+export { recoverConversations } from './recovery.mjs';
+export { reorganizeLegacyLayout } from './reorganize.mjs';
+export { readJsonIfExists } from './storage/atomic.mjs';
+export { reconcileStorage } from './storage/reconciler.mjs';
+export { readRegistryReadOnly, renameConversationHistory } from './storage/registry.mjs';
+export { verifyBootstrapStorage } from './storage/verifier.mjs';

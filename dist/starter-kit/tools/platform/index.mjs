@@ -9,6 +9,7 @@ export { verifyConfig } from './config-verifier.mjs';
 export { extractModuleDependencies, tokenizeModuleSource, verifyFmaBoundaries } from './fma-verifier.mjs';
 export {
   assertConfinedPath,
+  assertExternalOutputDir,
   resolveXdgDirs,
   safeRealpath,
   validateSafeId,

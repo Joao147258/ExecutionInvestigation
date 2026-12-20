@@ -1,5 +1,6 @@
 {
   "schemaVersion": "2.0",
+  "packageVersion": "0.4.0",
   "coreVersion": "0.3.0-native",
   "fileCount": 89,
   "files": [
@@ -190,7 +191,7 @@
       "source": "templates/starter-kit/modules/fma/fma.config.json",
       "module": "fma",
       "ownership": "scaffold",
-      "sha256": "102aa3bc604af9876b4ba805476bd4d8b6ed8f26e31e6544262addf611c3b156",
+      "sha256": "d952286b537572d933d87f63162d9929ba47acde8ec70a82c6036b29aea4db0b",
       "targetPath": "fma.config.json"
     },
     {
@@ -230,21 +231,21 @@
       "source": "scripts/history/cli.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "dc1cbb4a114fbae1e310212bd762267f2ef0bf491078eb2cc51017d2f3547a7f"
+      "sha256": "ab4446e1ae4583ee28f3236de6007d1a559bd16dd8ad03688507b0aff56bea90"
     },
     {
       "path": "scripts/history/init.mjs",
       "source": "scripts/history/init.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "1c3bd94e1d0c9ab803f6acd6fb2c4566da4c9c3cae6206719fa6d0070d72f6e2"
+      "sha256": "d605e8f81c445d0c9ad9f22b94ad33e097a30239117b1994a2a549287fba81c1"
     },
     {
       "path": "scripts/history/on-stop.mjs",
       "source": "scripts/history/on-stop.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "b7a07098fa6fce078e22fe31334e3501341e46fbea8d263e5e35b0ce3c0bb04d"
+      "sha256": "85be8f867991f3b299f7e2a88faca4170b59d47e9f9d27443acec1f24f5214ac"
     },
     {
       "path": "scripts/sandbox/manage.mjs",
@@ -265,14 +266,14 @@
       "source": "scripts/starter-kit/init.mjs",
       "module": "base",
       "ownership": "managed",
-      "sha256": "5e76f52a04fca266ebe9c2dd02a541f0c6e68033b58b12f071a82655c17f48c2"
+      "sha256": "2c69e32537a3e8a92388f4c01df5ba2dd160534c3092e3dd6566b10fa3b1f8d9"
     },
     {
       "path": "scripts/verify-all.mjs",
       "source": "scripts/verify-all.mjs",
       "module": "validation",
       "ownership": "managed",
-      "sha256": "1867f863b20e5a4d77919f0a99f43595d70ac195c1589a5657380f860c50c4e1"
+      "sha256": "1a4b8eb779eb3a70c478b64328999da2f3a1e29904c87ad616655238c3476678"
     },
     {
       "path": "scripts/verify-boundaries.mjs",
@@ -321,7 +322,7 @@
       "source": "scripts/verify-integration.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "03f3d0512525a7550a2106d91e87371204891c20c1eae558fc70b66b414b0b39"
+      "sha256": "8290939256935e5652a8cde72fb4b343e8bab29c026ef5f1ecae65ace82f8db1"
     },
     {
       "path": "scripts/verify-portability.mjs",
@@ -426,7 +427,7 @@
       "source": "tools/execution-history/index.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "901d44cb64819aa574c505579de1eb26f6ef9ac39308eadbb55944173792131a"
+      "sha256": "f4d62dfa2d222734cc0b861ab9337bc4fb512eb1546e48e4f2c5c19cd3f0843d"
     },
     {
       "path": "tools/execution-history/migration.mjs",
@@ -587,14 +588,14 @@
       "source": "tools/platform/fma-verifier.mjs",
       "module": "validation",
       "ownership": "managed",
-      "sha256": "b6e35278623cf798bc0be8375b9fddaa4d3cdf552abcff091bb7a3766846227d"
+      "sha256": "a12872a0688023b5906989aed36b457c3e7c804cc5dc8269b7cb30745d9b3fa6"
     },
     {
       "path": "tools/platform/fs-safe.mjs",
       "source": "tools/platform/fs-safe.mjs",
       "module": "validation",
       "ownership": "managed",
-      "sha256": "7c86140aafd31f4cfc73438932d12a8ff68489ac6077aef41bdbce9b2e50d97e"
+      "sha256": "f9b8ce034210758e66ca5ac032b24383872509a8b3baaa0da68f3c4cdbf06c66"
     },
     {
       "path": "tools/platform/git-exclude.mjs",
@@ -608,14 +609,14 @@
       "source": "tools/platform/index.mjs",
       "module": "validation",
       "ownership": "managed",
-      "sha256": "54291b46f5da2d85ad75f6340a4fcfb8a236f8fec0485ff133610985198a4d6f"
+      "sha256": "86cd4fcbbb36333064d3631c70493ec09167fe4bff8abbd123cf381654b1e1f6"
     },
     {
       "path": "tools/platform/quality-checks.mjs",
       "source": "tools/platform/quality-checks.mjs",
       "module": "validation",
       "ownership": "managed",
-      "sha256": "8a264f5921df8e05f8afee28f8fa83da477a7fd5cf138119741243d6966faf1b"
+      "sha256": "329806778e04f323e7418bd810784775a656b96bca5af5a0a03301380802ba0c"
     },
     {
       "path": "tools/platform/versioning-policy.mjs",
@@ -643,7 +644,7 @@
       "source": "tools/sandbox/probe.mjs",
       "module": "sandbox",
       "ownership": "managed",
-      "sha256": "5b64abcc7db9bf9a4fabcf2de3cc380c7435c27ee04d70867463ad031e4a480c"
+      "sha256": "d1c0f38b9ac1b804b99a6fba65a36d98830469e493caac51a7581795a6e24eaa"
     }
   ]
 }

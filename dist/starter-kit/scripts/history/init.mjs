@@ -15,8 +15,8 @@ import {
   CORE_VERSION,
   deriveWorkspaceIdentity,
   MANIFEST_FILENAME,
-} from '../../tools/execution-history/config.mjs';
-import { safeRealpath } from '../../tools/execution-history/contracts/types.mjs';
+  safeRealpath,
+} from '../../tools/execution-history/index.mjs';
 
 const HOOK_KEY = 'execution-history-bootstrap';
 const HOOK_ENTRY = {

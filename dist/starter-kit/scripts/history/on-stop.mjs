@@ -10,10 +10,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { resolveBootstrapConfig } from '../../tools/execution-history/config.mjs';
-import { validateStopHookPayload } from '../../tools/execution-history/contracts/types.mjs';
-import { appendDiagnostic, runBootstrapPipeline } from '../../tools/execution-history/pipeline.mjs';
-import { sanitizeDiagnostic } from '../../tools/execution-history/processing/sanitizer.mjs';
+import {
+  appendDiagnostic,
+  resolveBootstrapConfig,
+  runBootstrapPipeline,
+  sanitizeDiagnostic,
+  validateStopHookPayload,
+} from '../../tools/execution-history/index.mjs';
 
 const WORKSPACE_ROOT_FROM_SCRIPT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 

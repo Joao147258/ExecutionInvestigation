@@ -9,6 +9,7 @@
   "dynamicImportPolicy": "error",
   "typeOnlyPolicy": "same-as-value",
   "allowCrossApp": false,
+  "enforceAppUsesFeatureEntrypoint": true,
   "layers": {
     "app": ["apps/*/src/app"]
   },

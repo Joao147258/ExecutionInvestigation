@@ -12,10 +12,19 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CORE_VERSION } from '../tools/execution-history/config.mjs';
+import { CORE_VERSION } from '../tools/execution-history/index.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST_ROOT = path.join(REPO_ROOT, 'dist', 'starter-kit');
+
+function readPackageVersion() {
+  try {
+    const pkg = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8'));
+    return pkg.version || CORE_VERSION;
+  } catch {
+    return CORE_VERSION;
+  }
+}
 
 function sha256File(filePath) {
   return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
@@ -207,8 +216,10 @@ export function buildStarterKit() {
     files.push(entry);
   }
 
+  const packageVersion = readPackageVersion();
   const manifest = {
     schemaVersion: '2.0',
+    packageVersion,
     coreVersion: CORE_VERSION,
     fileCount: files.length,
     files,
@@ -216,7 +227,7 @@ export function buildStarterKit() {
   const manifestPath = path.join(DIST_ROOT, 'distribution-manifest.json');
   fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
 
-  return { ok: true, distRoot: DIST_ROOT, coreVersion: CORE_VERSION, fileCount: files.length };
+  return { ok: true, distRoot: DIST_ROOT, packageVersion, coreVersion: CORE_VERSION, fileCount: files.length };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

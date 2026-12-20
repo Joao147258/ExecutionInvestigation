@@ -10,9 +10,9 @@ import { fileURLToPath } from 'node:url';
 import {
   MANIFEST_FILENAME,
   resolveBootstrapConfig,
+  safeRealpath,
   validateBootstrapConfig,
-} from '../tools/execution-history/config.mjs';
-import { safeRealpath } from '../tools/execution-history/contracts/types.mjs';
+} from '../tools/execution-history/index.mjs';
 
 function getArgValue(args, flag) {
   const idx = args.indexOf(flag);
