@@ -1,0 +1,7 @@
+# Docker Sandboxes (sbx) — Manifesto isolado do projeto
+# Não inclua credenciais nem caminhos pessoais neste arquivo.
+schemaVersion: "1"
+name: project-sandbox
+workspace: ..
+skills: readonly
+writableEnvFiles: false

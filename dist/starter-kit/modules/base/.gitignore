@@ -1,0 +1,13 @@
+node_modules/
+dist/
+target/
+build/
+coverage/
+.env
+.env.*
+*.log
+*.tmp
+.DS_Store
+records/execution-history/
+sandbox/local.sbxenv.yaml
+sandbox/output/

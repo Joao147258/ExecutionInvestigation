@@ -6,7 +6,7 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { verifyBoundaries } from './verify-boundaries.mjs';
 import { verifyConfig } from './verify-config.mjs';
 import { verifyDistributions } from './verify-distributions.mjs';
 import { verifyIntegration } from './verify-integration.mjs';
@@ -45,10 +45,11 @@ function main() {
 
   const checks = {};
 
-  if (delivery === 'all' || delivery === 'core' || delivery === 'inspector' || delivery === 'template') {
+  if (['all', 'core', 'inspector', 'template', 'machine', 'projects', 'investigation'].includes(delivery)) {
     checks.config = verifyConfig({ target });
+    checks.boundaries = verifyBoundaries({ target });
   }
-  if (delivery === 'all' || delivery === 'inspector' || delivery === 'template') {
+  if (['all', 'inspector', 'template', 'machine', 'projects', 'investigation'].includes(delivery)) {
     checks.portability = verifyPortability({ target });
   }
   if (delivery === 'all' || delivery === 'template') {
@@ -57,7 +58,11 @@ function main() {
   }
   if (delivery === 'consumer') {
     checks.config = verifyConfig({ target });
-    checks.integration = verifyIntegration({ target });
+    checks.boundaries = verifyBoundaries({ target });
+    checks.portability = verifyPortability({ target });
+    if (fs.existsSync(path.join(target, 'execution-history.config.json'))) {
+      checks.integration = verifyIntegration({ target });
+    }
   }
 
   if (!skipTests && delivery !== 'consumer') {
@@ -71,6 +76,16 @@ function main() {
     if (delivery === 'all' || delivery === 'template') {
       checks.testIntegration = runTestSuite(target, 'tests/integration');
       checks.testDistribution = runTestSuite(target, 'tests/distribution');
+      checks.testBoundaries = runTestSuite(target, 'tests/boundaries');
+    }
+    if (delivery === 'all' || delivery === 'machine') {
+      checks.testMachine = runTestSuite(target, 'tests/machine');
+    }
+    if (delivery === 'all' || delivery === 'projects') {
+      checks.testProjects = runTestSuite(target, 'tests/projects');
+    }
+    if (delivery === 'all' || delivery === 'investigation') {
+      checks.testInvestigation = runTestSuite(target, 'tests/investigation');
     }
   }
 

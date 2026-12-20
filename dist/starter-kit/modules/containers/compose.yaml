@@ -1,0 +1,10 @@
+# Compose base do Harness (personalize para suas aplicações em apps/*)
+name: project-harness
+
+services:
+  app:
+    build:
+      context: ./apps/app
+      dockerfile: Dockerfile
+    working_dir: /workspace
+    restart: unless-stopped

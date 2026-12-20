@@ -3,8 +3,9 @@
  * @fileoverview Gerador determinístico da distribuição `dist/starter-kit/`.
  *
  * Copia apenas os arquivos permitidos da fonte canônica (`tools/execution-history/`,
- * `scripts/history/`, verificadores de consumidor e `templates/starter-kit/`) e
- * gera `distribution-manifest.json` com inventário explícito e SHA-256.
+ * `scripts/history/`, `scripts/starter-kit/`, verificadores de consumidor,
+ * skills portáteis e `templates/starter-kit/`) e gera `distribution-manifest.json`
+ * (v2.0) com inventário explícito, `module`, `ownership` (`scaffold`|`managed`) e SHA-256.
  */
 
 import crypto from 'node:crypto';
@@ -44,39 +45,92 @@ export function buildStarterKit() {
 
   const mappings = [];
 
-  // 1. Motor canônico
+  // 1. Motor canônico execution-history
   for (const f of collectFiles(path.join(REPO_ROOT, 'tools', 'execution-history'))) {
     mappings.push({
       sourceRel: `tools/execution-history/${f.rel}`,
       distRel: `tools/execution-history/${f.rel}`,
+      module: 'execution-history',
+      ownership: 'managed',
     });
   }
 
-  // 2. Scripts do consumidor (exclui init? não, inclui cli.mjs, on-stop.mjs, init.mjs)
+  // 2. Scripts do consumidor (history + starter-kit)
   for (const name of ['cli.mjs', 'on-stop.mjs', 'init.mjs']) {
     mappings.push({
       sourceRel: `scripts/history/${name}`,
       distRel: `scripts/history/${name}`,
+      module: 'execution-history',
+      ownership: 'managed',
     });
   }
 
-  // 3. Verificadores do consumidor (se já criados)
-  for (const name of ['verify-config.mjs', 'verify-integration.mjs']) {
-    const srcPath = path.join(REPO_ROOT, 'scripts', name);
-    if (fs.existsSync(srcPath)) {
+  const starterInit = 'scripts/starter-kit/init.mjs';
+  if (fs.existsSync(path.join(REPO_ROOT, starterInit))) {
+    mappings.push({
+      sourceRel: starterInit,
+      distRel: starterInit,
+      module: 'base',
+      ownership: 'managed',
+    });
+  }
+
+  // 3. Verificadores do consumidor
+  const verifierSpecs = [
+    { name: 'verify-config.mjs', module: 'validation' },
+    { name: 'verify-portability.mjs', module: 'validation' },
+    { name: 'verify-boundaries.mjs', module: 'fma' },
+    { name: 'verify-integration.mjs', module: 'execution-history' },
+    { name: 'verify-all.mjs', module: 'validation' },
+  ];
+  for (const v of verifierSpecs) {
+    const srcRel = `scripts/${v.name}`;
+    if (fs.existsSync(path.join(REPO_ROOT, srcRel))) {
       mappings.push({
-        sourceRel: `scripts/${name}`,
-        distRel: `scripts/${name}`,
+        sourceRel: srcRel,
+        distRel: srcRel,
+        module: v.module,
+        ownership: 'managed',
       });
     }
   }
 
-  // 4. Templates do Starter Kit
+  // 4. Skills portáteis
+  const skillSpecs = [
+    { name: 'repository-investigation', module: 'execution-history' },
+    { name: 'project-bootstrap', module: 'base' },
+  ];
+  for (const sk of skillSpecs) {
+    const srcRel = `templates/skills/${sk.name}/SKILL.md`;
+    if (fs.existsSync(path.join(REPO_ROOT, srcRel))) {
+      mappings.push({
+        sourceRel: srcRel,
+        distRel: `.agents/skills/${sk.name}/SKILL.md`,
+        module: sk.module,
+        ownership: 'managed',
+      });
+    }
+  }
+
+  // 5. Templates do Starter Kit (raiz legada + módulos composáveis)
   for (const f of collectFiles(path.join(REPO_ROOT, 'templates', 'starter-kit'))) {
-    mappings.push({
-      sourceRel: `templates/starter-kit/${f.rel}`,
-      distRel: f.rel,
-    });
+    const modMatch = f.rel.match(/^modules\/([^/]+)\/(.+)$/);
+    if (modMatch) {
+      mappings.push({
+        sourceRel: `templates/starter-kit/${f.rel}`,
+        distRel: f.rel,
+        module: modMatch[1],
+        targetRel: modMatch[2],
+        ownership: 'scaffold',
+      });
+    } else {
+      mappings.push({
+        sourceRel: `templates/starter-kit/${f.rel}`,
+        distRel: f.rel,
+        module: 'execution-history',
+        ownership: 'scaffold',
+      });
+    }
   }
 
   mappings.sort((a, b) => a.distRel.localeCompare(b.distRel));
@@ -87,15 +141,21 @@ export function buildStarterKit() {
     const dstAbs = path.join(DIST_ROOT, m.distRel);
     fs.mkdirSync(path.dirname(dstAbs), { recursive: true });
     fs.copyFileSync(srcAbs, dstAbs);
-    files.push({
+    const entry = {
       path: m.distRel,
       source: m.sourceRel,
+      module: m.module,
+      ownership: m.ownership,
       sha256: sha256File(dstAbs),
-    });
+    };
+    if (m.targetRel) {
+      entry.targetPath = m.targetRel;
+    }
+    files.push(entry);
   }
 
   const manifest = {
-    schemaVersion: '1.0',
+    schemaVersion: '2.0',
     coreVersion: CORE_VERSION,
     fileCount: files.length,
     files,

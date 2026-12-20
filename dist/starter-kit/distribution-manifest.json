@@ -1,196 +1,434 @@
 {
-  "schemaVersion": "1.0",
+  "schemaVersion": "2.0",
   "coreVersion": "0.3.0-native",
-  "fileCount": 38,
+  "fileCount": 59,
   "files": [
     {
       "path": ".agents/hooks.example.json",
       "source": "templates/starter-kit/.agents/hooks.example.json",
+      "module": "execution-history",
+      "ownership": "scaffold",
       "sha256": "22b59dbcfe34d449199f598709ab8bf443681be7bd7f3344a04aeb1b2c2b1773"
+    },
+    {
+      "path": ".agents/skills/project-bootstrap/SKILL.md",
+      "source": "templates/skills/project-bootstrap/SKILL.md",
+      "module": "base",
+      "ownership": "managed",
+      "sha256": "3981a3d8016a17a9899684d25251c6d467c8d824f94dd2013689406e3cbad69c"
+    },
+    {
+      "path": ".agents/skills/repository-investigation/SKILL.md",
+      "source": "templates/skills/repository-investigation/SKILL.md",
+      "module": "execution-history",
+      "ownership": "managed",
+      "sha256": "4a4bafde2f772fe47a30dd081b1b9a0514dd43317153313dca46bc7d41a4ef5f"
     },
     {
       "path": "execution-history.config.example.json",
       "source": "templates/starter-kit/execution-history.config.example.json",
+      "module": "execution-history",
+      "ownership": "scaffold",
       "sha256": "daa4b377176c2890ef7a1d471c08ddb497e2b2da2f6e9e7bf84c31e1debe9e7a"
+    },
+    {
+      "path": "modules/base/.agents/rules/documentation.md",
+      "source": "templates/starter-kit/modules/base/.agents/rules/documentation.md",
+      "module": "base",
+      "ownership": "scaffold",
+      "sha256": "e108fc5216c99866a8d78dc43485aeb3e6efd9a1ad5f6a64e05b7557f10e3633",
+      "targetPath": ".agents/rules/documentation.md"
+    },
+    {
+      "path": "modules/base/.gitignore",
+      "source": "templates/starter-kit/modules/base/.gitignore",
+      "module": "base",
+      "ownership": "scaffold",
+      "sha256": "6b4e7b1480e956cffb4e5a8cb63745afc8446f525d3e69fae9e5ec916a7d3a5d",
+      "targetPath": ".gitignore"
+    },
+    {
+      "path": "modules/base/AGENTS.md",
+      "source": "templates/starter-kit/modules/base/AGENTS.md",
+      "module": "base",
+      "ownership": "scaffold",
+      "sha256": "9aedefd86f520d94867a0ad75f4d4acd643d6ad358a32af656a98f0592bd0368",
+      "targetPath": "AGENTS.md"
+    },
+    {
+      "path": "modules/base/docs/adr/.gitkeep",
+      "source": "templates/starter-kit/modules/base/docs/adr/.gitkeep",
+      "module": "base",
+      "ownership": "scaffold",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "targetPath": "docs/adr/.gitkeep"
+    },
+    {
+      "path": "modules/base/docs/ARCHITECTURE.md",
+      "source": "templates/starter-kit/modules/base/docs/ARCHITECTURE.md",
+      "module": "base",
+      "ownership": "scaffold",
+      "sha256": "b420c5b2c307fcad17221eec2e94e59c454c9b6fceb4925f4ed60f4dc1ad4975",
+      "targetPath": "docs/ARCHITECTURE.md"
+    },
+    {
+      "path": "modules/base/docs/explanation/.gitkeep",
+      "source": "templates/starter-kit/modules/base/docs/explanation/.gitkeep",
+      "module": "base",
+      "ownership": "scaffold",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "targetPath": "docs/explanation/.gitkeep"
+    },
+    {
+      "path": "modules/base/docs/how-to/.gitkeep",
+      "source": "templates/starter-kit/modules/base/docs/how-to/.gitkeep",
+      "module": "base",
+      "ownership": "scaffold",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "targetPath": "docs/how-to/.gitkeep"
+    },
+    {
+      "path": "modules/base/docs/reference/.gitkeep",
+      "source": "templates/starter-kit/modules/base/docs/reference/.gitkeep",
+      "module": "base",
+      "ownership": "scaffold",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "targetPath": "docs/reference/.gitkeep"
+    },
+    {
+      "path": "modules/base/docs/tutorials/.gitkeep",
+      "source": "templates/starter-kit/modules/base/docs/tutorials/.gitkeep",
+      "module": "base",
+      "ownership": "scaffold",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "targetPath": "docs/tutorials/.gitkeep"
+    },
+    {
+      "path": "modules/base/README.md",
+      "source": "templates/starter-kit/modules/base/README.md",
+      "module": "base",
+      "ownership": "scaffold",
+      "sha256": "d4c8f373dac6b3f53ce7070ddd459d80a33e87ec48bb8c111d866775c7d9422a",
+      "targetPath": "README.md"
+    },
+    {
+      "path": "modules/containers/.dockerignore",
+      "source": "templates/starter-kit/modules/containers/.dockerignore",
+      "module": "containers",
+      "ownership": "scaffold",
+      "sha256": "60f8bd973a8ade1723aa7409922c1fb2559df5da396235bb1559a889af285597",
+      "targetPath": ".dockerignore"
+    },
+    {
+      "path": "modules/containers/compose.yaml",
+      "source": "templates/starter-kit/modules/containers/compose.yaml",
+      "module": "containers",
+      "ownership": "scaffold",
+      "sha256": "68594de942a0c7d62769c50032ab8cdd212e4cd9e729da8de1d3c821d7502ded",
+      "targetPath": "compose.yaml"
+    },
+    {
+      "path": "modules/fma/.agents/rules/fma-architecture.md",
+      "source": "templates/starter-kit/modules/fma/.agents/rules/fma-architecture.md",
+      "module": "fma",
+      "ownership": "scaffold",
+      "sha256": "214611315f9a8c6872970769928d30593b6718106a48a35b4e4c8f402a837a01",
+      "targetPath": ".agents/rules/fma-architecture.md"
+    },
+    {
+      "path": "modules/sandbox/sandbox/local.sbxenv.yaml.example",
+      "source": "templates/starter-kit/modules/sandbox/sandbox/local.sbxenv.yaml.example",
+      "module": "sandbox",
+      "ownership": "scaffold",
+      "sha256": "cb52c09e1c39664faffe9a8ecfdbefb49b5bf16bb3e0cb55d8f40cd31ef1b93b",
+      "targetPath": "sandbox/local.sbxenv.yaml.example"
+    },
+    {
+      "path": "modules/sandbox/sandbox/sbxenv.yaml",
+      "source": "templates/starter-kit/modules/sandbox/sandbox/sbxenv.yaml",
+      "module": "sandbox",
+      "ownership": "scaffold",
+      "sha256": "b69d49c833fe5be13328cfad6c5cd749d42e8fccbd1a36ea633b0a536ea96735",
+      "targetPath": "sandbox/sbxenv.yaml"
     },
     {
       "path": "scripts/history/cli.mjs",
       "source": "scripts/history/cli.mjs",
+      "module": "execution-history",
+      "ownership": "managed",
       "sha256": "dc1cbb4a114fbae1e310212bd762267f2ef0bf491078eb2cc51017d2f3547a7f"
     },
     {
       "path": "scripts/history/init.mjs",
       "source": "scripts/history/init.mjs",
+      "module": "execution-history",
+      "ownership": "managed",
       "sha256": "1c3bd94e1d0c9ab803f6acd6fb2c4566da4c9c3cae6206719fa6d0070d72f6e2"
     },
     {
       "path": "scripts/history/on-stop.mjs",
       "source": "scripts/history/on-stop.mjs",
+      "module": "execution-history",
+      "ownership": "managed",
       "sha256": "b7a07098fa6fce078e22fe31334e3501341e46fbea8d263e5e35b0ce3c0bb04d"
+    },
+    {
+      "path": "scripts/starter-kit/init.mjs",
+      "source": "scripts/starter-kit/init.mjs",
+      "module": "base",
+      "ownership": "managed",
+      "sha256": "3debfc4db8334f54298eeb4e5a96fc24df92e5ffce65914437265ba3ab92f266"
+    },
+    {
+      "path": "scripts/verify-all.mjs",
+      "source": "scripts/verify-all.mjs",
+      "module": "validation",
+      "ownership": "managed",
+      "sha256": "efaece31f240b0d59c28e65d9866aba18ce1c77a08edd169177a0ad76d71d7dd"
+    },
+    {
+      "path": "scripts/verify-boundaries.mjs",
+      "source": "scripts/verify-boundaries.mjs",
+      "module": "fma",
+      "ownership": "managed",
+      "sha256": "8a0afb143b48ffa9763f665aaaa8e26c251aec7a723bcb5a666ea0be74dd9faf"
     },
     {
       "path": "scripts/verify-config.mjs",
       "source": "scripts/verify-config.mjs",
-      "sha256": "993b84a73dee6cdceb9ed8fe87f20ca51795515fa35ec48c7baffeff5cb98f99"
+      "module": "validation",
+      "ownership": "managed",
+      "sha256": "0e2b041e90bc10435e84995791aaa76d1fbe3e2d8fa4f429d4b5e70a0921a2e2"
     },
     {
       "path": "scripts/verify-integration.mjs",
       "source": "scripts/verify-integration.mjs",
+      "module": "execution-history",
+      "ownership": "managed",
       "sha256": "03f3d0512525a7550a2106d91e87371204891c20c1eae558fc70b66b414b0b39"
+    },
+    {
+      "path": "scripts/verify-portability.mjs",
+      "source": "scripts/verify-portability.mjs",
+      "module": "validation",
+      "ownership": "managed",
+      "sha256": "a29e962ecaf7436a99eb734c97fc1f6f0acf90ae81cb59e765fcb32e47320b2b"
     },
     {
       "path": "SETUP.md",
       "source": "templates/starter-kit/SETUP.md",
+      "module": "execution-history",
+      "ownership": "scaffold",
       "sha256": "5454ddd72cceda9ae0b3fdfc82928dc775e7bb80960bebae2c395f182d3e2284"
     },
     {
       "path": "tools/execution-history/adapters/antigravity/discovery.mjs",
       "source": "tools/execution-history/adapters/antigravity/discovery.mjs",
+      "module": "execution-history",
+      "ownership": "managed",
       "sha256": "e531fdfb13eaf1788598e01a201d4a94ca7ba1a8e5e1281acf1ca46bf6d547a9"
     },
     {
       "path": "tools/execution-history/adapters/antigravity/index.mjs",
       "source": "tools/execution-history/adapters/antigravity/index.mjs",
+      "module": "execution-history",
+      "ownership": "managed",
       "sha256": "90ff4354e5979cefabf6d7dd06d6ec77246fb2931f3cc17907b96a0ebb05edc1"
     },
     {
       "path": "tools/execution-history/adapters/antigravity/parser.mjs",
       "source": "tools/execution-history/adapters/antigravity/parser.mjs",
+      "module": "execution-history",
+      "ownership": "managed",
       "sha256": "b9191a3732bf47706f9881e540e5211248cd0a97aa15eb51152b002379555184"
     },
     {
       "path": "tools/execution-history/adapters/antigravity/reader.mjs",
       "source": "tools/execution-history/adapters/antigravity/reader.mjs",
+      "module": "execution-history",
+      "ownership": "managed",
       "sha256": "95ba352d78dcbae9c2e5c9222330a924d8f8c0a5cf64d5b49f3802a564a06e38"
     },
     {
       "path": "tools/execution-history/config.mjs",
       "source": "tools/execution-history/config.mjs",
+      "module": "execution-history",
+      "ownership": "managed",
       "sha256": "74189564e8928a5ce118a08eb4f7957f84739991a8f953d1fc3679971852223a"
     },
     {
       "path": "tools/execution-history/contracts/types.mjs",
       "source": "tools/execution-history/contracts/types.mjs",
+      "module": "execution-history",
+      "ownership": "managed",
       "sha256": "dda57b0eb95d07db2874e64fc88f5c0d7693ee3242c3f1bae58749beed9e50e6"
     },
     {
       "path": "tools/execution-history/export/markdown.mjs",
       "source": "tools/execution-history/export/markdown.mjs",
+      "module": "execution-history",
+      "ownership": "managed",
       "sha256": "3240cb15792abf68a7cbeabbd2c1261f3690251c2473ecbe5453c030ce2d74a3"
     },
     {
       "path": "tools/execution-history/export/reconstructor.mjs",
       "source": "tools/execution-history/export/reconstructor.mjs",
+      "module": "execution-history",
+      "ownership": "managed",
       "sha256": "87c31874786fe61ae45616b371191481906d4eff01917b7bc67e7d4b9018e86c"
     },
     {
       "path": "tools/execution-history/hierarchy/resolver.mjs",
       "source": "tools/execution-history/hierarchy/resolver.mjs",
+      "module": "execution-history",
+      "ownership": "managed",
       "sha256": "edaa00b4c58f706c2560deea267d7b2d989e565bb7f86dc840fdc56f2789a051"
     },
     {
       "path": "tools/execution-history/hierarchy/task-graph.mjs",
       "source": "tools/execution-history/hierarchy/task-graph.mjs",
+      "module": "execution-history",
+      "ownership": "managed",
       "sha256": "f326cbd507fd63f672a02dbec19ebd504e95d2f32afa7600adbca74a3f4f1d75"
     },
     {
       "path": "tools/execution-history/migration.mjs",
       "source": "tools/execution-history/migration.mjs",
+      "module": "execution-history",
+      "ownership": "managed",
       "sha256": "55b217ed9f347344efb1d22ba7c742399aa253cd3d2179f386e664760e99544a"
     },
     {
       "path": "tools/execution-history/pipeline.mjs",
       "source": "tools/execution-history/pipeline.mjs",
+      "module": "execution-history",
+      "ownership": "managed",
       "sha256": "18b7ec29b8e08d4184b7c7b698b9c726bbb0779775e5edf0c8a003653b69d888"
     },
     {
       "path": "tools/execution-history/presentation/content-store.mjs",
       "source": "tools/execution-history/presentation/content-store.mjs",
+      "module": "execution-history",
+      "ownership": "managed",
       "sha256": "094e878196fcebec1359fd2a1438440f8470f5d27652622308978ecd9c09a663"
     },
     {
       "path": "tools/execution-history/presentation/markdown-safety.mjs",
       "source": "tools/execution-history/presentation/markdown-safety.mjs",
+      "module": "execution-history",
+      "ownership": "managed",
       "sha256": "8c7865c59550805e06baea7923fb5ba531738acbb1b06838de8fcee6e56fc524"
     },
     {
       "path": "tools/execution-history/presentation/model.mjs",
       "source": "tools/execution-history/presentation/model.mjs",
+      "module": "execution-history",
+      "ownership": "managed",
       "sha256": "aa20eb73b8ed3e7533ca157417d77389048e785aa752555467df97d42674f698"
     },
     {
       "path": "tools/execution-history/presentation/naming.mjs",
       "source": "tools/execution-history/presentation/naming.mjs",
+      "module": "execution-history",
+      "ownership": "managed",
       "sha256": "1105cc150f2a381cb7965787ff29d1ce5b860c1df1c0269a22731fbfbbae5814"
     },
     {
       "path": "tools/execution-history/processing/consolidator.mjs",
       "source": "tools/execution-history/processing/consolidator.mjs",
+      "module": "execution-history",
+      "ownership": "managed",
       "sha256": "e5fb7ff4f3fe656996edc9655cd43f31dbd08293a7f50caef30c9e75b9dc70b5"
     },
     {
       "path": "tools/execution-history/processing/normalizer.mjs",
       "source": "tools/execution-history/processing/normalizer.mjs",
+      "module": "execution-history",
+      "ownership": "managed",
       "sha256": "ec6580d927239667589ab6867b4c98d8e3fc1c4e624378a783894b5ecc864a91"
     },
     {
       "path": "tools/execution-history/processing/sanitizer.mjs",
       "source": "tools/execution-history/processing/sanitizer.mjs",
+      "module": "execution-history",
+      "ownership": "managed",
       "sha256": "5409314f74266544aaff597f2eb45eb349e1b028ff1c8aea720aea496afbf997"
     },
     {
       "path": "tools/execution-history/processing/temporal.mjs",
       "source": "tools/execution-history/processing/temporal.mjs",
+      "module": "execution-history",
+      "ownership": "managed",
       "sha256": "70a8516cf935d16d50cb1c03e0f1325f9d4607044a188fbfaf34fdee9ab6578d"
     },
     {
       "path": "tools/execution-history/README.md",
       "source": "tools/execution-history/README.md",
+      "module": "execution-history",
+      "ownership": "managed",
       "sha256": "59e1700a0d793aafee3ac000c2d6d3d764433ad590ec5c440fc682bc1b607e76"
     },
     {
       "path": "tools/execution-history/recovery.mjs",
       "source": "tools/execution-history/recovery.mjs",
+      "module": "execution-history",
+      "ownership": "managed",
       "sha256": "be3dbefa04f49f0a45046d6643010c77e4d942774ac5043ac7d712572ea4e41f"
     },
     {
       "path": "tools/execution-history/reorganize.mjs",
       "source": "tools/execution-history/reorganize.mjs",
+      "module": "execution-history",
+      "ownership": "managed",
       "sha256": "d36b41411b8d9faad8f6eade270226835c4b89a8edab1687fa59490aa42dfe06"
     },
     {
       "path": "tools/execution-history/storage/atomic.mjs",
       "source": "tools/execution-history/storage/atomic.mjs",
+      "module": "execution-history",
+      "ownership": "managed",
       "sha256": "d0e6434f87730a74270ed72e959f85d72270bff1095e0a4a9cc027d5f90705f9"
     },
     {
       "path": "tools/execution-history/storage/index-doc.mjs",
       "source": "tools/execution-history/storage/index-doc.mjs",
+      "module": "execution-history",
+      "ownership": "managed",
       "sha256": "bfdb6f93aa077fc0c340be9abd61f93f388095d7a1d7ece6603de9d24e26c637"
     },
     {
       "path": "tools/execution-history/storage/locks.mjs",
       "source": "tools/execution-history/storage/locks.mjs",
+      "module": "execution-history",
+      "ownership": "managed",
       "sha256": "34b07dc02aca77451202e4783d6d25003fa00a770e7cf4f5fcedaca053e61261"
     },
     {
       "path": "tools/execution-history/storage/reconciler.mjs",
       "source": "tools/execution-history/storage/reconciler.mjs",
+      "module": "execution-history",
+      "ownership": "managed",
       "sha256": "eb00d7ea19d49667e140747c6c66d48b112398e456c3712f17b03a8904c3bbec"
     },
     {
       "path": "tools/execution-history/storage/registry.mjs",
       "source": "tools/execution-history/storage/registry.mjs",
+      "module": "execution-history",
+      "ownership": "managed",
       "sha256": "e8e9d87337156a5ef6c6632a40bc9e2cb5e9e11636f04e309074bde24d527241"
     },
     {
       "path": "tools/execution-history/storage/structure.mjs",
       "source": "tools/execution-history/storage/structure.mjs",
+      "module": "execution-history",
+      "ownership": "managed",
       "sha256": "8bebdde74f65d9ae0b22a97141e093588646cb037bb6ce4158ad552f588b7f79"
     },
     {
       "path": "tools/execution-history/storage/verifier.mjs",
       "source": "tools/execution-history/storage/verifier.mjs",
+      "module": "execution-history",
+      "ownership": "managed",
       "sha256": "c58b5433683d9d5c9082d171455a156a6f0593974aa5c96433cf300de91a4dd0"
     }
   ]

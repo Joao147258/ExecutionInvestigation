@@ -1,0 +1,7 @@
+# Exemplo de override local (copie para sandbox/local.sbxenv.yaml — ignorado no .gitignore)
+# Nunca versione credenciais ou caminhos pessoais.
+schemaVersion: "1"
+name: project-sandbox-local
+workspace: ..
+skills: readonly
+writableEnvFiles: false
