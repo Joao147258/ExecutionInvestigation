@@ -7,13 +7,14 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { discoverProjectConversations } from '../execution-history/adapters/antigravity/discovery.mjs';
-import { resolveBootstrapConfig } from '../execution-history/config.mjs';
-import { sanitizeValue } from '../execution-history/processing/sanitizer.mjs';
-import { readRegistryReadOnly } from '../execution-history/storage/registry.mjs';
-import { collectMachineInventory } from '../machine/inventory.mjs';
-import { runProjectDoctor } from '../projects/doctor.mjs';
-import { inspectGitState } from '../projects/worktree.mjs';
+import {
+  discoverProjectConversations,
+  readRegistryReadOnly,
+  resolveBootstrapConfig,
+  sanitizeValue,
+} from '../execution-history/index.mjs';
+import { collectMachineInventory } from '../machine/index.mjs';
+import { inspectGitState, runProjectDoctor } from '../projects/index.mjs';
 
 export function collectInvestigationEvidence({
   workspace,

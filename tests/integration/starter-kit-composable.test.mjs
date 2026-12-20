@@ -3,6 +3,7 @@
  */
 
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -104,6 +105,50 @@ test('starter-kit init --plan writes nothing; --apply installs modules; --update
     });
     assert.equal(rollbackRes.ok, true);
     assert.ok(fs.existsSync(managedPath));
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('synthetic consumer without execution-history or Docker runs verify-all.mjs --profile consumer cleanly', () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'eh-sk-consumer-run-'));
+  try {
+    const projectDir = path.join(base, 'fma-only-consumer');
+    const backupDir = path.join(base, 'backups');
+    fs.mkdirSync(projectDir, { recursive: true });
+
+    const applyRes = runStarterKitInit({
+      target: projectDir,
+      mode: 'apply',
+      modules: 'base,fma,validation',
+      gitInit: true,
+      sourceRoot: DIST_ROOT,
+      backupDir,
+    });
+    assert.equal(applyRes.ok, true, JSON.stringify(applyRes));
+    assert.ok(fs.existsSync(path.join(projectDir, 'fma.config.json')));
+    assert.ok(fs.existsSync(path.join(projectDir, 'tools', 'platform', 'index.mjs')));
+
+    // Cria app FMA válida dentro do consumidor
+    const src = path.join(projectDir, 'apps', 'api', 'src');
+    fs.mkdirSync(path.join(src, 'app'), { recursive: true });
+    fs.mkdirSync(path.join(src, 'platform'), { recursive: true });
+    fs.mkdirSync(path.join(src, 'features', 'health'), { recursive: true });
+    fs.writeFileSync(path.join(src, 'platform', 'clock.mjs'), 'export const now = () => Date.now();\n');
+    fs.writeFileSync(path.join(src, 'features', 'health', 'index.mjs'), 'import { now } from "../../platform/clock.mjs";\nexport const ping = () => ({ ok: true, ts: now() });\n');
+    fs.writeFileSync(path.join(src, 'app', 'main.mjs'), 'import { ping } from "../features/health/index.mjs";\nexport { ping };\n');
+
+    const verifyRes = spawnSync(
+      process.execPath,
+      ['scripts/verify-all.mjs', '--target', projectDir, '--profile', 'consumer'],
+      { cwd: projectDir, encoding: 'utf8' },
+    );
+    assert.equal(verifyRes.status, 0, verifyRes.stdout + verifyRes.stderr);
+    const json = JSON.parse(verifyRes.stdout);
+    assert.equal(json.status, 'PASS');
+    assert.equal(json.gates['QG-ARCH'].status, 'PASS');
+    assert.equal(json.gates['QG-CFG'].status, 'PASS');
+    assert.equal(json.gates['QG-CONT'].status, 'NOT_APPLICABLE');
   } finally {
     fs.rmSync(base, { recursive: true, force: true });
   }

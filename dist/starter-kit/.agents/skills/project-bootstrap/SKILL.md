@@ -1,33 +1,40 @@
 ---
 name: project-bootstrap
-description: "Personalizar a estrutura inicial (scaffold) de um projeto recém-criado pelo Starter Kit em modo planejamento, sem alterar arquivos managed ou gravar segredos."
+description: >-
+  Use esta skill quando precisar personalizar a estrutura inicial (scaffold) de um projeto
+  criado pelo Starter Kit em modo planejamento, preservando arquivos managed e segredos.
 ---
 
-# Project Bootstrap
+# Bootstrap e Personalização de Projeto (Starter Kit)
 
-## Finalidade
+## 1. Visão Geral e Entradas
+- **Objetivo Operacional**: Personalizar arquivos `scaffold` de um projeto recém-inicializado via `starter-kit/init.mjs --apply` sem violar fronteiras `managed`.
+- **Entradas Requeridas**: Projeto com `.dev-base-manifest.json` e `dev-base.config.json`.
+- **Pré-condições**: Execução iniciada em modo planejamento (`--plan` antes de `--apply`).
 
-Conduzir a personalização inicial de um projeto criado via Starter Kit (`init.mjs --apply`), definindo aplicações em `apps/`, profundidade FMA, containers (`compose.yaml` / `Dockerfile`) e documentação inicial.
+## 2. Procedimento Passo a Passo
+1. **Passo 1: Inspecionar Propriedade dos Arquivos**:
+   - Ler `.dev-base-manifest.json` para distinguir `managedFiles` (gerenciados pelo Starter Kit) de arquivos `scaffold` (do consumidor).
+2. **Passo 2: Definir Aplicações, FMA e Privacidade Local**:
+   - Estruturar aplicações em `apps/<app>/src/` (`app/`, `platform/`, `features/`) e ajustar `fma.config.json` e `compose.yaml` (se módulo `containers` ativo).
+   - Cada aplicação em `apps/<app>/` mantém seu próprio manifesto e lockfile.
+   - Gravar planejamentos, rascunhos e evidências locais em `.local/` e configurar `.git/info/exclude` via `node scripts/setup-local-exclude.mjs --target . --apply` quando necessário.
+3. **Passo 3: Validar Projeto Consumidor**:
+   ```bash
+   node scripts/verify-versioning.mjs --target .
+   node scripts/verify-all.mjs --target . --profile consumer
+   ```
+   - Confirmar `status: "PASS"` em configuração, fronteiras FMA, versionamento, código, portabilidade, segurança e documentação.
 
-## Pré-condições e Entradas
+## 3. Matriz de Erros e Recuperação
+| Falha / Sintoma Comum | Causa Raiz Provável | Procedimento de Correção |
+| :--- | :--- | :--- |
+| `LOCAL_MODIFICATION_DETECTED` | Arquivo `managed` editado manualmente | Reverter edição local ou restaurar backup via `--rollback <backupId>`. |
+| `PERSONAL_PATH` | Caminho `/home/<user>/` inserido em config/doc | Substituir por caminho relativo ou variável de ambiente. |
 
-- Projeto inicializado com `scripts/starter-kit/init.mjs --apply`.
-- Execução iniciada em modo planejamento (`--mode plan`), lendo `AGENTS.md` e `.dev-base-manifest.json` do projeto.
+## 4. Segurança e Privilégio Mínimo
+- Proibido editar arquivos listados em `managedFiles` de `.dev-base-manifest.json`.
+- Proibido gravar segredos, tokens ou caminhos pessoais absolutos em `compose.yaml`, `sandbox/sbxenv.yaml` ou `AGENTS.md`.
 
-## Procedimento
-
-1. Ler `.dev-base-manifest.json` para identificar quais arquivos são `scaffold` e quais são `managed`.
-2. Entrevistar o usuário sobre:
-   - Aplicações necessárias dentro de `apps/` (ex.: `api`, `cli`, `web`).
-   - Stack, runtime e versão de cada aplicação.
-   - Serviços auxiliares (banco, cache) e portas locais.
-   - Profundidade desejada da FMA (`src/app`, `src/platform`, `src/features`).
-3. Propor o plano de personalização restrito aos arquivos `scaffold` (`AGENTS.md`, `README.md`, `compose.yaml`, `apps/<app>/*`, `docs/*`, `sandbox/sbxenv.yaml`).
-4. Após aprovação, aplicar as edições apenas em arquivos `scaffold` e validar executando:
-   - `node scripts/verify-all.mjs --target . --delivery consumer` (ou `verify-boundaries.mjs` / `verify-config.mjs` / `verify-portability.mjs`).
-
-## Limites Obrigatórios
-
-- **Proibido** editar arquivos classificados como `managed` em `.dev-base-manifest.json`.
-- **Proibido** gravar segredos, tokens ou caminhos pessoais absolutos (`/home/<user>/`) em `compose.yaml`, `sandbox/sbxenv.yaml`, `AGENTS.md` ou manifestos.
-- **Proibido** criar dependências compartilhadas na raiz do harness; cada aplicação em `apps/<app>/` mantém seu próprio manifesto e lockfile.
+## 5. Referências e Recursos Relacionados
+- `scripts/starter-kit/init.mjs` e `scripts/verify-all.mjs`.

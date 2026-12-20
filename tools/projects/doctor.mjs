@@ -4,9 +4,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { verifyBoundaries } from '../../scripts/verify-boundaries.mjs';
-import { verifyConfig } from '../../scripts/verify-config.mjs';
-import { verifyPortability } from '../../scripts/verify-portability.mjs';
+import { checkPortability, verifyConfig, verifyFmaBoundaries } from '../platform/index.mjs';
 import { readProjectCatalog } from './catalog.mjs';
 import { inspectGitState } from './worktree.mjs';
 
@@ -44,8 +42,8 @@ export function runProjectDoctor({ target, catalogPath = null }) {
 
   const git = inspectGitState(resolved);
   const configCheck = verifyConfig({ target: resolved });
-  const portabilityCheck = verifyPortability({ target: resolved });
-  const boundariesCheck = verifyBoundaries({ target: resolved });
+  const portabilityCheck = checkPortability({ target: resolved });
+  const boundariesCheck = verifyFmaBoundaries({ target: resolved });
 
   const warnings = [];
   const errors = [];

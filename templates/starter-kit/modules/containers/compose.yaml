@@ -1,4 +1,5 @@
 # Compose base do Harness (personalize para suas aplicações em apps/*)
+# Nota: um container Docker convencional isola processos/rede, mas NÃO substitui uma sandbox de segurança para agentes (use sandbox/sbxenv.yaml para `sbx`).
 name: project-harness
 
 services:
@@ -6,5 +7,30 @@ services:
     build:
       context: ./apps/app
       dockerfile: Dockerfile
+      target: runtime
     working_dir: /workspace
     restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - app_net
+    volumes:
+      - app_data:/workspace/data
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+    healthcheck:
+      test: ["CMD", "node", "-e", "process.exit(0)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+networks:
+  app_net:
+    driver: bridge
+
+volumes:
+  app_data:

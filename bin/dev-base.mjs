@@ -12,28 +12,11 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runStarterKitInit } from '../scripts/starter-kit/init.mjs';
-import { collectInvestigationEvidence } from '../tools/investigation/collector.mjs';
-import { writeInvestigationReport } from '../tools/investigation/report.mjs';
-import { runMachineDoctor } from '../tools/machine/doctor.mjs';
-import { collectMachineInventory } from '../tools/machine/inventory.mjs';
-import { readProjectCatalog, saveProjectCatalog } from '../tools/projects/catalog.mjs';
-import { runProjectDoctor } from '../tools/projects/doctor.mjs';
-import { scanProjectRoots } from '../tools/projects/scanner.mjs';
-
-function getArgValues(args, flag) {
-  const out = [];
-  for (let i = 0; i < args.length; i += 1) {
-    if (args[i] === flag && args[i + 1] && !args[i + 1].startsWith('--')) {
-      out.push(args[i + 1]);
-    }
-  }
-  return out;
-}
-
-function getArgValue(args, flag) {
-  const vals = getArgValues(args, flag);
-  return vals.length > 0 ? vals[0] : null;
-}
+import { collectInvestigationEvidence, writeInvestigationReport } from '../tools/investigation/index.mjs';
+import { collectMachineInventory, runMachineDoctor } from '../tools/machine/index.mjs';
+import { getArgValue, getArgValues } from '../tools/platform/index.mjs';
+import { readProjectCatalog, runProjectDoctor, saveProjectCatalog, scanProjectRoots } from '../tools/projects/index.mjs';
+import { listSandboxProfiles, planSandbox, probeSandboxHost, verifySandboxConfigs } from '../tools/sandbox/index.mjs';
 
 function printHelp() {
   process.stdout.write(`dev-base — CLI Integrada de Engenharia Linux
@@ -45,6 +28,7 @@ Uso:
   node bin/dev-base.mjs projects list [--catalog <file>] [--json]
   node bin/dev-base.mjs projects doctor --target <dir> [--catalog <file>] [--json]
   node bin/dev-base.mjs investigate collect --workspace <dir> --output-dir <dir> [--topic <slug>] [--json]
+  node bin/dev-base.mjs sandbox diagnose|profiles|plan|verify [--target <dir>] [--profile essential|full] [--clone] [--json]
   node bin/dev-base.mjs starter-kit --target <dir> [--modules base,fma,containers,sandbox,validation,execution-history] [--plan|--apply|--update|--rollback <id>|--remove]
 
 Códigos de saída:
@@ -176,6 +160,30 @@ function main() {
       return;
     }
     emit({ ok: false, status: 'BLOCKED', command: 'investigate', errors: ['UNKNOWN_INVESTIGATE_SUBCOMMAND'] });
+    return;
+  }
+
+  if (group === 'sandbox') {
+    const target = getArgValue(rest, '--target') || process.cwd();
+    const profile = getArgValue(rest, '--profile') || 'essential';
+    const clone = rest.includes('--clone');
+    if (sub === 'diagnose') {
+      emit({ command: 'sandbox diagnose', ...probeSandboxHost() });
+      return;
+    }
+    if (sub === 'profiles') {
+      emit({ command: 'sandbox profiles', ...listSandboxProfiles({ target }) });
+      return;
+    }
+    if (sub === 'plan') {
+      emit({ command: 'sandbox plan', ...planSandbox({ target, profile, clone }) });
+      return;
+    }
+    if (sub === 'verify') {
+      emit({ command: 'sandbox verify', ...verifySandboxConfigs({ target }) });
+      return;
+    }
+    emit({ ok: false, status: 'BLOCKED', command: 'sandbox', errors: ['UNKNOWN_SANDBOX_SUBCOMMAND'] });
     return;
   }
 

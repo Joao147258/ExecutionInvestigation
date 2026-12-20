@@ -1,0 +1,25 @@
+{
+  "name": "investigation-execute",
+  "version": "0.4.0",
+  "description": "Deterministic engineering tooling for technical investigation, Linux environment diagnostics, project catalog, Execution History, and composable FMA Starter Kit.",
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "bin": {
+    "dev-base": "./bin/dev-base.mjs",
+    "eh-inspect": "./bin/eh-inspect.mjs"
+  },
+  "scripts": {
+    "build:starter-kit": "node scripts/build-starter-kit.mjs",
+    "verify:fast": "node scripts/verify-all.mjs --target . --profile fast",
+    "verify:full": "node scripts/verify-all.mjs --target . --profile full",
+    "verify:release": "node scripts/verify-all.mjs --target . --profile release",
+    "sandbox:diagnose": "node bin/dev-base.mjs sandbox diagnose --json",
+    "sandbox:plan:essential": "node bin/dev-base.mjs sandbox plan --target . --profile essential --json",
+    "sandbox:plan:full": "node bin/dev-base.mjs sandbox plan --target . --profile full --json",
+    "test": "node --test tests/*/*.test.mjs"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

@@ -1,5 +1,43 @@
-records/execution-history/
+# === Dependências ===
+node_modules/
+
+# === Caches e Build Incremental ===
+.cache/
+*.tsbuildinfo
+
+# === Cobertura de Testes ===
+coverage/
+
+# === Arquivos Temporários e Sistema ===
 *.tmp
 .DS_Store
+Thumbs.db
+
+# === Logs ===
+*.log
+
+# === Ambiente e Credenciais (preserva exemplos públicos) ===
+.env
+.env.*
+!.env.example
+!**/*.example
+*.pem
+*.key
+
+# === Estado Operacional e Históricos de Execução ===
+records/execution-history/
+
+# === Backups ===
+*.bak
+*.backup-*
+
+# === Convenção Única para Arquivos Particulares Locais ===
+# Abrange: .local/planning/, .local/drafts/, .local/investigations/,
+# .local/evidence/, .local/reports/, .local/config/, .local/tmp/
+.local/
+
+# === Artefatos Locais de Containers e Sandboxes ===
 lab/docker-sandbox/output/
 lab/docker-sandbox/sources/
+sandbox/local.sbxenv.yaml
+sandbox/output/

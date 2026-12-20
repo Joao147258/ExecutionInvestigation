@@ -15,25 +15,11 @@ import path from 'node:path';
 import {
   discoverProjectConversations,
   listRegisteredWorkspaces,
-} from '../tools/execution-history/adapters/antigravity/discovery.mjs';
-import { resolveBootstrapConfig } from '../tools/execution-history/config.mjs';
-import { runBootstrapPipeline } from '../tools/execution-history/pipeline.mjs';
-import { readRegistryReadOnly } from '../tools/execution-history/storage/registry.mjs';
-
-function getArgValues(args, flag) {
-  const values = [];
-  for (let i = 0; i < args.length; i += 1) {
-    if (args[i] === flag && args[i + 1] && !args[i + 1].startsWith('--')) {
-      values.push(args[i + 1]);
-    }
-  }
-  return values;
-}
-
-function getArgValue(args, flag) {
-  const vals = getArgValues(args, flag);
-  return vals.length > 0 ? vals[0] : null;
-}
+  readRegistryReadOnly,
+  resolveBootstrapConfig,
+  runBootstrapPipeline,
+} from '../tools/execution-history/index.mjs';
+import { getArgValue, getArgValues } from '../tools/platform/index.mjs';
 
 function printHelp() {
   process.stdout.write(`eh-inspector — Investigador Multi-Diretório do Execution History

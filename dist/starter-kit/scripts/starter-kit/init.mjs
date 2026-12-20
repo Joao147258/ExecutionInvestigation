@@ -9,16 +9,24 @@
  * - `--update`: atualiza apenas arquivos `managed` cujo SHA-256 local coincide com o registrado no manifesto;
  *   se detectar edição local, aborta com `LOCAL_MODIFICATION_DETECTED` (a menos que `--force` seja passado).
  *   Nunca sobrescreve arquivos `scaffold`.
- * - `--rollback <backupId>`: restaura arquivos a partir do backup salvo.
+ * - `--rollback <backupId>`: restaura arquivos a partir do backup salvo (validado contra traversal).
  * - `--remove`: remove apenas entradas `managed` e `.dev-base-manifest.json`, preservando `scaffold` e históricos.
  */
 
 import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  applyLocalExclude,
+  assertConfinedPath,
+  getArgValue,
+  resolveXdgDirs,
+  safeRealpath,
+  validateSafeId,
+  writeFileAtomic,
+} from '../../tools/platform/index.mjs';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_SOURCE_ROOT = path.resolve(SCRIPT_DIR, '../..');
@@ -26,23 +34,8 @@ const LOCAL_MANIFEST_NAME = '.dev-base-manifest.json';
 const DEV_BASE_CONFIG_NAME = 'dev-base.config.json';
 const VALID_MODULES = new Set(['base', 'fma', 'containers', 'sandbox', 'validation', 'execution-history']);
 
-function getArgValue(args, flag) {
-  const idx = args.indexOf(flag);
-  if (idx === -1) return null;
-  if (args[idx + 1] && !args[idx + 1].startsWith('--')) return args[idx + 1];
-  return null;
-}
-
 function sha256File(filePath) {
   return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
-}
-
-function safeRealpath(targetPath) {
-  try {
-    return { real: fs.realpathSync(targetPath), status: 'OK' };
-  } catch (err) {
-    return { real: null, status: err.code === 'ENOENT' ? 'NOT_FOUND' : (err.code || 'ERROR') };
-  }
 }
 
 function deriveProjectSlug(root) {
@@ -91,16 +84,38 @@ function parseModules(rawModules) {
   return [...new Set(list)];
 }
 
+function validateModuleDependencies(modules) {
+  const warnings = [];
+  const modSet = new Set(modules);
+  if ((modSet.has('fma') || modSet.has('execution-history')) && !modSet.has('validation')) {
+    warnings.push('MODULE_RECOMMENDATION:validation_recommended_with_fma_or_execution_history');
+  }
+  return warnings;
+}
+
+function migrateLocalManifest(manifest) {
+  if (!manifest || typeof manifest !== 'object') return null;
+  if (!manifest.schemaVersion || manifest.schemaVersion === '1.0') {
+    return {
+      schemaVersion: '1.0',
+      coreVersion: manifest.coreVersion || '0.0.0',
+      modules: Array.isArray(manifest.modules) ? manifest.modules : ['base', 'validation'],
+      managedFiles: manifest.managedFiles && typeof manifest.managedFiles === 'object' ? manifest.managedFiles : {},
+      updatedAt: manifest.updatedAt || null,
+    };
+  }
+  return manifest;
+}
+
 function resolveBackupRoot(targetRoot, explicitBackupDir) {
   if (explicitBackupDir) return path.resolve(explicitBackupDir);
   const { slug } = deriveProjectSlug(targetRoot);
-  const xdgState = process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local', 'share');
-  return path.join(xdgState, 'dev-base', 'backups', slug);
+  const { stateHome } = resolveXdgDirs();
+  return path.join(stateHome, 'dev-base', 'backups', slug);
 }
 
 function selectModuleEntries(manifest, modules) {
   const modSet = new Set(modules);
-  // Módulos raiz legados do execution-history que são apenas templates de referência
   const legacyExampleSkip = new Set(['SETUP.md', 'execution-history.config.example.json', '.agents/hooks.example.json']);
   const entries = [];
   for (const entry of manifest.files || []) {
@@ -120,39 +135,46 @@ function selectModuleEntries(manifest, modules) {
 
 function saveBackupSnapshot(targetRoot, backupRoot, relPaths) {
   const backupId = new Date().toISOString().replace(/[:.]/g, '-');
-  const backupDir = path.join(backupRoot, backupId);
+  const backupDir = assertConfinedPath(backupRoot, backupId);
   fs.mkdirSync(backupDir, { recursive: true, mode: 0o700 });
   const records = [];
   for (const rel of relPaths) {
-    const abs = path.join(targetRoot, rel);
+    const abs = assertConfinedPath(targetRoot, rel);
     const existed = fs.existsSync(abs);
     if (existed) {
-      const dst = path.join(backupDir, 'files', rel);
-      fs.mkdirSync(path.dirname(dst), { recursive: true });
+      const dst = assertConfinedPath(path.join(backupDir, 'files'), rel);
+      fs.mkdirSync(path.dirname(dst), { recursive: true, mode: 0o700 });
       fs.copyFileSync(abs, dst);
     }
     records.push({ rel, existed });
   }
-  fs.writeFileSync(
+  writeFileAtomic(
     path.join(backupDir, 'backup-meta.json'),
     `${JSON.stringify({ backupId, targetRoot, createdAt: new Date().toISOString(), files: records }, null, 2)}\n`,
-    { encoding: 'utf8', mode: 0o600 },
+    { mode: 0o600, dirMode: 0o700 },
   );
   return { backupId, backupDir };
 }
 
 function restoreBackup({ targetRoot, backupRoot, backupId }) {
-  const backupDir = path.join(backupRoot, backupId);
+  let safeId;
+  try {
+    safeId = validateSafeId(backupId);
+  } catch (err) {
+    return { ok: false, status: 'FAIL', mode: 'rollback', errors: [err.message] };
+  }
+
+  const backupDir = assertConfinedPath(backupRoot, safeId);
   const metaPath = path.join(backupDir, 'backup-meta.json');
   if (!fs.existsSync(metaPath)) {
-    return { ok: false, status: 'FAIL', mode: 'rollback', errors: [`BACKUP_NOT_FOUND:${backupId}`] };
+    return { ok: false, status: 'FAIL', mode: 'rollback', errors: [`BACKUP_NOT_FOUND:${safeId}`] };
   }
   const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
   const restored = [];
   for (const item of meta.files || []) {
-    const dst = path.join(targetRoot, item.rel);
+    const dst = assertConfinedPath(targetRoot, item.rel);
     if (item.existed) {
-      const src = path.join(backupDir, 'files', item.rel);
+      const src = assertConfinedPath(path.join(backupDir, 'files'), item.rel);
       fs.mkdirSync(path.dirname(dst), { recursive: true });
       fs.copyFileSync(src, dst);
       restored.push({ path: item.rel, op: 'RESTORED' });
@@ -161,9 +183,15 @@ function restoreBackup({ targetRoot, backupRoot, backupId }) {
       restored.push({ path: item.rel, op: 'REMOVED_ADDED_FILE' });
     }
   }
-  return { ok: true, status: 'PASS', mode: 'rollback', backupId, targetRoot, restored };
+  return { ok: true, status: 'PASS', mode: 'rollback', backupId: safeId, targetRoot, restored };
 }
 
+/**
+ * Executa o ciclo de vida do Starter Kit em um diretório-alvo.
+ *
+ * @param {object} options
+ * @returns {object}
+ */
 export function runStarterKitInit(options) {
   const {
     target,
@@ -192,7 +220,7 @@ export function runStarterKitInit(options) {
 
   const localManifestPath = path.join(targetRoot, LOCAL_MANIFEST_NAME);
   const existingLocalManifest = fs.existsSync(localManifestPath)
-    ? JSON.parse(fs.readFileSync(localManifestPath, 'utf8'))
+    ? migrateLocalManifest(JSON.parse(fs.readFileSync(localManifestPath, 'utf8')))
     : null;
 
   if (mode === 'remove') {
@@ -210,14 +238,14 @@ export function runStarterKitInit(options) {
     const backup = saveBackupSnapshot(targetRoot, backupRoot, [...managedPaths, LOCAL_MANIFEST_NAME, DEV_BASE_CONFIG_NAME]);
     const removed = [];
     for (const rel of managedPaths) {
-      const abs = path.join(targetRoot, rel);
+      const abs = assertConfinedPath(targetRoot, rel);
       if (fs.existsSync(abs)) {
         fs.rmSync(abs, { force: true });
         removed.push(rel);
       }
     }
     for (const metaFile of [LOCAL_MANIFEST_NAME, DEV_BASE_CONFIG_NAME]) {
-      const abs = path.join(targetRoot, metaFile);
+      const abs = assertConfinedPath(targetRoot, metaFile);
       if (fs.existsSync(abs)) {
         fs.rmSync(abs, { force: true });
         removed.push(metaFile);
@@ -243,6 +271,7 @@ export function runStarterKitInit(options) {
     return { ok: false, status: 'FAIL', mode, errors: [`INVALID_MODULES:${invalidModules.join(',')}`] };
   }
 
+  const warnings = validateModuleDependencies(modules);
   const distRoot = resolveDistSourceRoot(explicitSource);
   const distRes = loadDistributionManifest(distRoot);
   if (!distRes.ok) {
@@ -250,11 +279,25 @@ export function runStarterKitInit(options) {
   }
 
   const entries = selectModuleEntries(distRes.manifest, modules);
+
+  // Verifica integridade dos arquivos de origem antes de planejar/aplicar
+  for (const entry of entries) {
+    const srcAbs = assertConfinedPath(distRoot, entry.srcRel);
+    if (!fs.existsSync(srcAbs) || sha256File(srcAbs) !== entry.sha256) {
+      return {
+        ok: false,
+        status: 'BLOCKED',
+        mode,
+        errors: [`DIST_INTEGRITY_MISMATCH:${entry.srcRel}`],
+      };
+    }
+  }
+
   const actions = [];
   const conflicts = [];
 
   for (const entry of entries) {
-    const destAbs = path.join(targetRoot, entry.destRel);
+    const destAbs = assertConfinedPath(targetRoot, entry.destRel);
     const exists = fs.existsSync(destAbs);
 
     if (entry.ownership === 'scaffold') {
@@ -330,6 +373,7 @@ export function runStarterKitInit(options) {
       gitInit: Boolean(gitInit),
       actions,
       conflicts,
+      warnings,
     };
   }
 
@@ -341,11 +385,11 @@ export function runStarterKitInit(options) {
       targetRoot,
       modules,
       conflicts,
+      warnings,
       errors: conflicts.map((c) => `${c.reason}:${c.path}`),
     };
   }
 
-  // Backup prévio antes de qualquer escrita
   const touchedPaths = [
     ...actions.filter((a) => a.op !== 'SKIP_EXISTING_SCAFFOLD' && a.op !== 'UNCHANGED_MANAGED').map((a) => a.path),
     LOCAL_MANIFEST_NAME,
@@ -361,20 +405,25 @@ export function runStarterKitInit(options) {
       }
     }
 
+    let localExclude = null;
+    if (fs.existsSync(path.join(targetRoot, '.git'))) {
+      localExclude = applyLocalExclude({ target: targetRoot });
+    }
+
     const managedFiles = { ...(existingLocalManifest?.managedFiles || {}) };
     const { shortSlug } = deriveProjectSlug(targetRoot);
 
     for (const entry of entries) {
       const act = actions.find((a) => a.path === entry.destRel);
+      const dstAbs = assertConfinedPath(targetRoot, entry.destRel);
       if (!act || act.op === 'SKIP_EXISTING_SCAFFOLD' || act.op === 'UNCHANGED_MANAGED') {
-        if (entry.ownership === 'managed' && fs.existsSync(path.join(targetRoot, entry.destRel))) {
-          managedFiles[entry.destRel] = { module: entry.module, sha256: sha256File(path.join(targetRoot, entry.destRel)) };
+        if (entry.ownership === 'managed' && fs.existsSync(dstAbs)) {
+          managedFiles[entry.destRel] = { module: entry.module, sha256: sha256File(dstAbs) };
         }
         continue;
       }
 
-      const srcAbs = path.join(distRoot, entry.srcRel);
-      const dstAbs = path.join(targetRoot, entry.destRel);
+      const srcAbs = assertConfinedPath(distRoot, entry.srcRel);
       fs.mkdirSync(path.dirname(dstAbs), { recursive: true });
       fs.copyFileSync(srcAbs, dstAbs);
 
@@ -386,28 +435,27 @@ export function runStarterKitInit(options) {
       }
     }
 
-    // Atualiza compose.yaml / sbxenv.yaml scaffold recém-criados com slug neutro do projeto
     if (modules.includes('containers')) {
-      const composePath = path.join(targetRoot, 'compose.yaml');
+      const composePath = assertConfinedPath(targetRoot, 'compose.yaml');
       const composeAct = actions.find((a) => a.path === 'compose.yaml');
       if (composeAct?.op === 'CREATE_SCAFFOLD' && fs.existsSync(composePath)) {
         const raw = fs.readFileSync(composePath, 'utf8');
-        fs.writeFileSync(composePath, raw.replace(/^name:\s+project-harness$/m, `name: ${shortSlug}`), 'utf8');
+        writeFileAtomic(composePath, raw.replace(/^name:\s+project-harness$/m, `name: ${shortSlug}`), { mode: 0o644, dirMode: 0o755 });
       }
     }
 
     const devBaseConfigPath = path.join(targetRoot, DEV_BASE_CONFIG_NAME);
     if (!fs.existsSync(devBaseConfigPath)) {
-      fs.writeFileSync(
+      writeFileAtomic(
         devBaseConfigPath,
         `${JSON.stringify({ schemaVersion: '1.0', coreVersion: distRes.manifest.coreVersion, modules }, null, 2)}\n`,
-        'utf8',
+        { mode: 0o644, dirMode: 0o755 },
       );
     } else if (mode === 'update') {
       const cur = JSON.parse(fs.readFileSync(devBaseConfigPath, 'utf8'));
       cur.coreVersion = distRes.manifest.coreVersion;
       cur.modules = modules;
-      fs.writeFileSync(devBaseConfigPath, `${JSON.stringify(cur, null, 2)}\n`, 'utf8');
+      writeFileAtomic(devBaseConfigPath, `${JSON.stringify(cur, null, 2)}\n`, { mode: 0o644, dirMode: 0o755 });
     }
 
     const newLocalManifest = {
@@ -417,7 +465,7 @@ export function runStarterKitInit(options) {
       managedFiles,
       updatedAt: new Date().toISOString(),
     };
-    fs.writeFileSync(localManifestPath, `${JSON.stringify(newLocalManifest, null, 2)}\n`, 'utf8');
+    writeFileAtomic(localManifestPath, `${JSON.stringify(newLocalManifest, null, 2)}\n`, { mode: 0o644, dirMode: 0o755 });
 
     return {
       ok: true,
@@ -427,7 +475,9 @@ export function runStarterKitInit(options) {
       coreVersion: distRes.manifest.coreVersion,
       modules,
       backupId: backup.backupId,
+      localExclude,
       actions,
+      warnings,
     };
   } catch (err) {
     restoreBackup({ targetRoot, backupRoot, backupId: backup.backupId });

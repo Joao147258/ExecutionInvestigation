@@ -6,24 +6,21 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { sanitizeValue } from '../execution-history/processing/sanitizer.mjs';
+import { sanitizeValue } from '../execution-history/index.mjs';
+import { assertConfinedPath, validateSafeSlug, writeFileAtomic } from '../platform/index.mjs';
 
 export function writeInvestigationReport({ evidence, outputDir, topic = 'general' }) {
   const outRoot = path.resolve(outputDir);
   const safeEvidence = sanitizeValue(evidence, { profile: 'internal' }).sanitized;
 
-  const safeSlug = String(topic || 'general')
-    .toLowerCase()
-    .replace(/[^a-z0-9._-]+/g, '-')
-    .replace(/^-+|-+$/g, '') || 'general';
-
-  const targetDir = path.join(outRoot, safeSlug);
+  const safeSlug = validateSafeSlug(topic, 'general');
+  const targetDir = assertConfinedPath(outRoot, safeSlug);
   fs.mkdirSync(targetDir, { recursive: true, mode: 0o700 });
 
-  const evidencePath = path.join(targetDir, 'evidence.json');
-  const markdownPath = path.join(targetDir, 'investigation.md');
+  const evidencePath = assertConfinedPath(targetDir, 'evidence.json');
+  const markdownPath = assertConfinedPath(targetDir, 'investigation.md');
 
-  fs.writeFileSync(evidencePath, `${JSON.stringify(safeEvidence, null, 2)}\n`, { encoding: 'utf8', mode: 0o600 });
+  writeFileAtomic(evidencePath, `${JSON.stringify(safeEvidence, null, 2)}\n`, { mode: 0o600, dirMode: 0o700 });
 
   const sessions = safeEvidence.executionHistoryPointers?.sessions || [];
   const sessionLines = sessions.length > 0
@@ -57,7 +54,7 @@ ${sessionLines}
 - *(Registre comandos executados, exit codes e status após correção)*
 `;
 
-  fs.writeFileSync(markdownPath, md, { encoding: 'utf8', mode: 0o600 });
+  writeFileAtomic(markdownPath, md, { mode: 0o600, dirMode: 0o700 });
 
   return {
     ok: true,

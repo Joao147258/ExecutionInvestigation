@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=./sbxenv.schema.json
+# Configuração declarativa base do Docker Sandboxes (`sbx >= 0.50.0`, validado em `v0.57.0`).
+# Mantida em sandbox/ fora do workspace gravável de homologação quando usado com --clone.
+schemaVersion: "1"
+name: investigation-execute
+agent: shell
+workspace: ..
+env:
+  NODE_ENV: development
+  IE_SANDBOX_MODE: sbx
+sandboxOptions:
+  skills: readonly
+  writableEnvFiles: false

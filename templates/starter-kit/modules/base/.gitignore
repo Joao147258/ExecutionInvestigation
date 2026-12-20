@@ -1,13 +1,42 @@
+# === Dependências e Builds de Aplicações ===
 node_modules/
 dist/
 target/
 build/
+
+# === Caches e Cobertura ===
+.cache/
+*.tsbuildinfo
 coverage/
-.env
-.env.*
-*.log
+
+# === Arquivos Temporários e Sistema ===
 *.tmp
 .DS_Store
+Thumbs.db
+
+# === Logs ===
+*.log
+
+# === Ambiente e Credenciais (preserva exemplos públicos) ===
+.env
+.env.*
+!.env.example
+!**/*.example
+*.pem
+*.key
+
+# === Estado Operacional e Históricos de Execução ===
 records/execution-history/
+
+# === Backups ===
+*.bak
+*.backup-*
+
+# === Convenção Única para Arquivos Particulares Locais ===
+# Abrange: .local/planning/, .local/drafts/, .local/investigations/,
+# .local/evidence/, .local/reports/, .local/config/, .local/tmp/
+.local/
+
+# === Artefatos Locais de Sandboxes ===
 sandbox/local.sbxenv.yaml
 sandbox/output/

@@ -1,7 +1,10 @@
-# Docker Sandboxes (sbx) — Manifesto isolado do projeto
+# Docker Sandboxes (sbx) — Manifesto isolado do projeto (`sbx >= 0.50.0`)
+# Diferente de um container Docker convencional, `sbx` provê sandbox dedicada para agentes ou shell.
 # Não inclua credenciais nem caminhos pessoais neste arquivo.
 schemaVersion: "1"
 name: project-sandbox
+agent: shell
 workspace: ..
-skills: readonly
-writableEnvFiles: false
+sandboxOptions:
+  skills: readonly
+  writableEnvFiles: false

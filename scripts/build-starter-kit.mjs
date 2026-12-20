@@ -3,7 +3,7 @@
  * @fileoverview Gerador determinístico da distribuição `dist/starter-kit/`.
  *
  * Copia apenas os arquivos permitidos da fonte canônica (`tools/execution-history/`,
- * `scripts/history/`, `scripts/starter-kit/`, verificadores de consumidor,
+ * `tools/platform/`, `scripts/history/`, `scripts/starter-kit/`, verificadores de consumidor,
  * skills portáteis e `templates/starter-kit/`) e gera `distribution-manifest.json`
  * (v2.0) com inventário explícito, `module`, `ownership` (`scaffold`|`managed`) e SHA-256.
  */
@@ -55,7 +55,38 @@ export function buildStarterKit() {
     });
   }
 
-  // 2. Scripts do consumidor (history + starter-kit)
+  // 2. Camada transversal tools/platform (necessária aos verificadores e scripts no consumidor)
+  for (const f of collectFiles(path.join(REPO_ROOT, 'tools', 'platform'))) {
+    if (!f.rel.endsWith('.mjs')) continue;
+    mappings.push({
+      sourceRel: `tools/platform/${f.rel}`,
+      distRel: `tools/platform/${f.rel}`,
+      module: 'validation',
+      ownership: 'managed',
+    });
+  }
+
+  // 2b. Feature opcional tools/sandbox e script scripts/sandbox/manage.mjs
+  for (const f of collectFiles(path.join(REPO_ROOT, 'tools', 'sandbox'))) {
+    if (!f.rel.endsWith('.mjs')) continue;
+    mappings.push({
+      sourceRel: `tools/sandbox/${f.rel}`,
+      distRel: `tools/sandbox/${f.rel}`,
+      module: 'sandbox',
+      ownership: 'managed',
+    });
+  }
+  const sandboxManage = 'scripts/sandbox/manage.mjs';
+  if (fs.existsSync(path.join(REPO_ROOT, sandboxManage))) {
+    mappings.push({
+      sourceRel: sandboxManage,
+      distRel: sandboxManage,
+      module: 'sandbox',
+      ownership: 'managed',
+    });
+  }
+
+  // 3. Scripts do consumidor (history + starter-kit)
   for (const name of ['cli.mjs', 'on-stop.mjs', 'init.mjs']) {
     mappings.push({
       sourceRel: `scripts/history/${name}`,
@@ -75,10 +106,26 @@ export function buildStarterKit() {
     });
   }
 
-  // 3. Verificadores do consumidor
+  const setupExclude = 'scripts/setup-local-exclude.mjs';
+  if (fs.existsSync(path.join(REPO_ROOT, setupExclude))) {
+    mappings.push({
+      sourceRel: setupExclude,
+      distRel: setupExclude,
+      module: 'validation',
+      ownership: 'managed',
+    });
+  }
+
+  // 4. Verificadores do consumidor
   const verifierSpecs = [
     { name: 'verify-config.mjs', module: 'validation' },
     { name: 'verify-portability.mjs', module: 'validation' },
+    { name: 'verify-code.mjs', module: 'validation' },
+    { name: 'verify-security.mjs', module: 'validation' },
+    { name: 'verify-versioning.mjs', module: 'validation' },
+    { name: 'verify-docs.mjs', module: 'validation' },
+    { name: 'verify-containers.mjs', module: 'validation' },
+    { name: 'verify-harness.mjs', module: 'validation' },
     { name: 'verify-boundaries.mjs', module: 'fma' },
     { name: 'verify-integration.mjs', module: 'execution-history' },
     { name: 'verify-all.mjs', module: 'validation' },
@@ -95,10 +142,16 @@ export function buildStarterKit() {
     }
   }
 
-  // 4. Skills portáteis
+  // 5. Skills portáteis
   const skillSpecs = [
     { name: 'repository-investigation', module: 'execution-history' },
+    { name: 'execution-history-integration', module: 'execution-history' },
     { name: 'project-bootstrap', module: 'base' },
+    { name: 'fma-architecture', module: 'fma' },
+    { name: 'fma-validation', module: 'fma' },
+    { name: 'quality-gates', module: 'validation' },
+    { name: 'test-engineering', module: 'validation' },
+    { name: 'docker-environment-management', module: 'containers' },
   ];
   for (const sk of skillSpecs) {
     const srcRel = `templates/skills/${sk.name}/SKILL.md`;
@@ -112,7 +165,7 @@ export function buildStarterKit() {
     }
   }
 
-  // 5. Templates do Starter Kit (raiz legada + módulos composáveis)
+  // 6. Templates do Starter Kit (raiz legada + módulos composáveis)
   for (const f of collectFiles(path.join(REPO_ROOT, 'templates', 'starter-kit'))) {
     const modMatch = f.rel.match(/^modules\/([^/]+)\/(.+)$/);
     if (modMatch) {

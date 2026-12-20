@@ -1,0 +1,8 @@
+schemaVersion: "1"
+name: project-sandbox-full
+agent: shell
+env:
+  IE_SANDBOX_PROFILE: full
+sandboxOptions:
+  skills: readonly
+  writableEnvFiles: false

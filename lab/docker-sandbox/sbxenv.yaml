@@ -2,6 +2,7 @@
 # Posicionado fora de ./output para que o agente na sandbox não possa editar este manifesto.
 schemaVersion: "1"
 name: investigation-execute-lab
+agent: shell
 
 # Área delimitada de escrita para relatórios e exportações (--output-dir /workspace)
 workspace: ./output

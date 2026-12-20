@@ -5,13 +5,13 @@
  */
 
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
+import { resolveXdgDirs, writeFileAtomic } from '../platform/index.mjs';
 
 export function resolveCatalogPath(explicitPath) {
   if (explicitPath) return path.resolve(explicitPath);
-  const xdgConfig = process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config');
-  return path.join(xdgConfig, 'dev-base', 'projects.json');
+  const { configHome } = resolveXdgDirs();
+  return path.join(configHome, 'dev-base', 'projects.json');
 }
 
 export function readProjectCatalog(explicitPath) {
@@ -51,12 +51,11 @@ export function saveProjectCatalog(scannedProjects, explicitPath) {
     }
   }
 
-  fs.mkdirSync(path.dirname(catalogPath), { recursive: true, mode: 0o700 });
   const payload = {
     schemaVersion: '1.0',
     updatedAt: new Date().toISOString(),
     projects: merged,
   };
-  fs.writeFileSync(catalogPath, `${JSON.stringify(payload, null, 2)}\n`, { encoding: 'utf8', mode: 0o600 });
+  writeFileAtomic(catalogPath, `${JSON.stringify(payload, null, 2)}\n`, { mode: 0o600, dirMode: 0o700 });
   return { catalogPath, projectCount: merged.length, projects: merged };
 }

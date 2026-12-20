@@ -7,6 +7,7 @@ Motor determinístico em Node.js ESM puro (`>=24.0.0`, zero dependências extern
 ```text
 tools/execution-history/
 ├── README.md
+├── index.mjs                   # Interface pública FMA da feature (consumo externo via index.mjs)
 ├── config.mjs                  # Resolução dinâmica em 4 níveis e validação de fronteiras/timezone
 ├── pipeline.mjs                # Orquestração completa e --dry-run sem efeitos colaterais
 ├── recovery.mjs                # Descoberta de pendências e recuperação retroativa

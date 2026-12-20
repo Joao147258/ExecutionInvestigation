@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../sbxenv.schema.json
+# Perfil SBX Full — Inclui Essential + validação ampliada (Docker/Compose interno, ShellCheck, TypeScript, Gitleaks).
+# Utiliza agent: shell e mantém isolamento estrito sem montar credenciais ou socket Docker do host.
+schemaVersion: "1"
+name: investigation-execute-full
+agent: shell
+env:
+  IE_SANDBOX_PROFILE: full
+sandboxOptions:
+  skills: readonly
+  writableEnvFiles: false

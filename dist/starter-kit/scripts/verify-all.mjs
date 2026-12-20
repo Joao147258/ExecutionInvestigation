@@ -1,31 +1,38 @@
 #!/usr/bin/env node
 /**
- * @fileoverview Orquestrador de verificações por entrega (`verify-all.mjs`).
+ * @fileoverview Orquestrador de Quality Gates e verificações por perfil/entrega (`verify-all.mjs`).
+ *
+ * Perfis suportados (`--profile`):
+ * - `fast`: verificações rápidas (configuração, arquitetura, código, portabilidade, segurança)
+ * - `full`: verificação completa do projeto (todos os 12 gates + suítes de teste)
+ * - `consumer`: homologação de projetos consumidores do Starter Kit
+ * - `release`: validação obrigatória de distribuição e preparação para publicação
+ *
+ * Mantém retrocompatibilidade com `--delivery <all|core|inspector|template|machine|projects|investigation|consumer>`.
  */
 
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { verifyBoundaries } from './verify-boundaries.mjs';
+import { fileURLToPath } from 'node:url';
+import { getArgValue } from '../tools/platform/index.mjs';
+import { verifyCode } from './verify-code.mjs';
 import { verifyConfig } from './verify-config.mjs';
-import { verifyDistributions } from './verify-distributions.mjs';
-import { verifyIntegration } from './verify-integration.mjs';
+import { verifyContainers } from './verify-containers.mjs';
+import { verifyDocs } from './verify-docs.mjs';
+import { verifyHarness } from './verify-harness.mjs';
 import { verifyPortability } from './verify-portability.mjs';
-import { verifyTemplate } from './verify-template.mjs';
+import { verifySecurity } from './verify-security.mjs';
+import { verifyVersioning } from './verify-versioning.mjs';
 
-function getArgValue(args, flag) {
-  const idx = args.indexOf(flag);
-  if (idx === -1) return null;
-  if (args[idx + 1] && !args[idx + 1].startsWith('--')) return args[idx + 1];
-  return null;
-}
+const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 
 function runTestSuite(cwd, pattern) {
   const dir = path.join(cwd, pattern);
   if (!fs.existsSync(dir)) {
     return { status: 'NOT_APPLICABLE', ok: true, reason: `DIR_NOT_FOUND:${pattern}` };
   }
-  const files = fs.readdirSync(dir).filter((f) => f.endsWith('.test.mjs')).map((f) => path.join(dir, f));
+  const files = fs.readdirSync(dir).filter((f) => f.endsWith('.test.mjs')).sort().map((f) => path.join(dir, f));
   if (files.length === 0) {
     return { status: 'NOT_APPLICABLE', ok: true, reason: `NO_TESTS_IN:${pattern}` };
   }
@@ -37,71 +44,228 @@ function runTestSuite(cwd, pattern) {
   };
 }
 
-function main() {
+async function runOptionalLocalVerifier(filename, fnName, args, missingStatus = 'NOT_RUN') {
+  const full = path.join(SCRIPT_DIR, filename);
+  if (!fs.existsSync(full)) {
+    return { status: missingStatus, ok: missingStatus === 'NOT_APPLICABLE', reason: `VERIFIER_NOT_FOUND:${filename}` };
+  }
+  let mod;
+  if (filename === 'verify-boundaries.mjs') mod = await import('./verify-boundaries.mjs');
+  else if (filename === 'verify-integration.mjs') mod = await import('./verify-integration.mjs');
+  else if (filename === 'verify-distributions.mjs') mod = await import('./verify-distributions.mjs');
+  else if (filename === 'verify-template.mjs') mod = await import('./verify-template.mjs');
+  else if (filename === 'verify-publication.mjs') mod = await import('./verify-publication.mjs');
+  else return { status: 'NOT_RUN', ok: false, reason: `UNKNOWN_VERIFIER:${filename}` };
+  return mod[fnName](args);
+}
+
+function summarizeGates(gates) {
+  const counts = { PASS: 0, FAIL: 0, BLOCKED: 0, NOT_RUN: 0, NOT_APPLICABLE: 0 };
+  for (const g of Object.values(gates)) {
+    const s = g?.status || 'NOT_RUN';
+    if (Object.hasOwn(counts, s)) counts[s] += 1;
+  }
+  return counts;
+}
+
+async function main() {
   const args = process.argv.slice(2);
   const target = path.resolve(getArgValue(args, '--target') || process.cwd());
-  const delivery = getArgValue(args, '--delivery') || 'all';
+  const profile = getArgValue(args, '--profile');
+  const delivery = getArgValue(args, '--delivery') || (profile === 'consumer' ? 'consumer' : 'all');
   const skipTests = args.includes('--skip-tests');
+  const requireSbx = args.includes('--require-sbx') || profile === 'sandbox';
 
+  const effectiveProfile = profile || (delivery === 'consumer' ? 'consumer' : 'legacy');
   const checks = {};
+  const gates = {};
 
-  if (['all', 'core', 'inspector', 'template', 'machine', 'projects', 'investigation'].includes(delivery)) {
+  const runConfig = () => {
     checks.config = verifyConfig({ target });
-    checks.boundaries = verifyBoundaries({ target });
-  }
-  if (['all', 'inspector', 'template', 'machine', 'projects', 'investigation'].includes(delivery)) {
+    gates['QG-CFG'] = checks.config;
+  };
+  const runArch = async () => {
+    checks.boundaries = await runOptionalLocalVerifier(
+      'verify-boundaries.mjs',
+      'verifyBoundaries',
+      { target },
+      effectiveProfile === 'consumer' ? 'NOT_APPLICABLE' : 'NOT_RUN',
+    );
+    gates['QG-ARCH'] = checks.boundaries;
+  };
+  const runCode = () => {
+    checks.code = verifyCode({ target });
+    gates['QG-CODE'] = checks.code;
+  };
+  const runPort = () => {
     checks.portability = verifyPortability({ target });
-  }
-  if (delivery === 'all' || delivery === 'template') {
-    checks.distributions = verifyDistributions({ target });
-    checks.template = verifyTemplate({ target: path.join(target, 'dist', 'starter-kit') });
-  }
-  if (delivery === 'consumer') {
-    checks.config = verifyConfig({ target });
-    checks.boundaries = verifyBoundaries({ target });
-    checks.portability = verifyPortability({ target });
+    gates['QG-PORT'] = checks.portability;
+  };
+  const runSec = () => {
+    checks.security = verifySecurity({ target });
+    gates['QG-SEC'] = checks.security;
+  };
+  const runVer = (opts = {}) => {
+    checks.versioning = verifyVersioning({ target, ...opts });
+    gates['QG-VER'] = checks.versioning;
+  };
+  const runDocs = () => {
+    checks.docs = verifyDocs({ target });
+    gates['QG-DOCS'] = checks.docs;
+  };
+  const runCont = () => {
+    checks.containers = verifyContainers({ target });
+    if (requireSbx && checks.containers?.optionalTools?.sbx?.status !== 'PASS') {
+      checks.containers.status = 'BLOCKED';
+      checks.containers.ok = false;
+      checks.containers.errors = [...(checks.containers.errors || []), 'SBX_REQUIRED_BUT_UNAVAILABLE'];
+    }
+    gates['QG-CONT'] = checks.containers;
+  };
+  const runHarn = () => {
+    checks.harness = verifyHarness({ target });
+    gates['QG-HARN'] = checks.harness;
+  };
+  const runPub = async () => {
+    checks.publication = await runOptionalLocalVerifier('verify-publication.mjs', 'verifyPublication', { target });
+    gates['QG-PUB'] = checks.publication;
+  };
+
+  if (effectiveProfile === 'fast') {
+    runConfig();
+    await runArch();
+    runCode();
+    runPort();
+    runSec();
+    runVer();
+  } else if (effectiveProfile === 'sandbox') {
+    runConfig();
+    await runArch();
+    runCode();
+    runCont();
+    runPort();
+    runSec();
+  } else if (effectiveProfile === 'consumer') {
+    runConfig();
+    await runArch();
+    runCode();
+    runPort();
+    runSec();
+    runVer();
+    runDocs();
+    runCont();
+    runHarn();
     if (fs.existsSync(path.join(target, 'execution-history.config.json'))) {
-      checks.integration = verifyIntegration({ target });
+      checks.integration = await runOptionalLocalVerifier('verify-integration.mjs', 'verifyIntegration', { target });
+      gates['QG-INT'] = checks.integration;
     }
-  }
-
-  if (!skipTests && delivery !== 'consumer') {
-    if (delivery === 'all' || delivery === 'core') {
-      checks.testCore = runTestSuite(target, 'tests/core');
-      checks.testConfig = runTestSuite(target, 'tests/config');
+  } else {
+    // 'full', 'release', or 'legacy' (--delivery)
+    if (['all', 'core', 'inspector', 'template', 'machine', 'projects', 'investigation'].includes(delivery)) {
+      runConfig();
+      await runArch();
     }
-    if (delivery === 'all' || delivery === 'inspector') {
-      checks.testInspector = runTestSuite(target, 'tests/inspector');
+    if (['all', 'inspector', 'template', 'machine', 'projects', 'investigation'].includes(delivery)) {
+      runPort();
+    }
+    if (effectiveProfile === 'full' || effectiveProfile === 'release') {
+      runCode();
+      runSec();
+      runVer({
+        checkDist: true,
+        checkHistory: effectiveProfile === 'release',
+      });
+      runDocs();
+      runCont();
+      runHarn();
+      await runPub();
     }
     if (delivery === 'all' || delivery === 'template') {
-      checks.testIntegration = runTestSuite(target, 'tests/integration');
-      checks.testDistribution = runTestSuite(target, 'tests/distribution');
-      checks.testBoundaries = runTestSuite(target, 'tests/boundaries');
+      checks.distributions = await runOptionalLocalVerifier('verify-distributions.mjs', 'verifyDistributions', { target });
+      checks.template = await runOptionalLocalVerifier('verify-template.mjs', 'verifyTemplate', {
+        target: path.join(target, 'dist', 'starter-kit'),
+      });
+      gates['QG-DIST'] = {
+        status: (checks.distributions.status === 'PASS' && checks.template.status === 'PASS')
+          ? 'PASS'
+          : (checks.distributions.status === 'BLOCKED' || checks.template.status === 'BLOCKED' ? 'BLOCKED' : 'FAIL'),
+        ok: Boolean(checks.distributions.ok && checks.template.ok),
+        distributions: checks.distributions,
+        template: checks.template,
+      };
     }
-    if (delivery === 'all' || delivery === 'machine') {
-      checks.testMachine = runTestSuite(target, 'tests/machine');
-    }
-    if (delivery === 'all' || delivery === 'projects') {
-      checks.testProjects = runTestSuite(target, 'tests/projects');
-    }
-    if (delivery === 'all' || delivery === 'investigation') {
-      checks.testInvestigation = runTestSuite(target, 'tests/investigation');
+
+    if (!skipTests) {
+      const suiteResults = [];
+      const addSuite = (key, dir) => {
+        checks[key] = runTestSuite(target, dir);
+        suiteResults.push(checks[key]);
+      };
+      if (delivery === 'all' || delivery === 'core') {
+        addSuite('testCore', 'tests/core');
+        addSuite('testConfig', 'tests/config');
+      }
+      if (delivery === 'all' || delivery === 'inspector') {
+        addSuite('testInspector', 'tests/inspector');
+      }
+      if (delivery === 'all' || delivery === 'template') {
+        addSuite('testIntegration', 'tests/integration');
+        addSuite('testDistribution', 'tests/distribution');
+        addSuite('testBoundaries', 'tests/boundaries');
+      }
+      if (delivery === 'all' || delivery === 'machine') {
+        addSuite('testMachine', 'tests/machine');
+      }
+      if (delivery === 'all' || delivery === 'projects') {
+        addSuite('testProjects', 'tests/projects');
+      }
+      if (delivery === 'all' || delivery === 'investigation') {
+        addSuite('testInvestigation', 'tests/investigation');
+      }
+      if (effectiveProfile === 'full' || effectiveProfile === 'release') {
+        addSuite('testQualityGates', 'tests/quality-gates');
+        addSuite('testSecurity', 'tests/security');
+      }
+
+      const relevantSuites = suiteResults.filter((s) => s.status !== 'NOT_APPLICABLE');
+      const allSuitesPass = relevantSuites.length > 0 && relevantSuites.every((s) => s.status === 'PASS');
+      gates['QG-BEH'] = {
+        status: relevantSuites.length === 0 ? 'NOT_RUN' : (allSuitesPass ? 'PASS' : 'FAIL'),
+        ok: allSuitesPass,
+        suitesCount: relevantSuites.length,
+      };
+
+      if (checks.testIntegration) {
+        gates['QG-CONS'] = {
+          status: checks.testIntegration.status,
+          ok: checks.testIntegration.ok,
+        };
+      }
+    } else if (effectiveProfile === 'release') {
+      gates['QG-BEH'] = { status: 'NOT_RUN', ok: false, reason: 'SKIP_TESTS_FORBIDDEN_IN_RELEASE' };
+      gates['QG-CONS'] = { status: 'NOT_RUN', ok: false, reason: 'SKIP_TESTS_FORBIDDEN_IN_RELEASE' };
     }
   }
 
-  const statuses = Object.values(checks).map((c) => c.status);
+  const summary = summarizeGates(gates);
+  const statuses = [...Object.values(checks), ...Object.values(gates)].map((c) => c.status);
   const hasFailOrBlocked = statuses.some((s) => s === 'FAIL' || s === 'BLOCKED');
+  const hasReleaseBlock = effectiveProfile === 'release' && statuses.some((s) => s === 'NOT_RUN');
+  const ok = !hasFailOrBlocked && !hasReleaseBlock;
 
   const report = {
-    status: hasFailOrBlocked ? 'FAIL' : 'PASS',
-    ok: !hasFailOrBlocked,
+    status: ok ? 'PASS' : 'FAIL',
+    ok,
+    profile: effectiveProfile,
     delivery,
     target,
+    summary,
+    gates,
     checks,
   };
 
   process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
-  process.exitCode = report.ok ? 0 : 1;
+  process.exitCode = ok ? 0 : 1;
 }
 
 main();

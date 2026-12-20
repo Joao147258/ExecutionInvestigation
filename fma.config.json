@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "rulesVersion": "1.0",
+  "profile": "cli-distribution-tooling",
+  "roots": ["bin", "scripts", "tools"],
+  "extensions": [".mjs", ".js", ".ts", ".mts"],
+  "excludeDirs": [".git", "node_modules", "dist", "records", "target", "build", "coverage"],
+  "entrypoints": ["index.mjs"],
+  "dynamicImportPolicy": "error",
+  "typeOnlyPolicy": "same-as-value",
+  "allowCrossApp": false,
+  "layers": {
+    "app": ["bin", "scripts"],
+    "platform": ["tools/platform"],
+    "features": [
+      { "name": "execution-history", "root": "tools/execution-history", "entrypoints": ["index.mjs"] },
+      { "name": "machine", "root": "tools/machine", "entrypoints": ["index.mjs"] },
+      { "name": "projects", "root": "tools/projects", "entrypoints": ["index.mjs"] },
+      { "name": "investigation", "root": "tools/investigation", "entrypoints": ["index.mjs"] },
+      { "name": "sandbox", "root": "tools/sandbox", "entrypoints": ["index.mjs"] }
+    ]
+  },
+  "exceptions": []
+}

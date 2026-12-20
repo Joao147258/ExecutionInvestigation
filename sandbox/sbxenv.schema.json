@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Docker Sandboxes sbxenv.yaml (v1)",
+  "type": "object",
+  "required": ["schemaVersion", "agent"],
+  "properties": {
+    "schemaVersion": { "type": "string", "enum": ["1"] },
+    "name": { "type": "string" },
+    "agent": { "type": "string" },
+    "workspace": { "type": "string" },
+    "additionalWorkspaces": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": { "type": "string" },
+          "target": { "type": "string" },
+          "readOnly": { "type": "boolean" }
+        }
+      }
+    },
+    "env": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "kits": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "ports": { "type": "array" },
+    "sandboxOptions": {
+      "type": "object",
+      "properties": {
+        "skills": { "type": "string", "enum": ["off", "readonly", "readwrite"] },
+        "writableEnvFiles": { "type": "boolean" }
+      }
+    }
+  }
+}

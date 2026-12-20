@@ -1,0 +1,8 @@
+schemaVersion: "1"
+name: project-sandbox-essential
+agent: shell
+env:
+  IE_SANDBOX_PROFILE: essential
+sandboxOptions:
+  skills: readonly
+  writableEnvFiles: false

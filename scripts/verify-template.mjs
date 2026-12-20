@@ -38,7 +38,6 @@ const FORBIDDEN_PATHS = [
   '.agents/execution-history',
   '.agents/agents',
   'docs/HOMOLOGATION.md',
-  'scripts/verify-harness.mjs',
 ];
 
 export function verifyTemplate({ target }) {
