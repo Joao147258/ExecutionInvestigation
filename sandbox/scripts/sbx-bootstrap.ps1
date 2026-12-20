@@ -1,7 +1,7 @@
 # Preflight para Windows: exige execucao direta dentro do WSL2 (Ubuntu/Debian).
 $ErrorActionPreference = "Stop"
 
-Write-Host "=== InvestigationExecute (Windows Preflight) ===" -ForegroundColor Cyan
+Write-Host "=== ExecutionInvestigation (Windows Preflight) ===" -ForegroundColor Cyan
 
 $wslCmd = Get-Command wsl.exe -ErrorAction SilentlyContinue
 if (-not $wslCmd) {
@@ -21,7 +21,7 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 Write-Host "[OK] WSL2 detectado." -ForegroundColor Green
-Write-Host "Abra o terminal Linux do WSL2, clone o repositorio no filesystem Linux (ex.: ~/InvestigationExecute, evitando /mnt/c/) e execute:"
+Write-Host "Abra o terminal Linux do WSL2, clone o repositorio no filesystem Linux (ex.: ~/ExecutionInvestigation, evitando /mnt/c/) e execute:"
 Write-Host "  ./sandbox/scripts/sbx-bootstrap.sh diagnose"
 Write-Host "  node scripts/verify-all.mjs --target . --profile full"
 exit 2

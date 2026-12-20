@@ -1,6 +1,6 @@
 ---
 name: Bug Report
-about: Relatar falha determinística, regressão ou violação de qualidade no InvestigationExecute.
+about: Relatar falha determinística, regressão ou violação de qualidade no ExecutionInvestigation.
 title: "[BUG] "
 labels: bug
 ---

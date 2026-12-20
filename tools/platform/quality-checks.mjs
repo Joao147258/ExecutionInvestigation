@@ -264,8 +264,38 @@ export function checkSecurity({ target }) {
   };
 }
 
+function slugifyMarkdownHeading(heading) {
+  const base = heading
+    .trim()
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[`*_~()[\]{}.,:;!?/\\'"@#$%^&+=<>|]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return base;
+}
+
+function extractMarkdownHeadingSlugs(content) {
+  const withoutFences = content.replace(/```[\s\S]*?```/g, '');
+  const slugs = new Set();
+  const counts = new Map();
+  for (const line of withoutFences.split(/\r?\n/)) {
+    const m = line.match(/^#{1,6}\s+(.+?)\s*#*\s*$/);
+    if (!m) continue;
+    const rawSlug = slugifyMarkdownHeading(m[1]);
+    if (!rawSlug) continue;
+    const prevCount = counts.get(rawSlug) || 0;
+    counts.set(rawSlug, prevCount + 1);
+    slugs.add(prevCount === 0 ? rawSlug : `${rawSlug}-${prevCount}`);
+  }
+  return slugs;
+}
+
 /**
- * QG-DOCS: Verifica existência de documentação mínima e resolução de links Markdown internos.
+ * QG-DOCS: Verifica existência de documentação mínima, links internos, âncoras,
+ * nomenclatura canônica e correspondência entre manifestos/gates e documentação.
  *
  * @param {{ target: string }} options
  */
@@ -286,6 +316,13 @@ export function checkDocs({ target }) {
   const mdFiles = walkFiles(root, new Set(['.md']), root, true)
     .filter((f) => !f.rel.startsWith('dist/'));
   const linkRe = /\[[^\]]*\]\(([^)]+)\)/g;
+  const headingCache = new Map();
+  const getSlugs = (absPath) => {
+    if (!headingCache.has(absPath)) {
+      headingCache.set(absPath, extractMarkdownHeadingSlugs(fs.readFileSync(absPath, 'utf8')));
+    }
+    return headingCache.get(absPath);
+  };
 
   for (const f of mdFiles) {
     const content = fs.readFileSync(f.full, 'utf8');
@@ -295,15 +332,85 @@ export function checkDocs({ target }) {
     linkRe.lastIndex = 0;
     while ((m = linkRe.exec(withoutFences)) !== null) {
       const href = m[1].trim();
-      if (!href || href.startsWith('http://') || href.startsWith('https://') || href.startsWith('#') || href.startsWith('mailto:')) {
+      if (!href || href.startsWith('http://') || href.startsWith('https://') || href.startsWith('mailto:')) {
         continue;
       }
-      const cleanHref = href.split('#')[0].split('?')[0];
+      if (href.startsWith('#')) {
+        const frag = href.slice(1).toLowerCase();
+        if (frag && !getSlugs(f.full).has(frag)) {
+          errors.push({ file: f.rel, rule: 'BROKEN_INTERNAL_ANCHOR', link: href });
+        }
+        continue;
+      }
+      const [pathPart, fragPart] = href.split('#');
+      const cleanHref = (pathPart || '').split('?')[0];
       if (!cleanHref) continue;
       const targetPath = path.resolve(path.dirname(f.full), cleanHref);
       if (!fs.existsSync(targetPath)) {
         errors.push({ file: f.rel, rule: 'BROKEN_INTERNAL_LINK', link: href });
+      } else if (fragPart && targetPath.endsWith('.md')) {
+        const frag = fragPart.split('?')[0].toLowerCase();
+        if (frag && !getSlugs(targetPath).has(frag)) {
+          errors.push({ file: f.rel, rule: 'BROKEN_INTERNAL_ANCHOR', link: href });
+        }
       }
+    }
+  }
+
+  // Verificações estruturais quando o alvo é o próprio repositório ExecutionInvestigation
+  const fmaPath = path.join(root, 'fma.config.json');
+  if (fs.existsSync(fmaPath)) {
+    try {
+      const fmaCfg = JSON.parse(fs.readFileSync(fmaPath, 'utf8'));
+      if (fmaCfg?.profile === 'cli-distribution-tooling') {
+        const componentDirs = [
+          ...(fmaCfg.layers?.platform || []),
+          ...(fmaCfg.layers?.features || []).map((feat) => (typeof feat === 'string' ? feat : feat.root)),
+        ];
+        for (const comp of componentDirs) {
+          const readmeRel = `${comp}/README.md`;
+          const readmeAbs = path.join(root, readmeRel);
+          if (!fs.existsSync(readmeAbs) || fs.readFileSync(readmeAbs, 'utf8').trim().length === 0) {
+            errors.push({ file: readmeRel, rule: 'MISSING_COMPONENT_README' });
+          }
+        }
+
+        const verifyAllPath = path.join(root, 'scripts', 'verify-all.mjs');
+        const qgDocPath = path.join(root, 'docs', 'how-to', 'quality-gates.md');
+        if (fs.existsSync(verifyAllPath) && fs.existsSync(qgDocPath)) {
+          const verifyAllSrc = fs.readFileSync(verifyAllPath, 'utf8');
+          const qgDocSrc = fs.readFileSync(qgDocPath, 'utf8');
+          const gateIds = [...new Set([...verifyAllSrc.matchAll(/['"](QG-[A-Z]+)['"]/g)].map((x) => x[1]))];
+          for (const gateId of gateIds) {
+            if (!qgDocSrc.includes(gateId)) {
+              errors.push({ file: 'docs/how-to/quality-gates.md', rule: 'UNDOCUMENTED_QUALITY_GATE', gateId });
+            }
+          }
+        }
+
+        for (const f of mdFiles) {
+          const isCanonicalDoc =
+            ['README.md', 'README.en.md', 'AGENTS.md', 'CONTRIBUTING.md', 'SECURITY.md'].includes(f.rel) ||
+            f.rel.startsWith('docs/') ||
+            /^tools\/[^/]+\/README\.md$/.test(f.rel);
+          if (isCanonicalDoc) {
+            const raw = fs.readFileSync(f.full, 'utf8');
+            if (/InvestigationExecute|investigation-execute/.test(raw)) {
+              errors.push({ file: f.rel, rule: 'LEGACY_PROJECT_NAME_FOUND' });
+            }
+          }
+        }
+
+        const docsPrivate = walkFiles(path.join(root, 'docs'), null, root, true);
+        for (const f of docsPrivate) {
+          const base = path.basename(f.rel);
+          if (base === '.env' || (base.startsWith('.env.') && !base.endsWith('.example')) || /\.(?:pem|key|p12|pfx)$/i.test(base)) {
+            errors.push({ file: f.rel, rule: 'PRIVATE_FILE_IN_DOCS' });
+          }
+        }
+      }
+    } catch {
+      // fma.config.json inválido é reportado pelo QG-CFG/QG-ARCH
     }
   }
 

@@ -1,7 +1,7 @@
 # Docker Sandboxes (sbx) — Laboratório Opcional do Investigador
 # Posicionado fora de ./output para que o agente na sandbox não possa editar este manifesto.
 schemaVersion: "1"
-name: investigation-execute-lab
+name: execution-investigation-lab
 agent: shell
 
 # Área delimitada de escrita para relatórios e exportações (--output-dir /workspace)

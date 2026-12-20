@@ -11,11 +11,12 @@ usage() {
 Uso: sandbox/scripts/sbx-bootstrap.sh <comando> [opções]
 
 Comandos:
-  diagnose                 Verifica sbx, KVM e Docker no host
-  plan [essential|full]    Executa sbx env plan para o perfil escolhido
-  homologate [essential|full]  Planeja sandbox isolada em cópia (--clone)
-  run [essential|full]     Inicia/conecta à sandbox (interativo)
-  rm [essential|full]      Remove a sandbox do perfil
+  diagnose                        Verifica sbx, KVM e Docker no host
+  plan [essential|full]           Executa sbx env plan para o perfil escolhido
+  plan-homologation [essential|full]  Planeja sandbox isolada em cópia (sbx env plan --clone; não executa testes)
+  homologate [essential|full]     Alias retrocompatível para plan-homologation
+  run [essential|full]            Inicia/conecta à sandbox (interativo)
+  rm [essential|full]             Remove a sandbox do perfil
 EOF
 }
 
@@ -58,9 +59,10 @@ case "$cmd" in
     pf="$(profile_file "$profile")"
     sbx env plan "$BASE_ENV" "$pf"
     ;;
-  homologate)
+  plan-homologation|homologate)
     require_sbx
     pf="$(profile_file "$profile")"
+    echo "INFO: executando apenas planejamento em cópia (sbx env plan --clone). Para execução real, use 'run' e rode os testes dentro da sandbox." >&2
     sbx env plan --clone "$BASE_ENV" "$pf"
     ;;
   run)

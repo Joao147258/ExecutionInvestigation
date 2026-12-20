@@ -2,7 +2,7 @@
 # Configuração declarativa base do Docker Sandboxes (`sbx >= 0.50.0`, validado em `v0.57.0`).
 # Mantida em sandbox/ fora do workspace gravável de homologação quando usado com --clone.
 schemaVersion: "1"
-name: investigation-execute
+name: execution-investigation
 agent: shell
 workspace: ..
 env:

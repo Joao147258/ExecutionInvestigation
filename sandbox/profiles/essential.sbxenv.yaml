@@ -2,7 +2,7 @@
 # Perfil SBX Essential — Node.js >=24, Git, Bash, testes nativos e quality gates essenciais.
 # Utiliza agent: shell (zero dependência de conta de provedor de IA).
 schemaVersion: "1"
-name: investigation-execute-essential
+name: execution-investigation-essential
 agent: shell
 env:
   IE_SANDBOX_PROFILE: essential

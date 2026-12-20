@@ -1,7 +1,7 @@
 ﻿<#
 .SYNOPSIS
   Script idempotente em duas fases para instalar o WSL2, provisionar Git + Node.js >=24,
-  clonar o InvestigationExecute no filesystem Linux do WSL2 e executar a validacao inicial.
+  clonar o ExecutionInvestigation no filesystem Linux do WSL2 e executar a validacao inicial.
 
 .DESCRIPTION
   Por padrao opera em modo somente leitura (-Plan). Passe -Apply para executar alteracoes.
@@ -13,7 +13,7 @@
 param(
   [string]$RepoUrl = "",
   [string]$Distro = "Ubuntu",
-  [string]$TargetDir = "\$HOME/InvestigationExecute",
+  [string]$TargetDir = "\$HOME/ExecutionInvestigation",
   [switch]$Apply
 )
 
@@ -25,7 +25,7 @@ function Test-IsAdmin {
   return $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 }
 
-Write-Host "=== InvestigationExecute — Setup WSL2 ($($(if ($Apply) { 'APPLY' } else { 'PLAN' }))) ===" -ForegroundColor Cyan
+Write-Host "=== ExecutionInvestigation — Setup WSL2 ($($(if ($Apply) { 'APPLY' } else { 'PLAN' }))) ===" -ForegroundColor Cyan
 
 $wslCmd = Get-Command wsl.exe -ErrorAction SilentlyContinue
 $wslReady = $false

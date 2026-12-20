@@ -2,7 +2,7 @@
 # Perfil SBX Full — Inclui Essential + validação ampliada (Docker/Compose interno, ShellCheck, TypeScript, Gitleaks).
 # Utiliza agent: shell e mantém isolamento estrito sem montar credenciais ou socket Docker do host.
 schemaVersion: "1"
-name: investigation-execute-full
+name: execution-investigation-full
 agent: shell
 env:
   IE_SANDBOX_PROFILE: full
