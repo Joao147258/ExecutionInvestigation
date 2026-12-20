@@ -1,7 +1,7 @@
 ---
 name: secure-publication
 description: >-
-  Use esta skill quando auditar o repositório InvestigationExecute para publicação pública
+  Use esta skill quando auditar o repositório ExecutionInvestigation para publicação pública
   no GitHub, verificando segredos, histórico Git, portabilidade e governança.
 ---
 

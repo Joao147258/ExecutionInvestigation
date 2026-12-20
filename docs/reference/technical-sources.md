@@ -1,33 +1,30 @@
 # Fontes Técnicas Consultadas
 
-> Data de consulta: `2026-12-20`. Este registro distingue comportamento documentado oficialmente, comportamento demonstrado por testes locais, convenção do projeto e proposta arquitetural.
+> Data de revisão: `2026-12-20`. Este registro distingue comportamento documentado oficialmente, comportamento demonstrado por testes locais, convenção do projeto e proposta arquitetural.
 
 ## 1. Node.js v24.x (`v24.18.0` observado localmente)
-- **ECMAScript Modules**: `https://nodejs.org/download/release/latest-v24.x/docs/api/esm.html` — Base para `type: "module"`, resolução ESM explícita e `import.meta.url`. *(Documentado oficialmente + validado por testes)*
-- **TypeScript no Node.js**: `https://nodejs.org/download/release/latest-v24.x/docs/api/typescript.html` — Remoção de tipos não executa type-checking nem lê `tsconfig.json`; fundamenta manter `.mjs` no núcleo e `tsconfig.json` (`allowJs`, `checkJs`, `noEmit`) como verificação auxiliar. *(Documentado oficialmente)*
-- **Test Runner (`node:test`)**: `https://nodejs.org/download/release/latest-v24.x/docs/api/test.html` — Base de todas as suítes `tests/*/*.test.mjs`. *(Documentado oficialmente + validado por testes)*
-- **File System (`node:fs`)**: `https://nodejs.org/download/release/latest-v24.x/docs/api/fs.html` — Base de `renameSync`, `fsyncSync`, `realpathSync`, `lstatSync`. *(Documentado oficialmente + validado por testes)*
-- **Child Process (`node:child_process`)**: `https://nodejs.org/download/release/latest-v24.x/docs/api/child_process.html` — Uso de `spawnSync(cmd, argsArray)` sem shell para mitigar injeção de comandos. *(Documentado oficialmente)*
+- **API & ECMAScript Modules**: `https://nodejs.org/docs/latest-v24.x/api/` e `https://nodejs.org/docs/latest-v24.x/api/esm.html` — Base para `type: "module"`, resolução ESM explícita e `import.meta.url`. *(Documentado oficialmente + validado por testes)*
+- **MDN JavaScript Modules**: `https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules` — Semântica de `import`, `export` e `import()`. *(Documentado oficialmente)*
+- **Test Runner (`node:test`)**: `https://nodejs.org/docs/latest-v24.x/api/test.html` — Base de todas as suítes `tests/*/*.test.mjs`. *(Documentado oficialmente + validado por testes)*
+- **File System (`node:fs`)**: `https://nodejs.org/docs/latest-v24.x/api/fs.html` — Base de `renameSync`, `fsyncSync`, `realpathSync`, `lstatSync`. *(Documentado oficialmente + validado por testes)*
+- **Child Process (`node:child_process`)**: `https://nodejs.org/docs/latest-v24.x/api/child_process.html` — Uso de `spawnSync(cmd, argsArray)` sem shell para mitigar injeção de comandos. *(Documentado oficialmente)*
 
 ## 2. TypeScript & JSDoc
-- **Modules Reference & JSDoc Supported Types & TSConfig**: `https://www.typescriptlang.org/docs/handbook/modules/reference.html`, `https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html`, `https://www.typescriptlang.org/tsconfig/` — Fundamenta `module: "NodeNext"`, `moduleResolution: "NodeNext"`, `allowJs`, `checkJs`, `noEmit` e resolução de aliases `paths` no `fma-verifier.mjs`. *(Documentado oficialmente)*
+- **TypeScript Docs, Modules Reference, JSDoc Supported Types & TSConfig**: `https://www.typescriptlang.org/docs/`, `https://www.typescriptlang.org/docs/handbook/modules/reference.html`, `https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html`, `https://www.typescriptlang.org/tsconfig/` — Fundamenta `module: "NodeNext"`, `moduleResolution: "NodeNext"`, `allowJs`, `noEmit`, contratos JSDoc e resolução de aliases `paths` no `fma-verifier.mjs`. *(Documentado oficialmente; `tsc` não instalado neste host)*
 
-## 3. Docker & Sandboxes
-- **Build Best Practices / Multi-stage / Secrets**: `https://docs.docker.com/build/building/best-practices/`, `https://docs.docker.com/build/building/multi-stage/`, `https://docs.docker.com/build/building/secrets/` — Fundamenta `Dockerfile.example` multi-stage, usuário não-root e `.dockerignore`. *(Documentado oficialmente)*
-- **Docker Compose Config**: `https://docs.docker.com/reference/cli/docker/compose/config/` — Validação `docker compose -f compose.yaml config --quiet` executada em Compose v5.8.1. *(Validado por execução local)*
-- **Docker Sandboxes (`sbx`)**: `https://docs.docker.com/sandboxes/`, `https://docs.docker.com/sandboxes-cli/install/`, `https://docs.docker.com/sandboxes-cli/configuration/environment-files/`, `https://docs.docker.com/sandboxes-cli/agents/shell/`, `https://docs.docker.com/sandboxes/kits/`, `https://docs.docker.com/sandboxes/security/` — Separação entre container convencional e sandbox de agente, `sbxenv.yaml`, perfil `agent: shell`, kits e validação local em `sbx v0.57.0`. *(Documentado oficialmente + validado com `sbx env plan`)*
+## 3. Docker & Docker Sandboxes
+- **Docker Docs, Best Practices & Compose**: `https://docs.docker.com/`, `https://docs.docker.com/build/building/best-practices/`, `https://docs.docker.com/reference/compose-file/`, `https://docs.docker.com/reference/cli/docker/compose/config/` — Fundamenta `Dockerfile.example` multi-stage não-root, `.dockerignore` e validação `docker compose config --quiet` (Docker `29.9.3` observado localmente). *(Documentado oficialmente + validado localmente)*
+- **Docker Sandboxes (`sbx`)**: `https://docs.docker.com/sandboxes/`, `https://docs.docker.com/sandboxes-cli/install/`, `https://docs.docker.com/sandboxes-cli/configuration/environment-files/` — `sbx env plan` (incluindo `--clone`) é documentado pela Docker como recurso **experimental** de pré-visualização/planejamento. Validado localmente em `sbx v0.57.0`. *(Documentado oficialmente + validado com `sbx env plan`)*
 
-## 4. Linux & POSIX
-- **XDG Base Directory Specification**: `https://specifications.freedesktop.org/basedir/latest/` — Fundamenta `resolveXdgDirs()` (`XDG_CONFIG_HOME`, `XDG_STATE_HOME`, `XDG_DATA_HOME`, `XDG_CACHE_HOME`). *(Documentado oficialmente + validado por testes)*
-- **`fsync(2)` e `rename(2)`**: `https://man7.org/linux/man-pages/man2/fsync.2.html`, `https://man7.org/linux/man-pages/man2/rename.2.html` — Fundamenta a distinção explícita entre atomicidade de `renameSync` e durabilidade via `fsyncSync`. *(Documentado oficialmente)*
+## 4. Linux, POSIX & XDG
+- **XDG Base Directory Specification**: `https://specifications.freedesktop.org/basedir/latest/` — Fundamenta `resolveXdgDirs()`. *(Documentado oficialmente + validado por testes)*
+- **Linux man-pages (`fsync(2)`, `rename(2)`)**: `https://man7.org/linux/man-pages/` — Fundamenta a distinção explícita entre atomicidade de `renameSync` e durabilidade via `fsyncSync`. *(Documentado oficialmente)*
 
-## 5. Segurança & GitHub Actions
-- **Secure Use of GitHub Actions**: `https://docs.github.com/en/actions/reference/security/secure-use` — Fundamenta `permissions: { contents: read }`, actions fixadas por SHA-1 de 40 caracteres e proteção contra PRs de forks. *(Documentado oficialmente)*
+## 5. Git, GitHub & Documentação Diátaxis
+- **Git Documentation**: `https://git-scm.com/docs` — Base para resolução de worktrees (`--git-path info/exclude`), checagem com `-z` (NUL-delimited), `check-ignore -v --no-index` e isolamento de `core.excludesFile=/dev/null`. *(Documentado oficialmente + validado por testes)*
+- **GitHub Docs & Actions (`actions/checkout`, `actions/setup-node`)**: `https://docs.github.com/`, `https://github.com/actions/checkout`, `https://github.com/actions/setup-node` — Fundamenta `permissions: { contents: read }`, pinning por SHA completo e `fetch-depth: 0` para auditoria real de histórico. *(Documentado oficialmente)*
+- **Diátaxis Framework**: `https://diataxis.fr/` — Fundamenta a separação entre `tutorials/`, `how-to/`, `reference/` e `explanation/`. *(Documentado oficialmente)*
 
-## 6. Git, Exclusões e Política de Versionamento
-- **Git Documentation (`gitignore`, `git-check-ignore`, `git-ls-files`, `git-rev-parse`)**: `https://git-scm.com/docs/gitignore`, `https://git-scm.com/docs/git-check-ignore`, `https://git-scm.com/docs/git-ls-files`, `https://git-scm.com/docs/git-rev-parse` — Base para resolução de worktrees (`--git-path info/exclude`), checagem com `-z` (NUL-delimited), `check-ignore -v --no-index` e isolamento de `core.excludesFile=/dev/null`. *(Documentado oficialmente + validado por testes)*
-- **GitHub Docs — Ignoring files**: `https://docs.github.com/en/get-started/git-basics/ignoring-files` — Separação entre `.gitignore`, `.git/info/exclude` e exclusões globais, e tratamento de arquivos previamente rastreados. *(Documentado oficialmente)*
-
-## 7. FMA & Ferramentas Auxiliares
-- **Proposta FMA do Autor**: `https://joaovitordantas.com.br/posts/feature-modular-architecture-uma-proposta-de-organizacao-modular-de-software` — Base conceitual da Feature-Modular Architecture. *(Proposta arquitetural autoral)*
-- **Dependency Cruiser, ESLint, ShellCheck, Hadolint, Gitleaks, Stryker**: Avaliados na [ADR-002](../adr/ADR-002-fma-verifier-and-dev-tooling.md). *(Convenção do projeto)*
+## 6. FMA & Ferramentas Auxiliares
+- **Proposta FMA do Autor**: `https://joaovitordantas.com.br/posts/feature-modular-architecture-uma-proposta-de-organizacao-modular-de-software` — Base conceitual autoral da Feature-Modular Architecture. *(Proposta arquitetural autoral)*
+- **ShellCheck (`0.11.0` observado), Gitleaks, Dependency Cruiser, ESLint, Hadolint, Stryker**: Avaliados na [ADR-002](../adr/ADR-002-fma-verifier-and-dev-tooling.md). ShellCheck integrado opcionalmente e executado no ambiente atual; Gitleaks e TypeScript integrados opcionalmente (`NOT_RUN` quando ausentes).

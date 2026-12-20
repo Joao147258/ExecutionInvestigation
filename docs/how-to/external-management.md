@@ -1,6 +1,6 @@
 # Integração com Camada Externa de Gerenciamento
 
-O `InvestigationExecute` foi projetado para ser **100% independente** de qualquer diretório privado de gerenciamento externo. Entretanto, uma camada privada externa (por exemplo, um workspace de gerenciamento do mantenedor) pode consumir suas capacidades determinísticas sem criar acoplamento reverso.
+O `ExecutionInvestigation` foi projetado para ser **100% independente** de qualquer diretório privado de gerenciamento externo. Entretanto, uma camada privada externa (por exemplo, um workspace de gerenciamento do mantenedor) pode consumir suas capacidades determinísticas sem criar acoplamento reverso.
 
 ## 1. Pontos de Entrada Consumíveis Externamente
 
@@ -11,5 +11,5 @@ O `InvestigationExecute` foi projetado para ser **100% independente** de qualque
 
 ## 2. Regras de Isolamento
 
-- O `InvestigationExecute` **nunca** referencia caminhos privados externos, credenciais do mantenedor ou arquivos fora do próprio repositório.
+- O `ExecutionInvestigation` **nunca** referencia caminhos privados externos, credenciais do mantenedor ou arquivos fora do próprio repositório.
 - Inspeções e execuções de `verify-all.mjs` sobre projetos são **somente leitura** nos alvos; evidências de investigação devem ser gravadas apenas em `--output-dir` externo.

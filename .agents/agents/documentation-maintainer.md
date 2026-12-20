@@ -12,7 +12,7 @@ tools:
 
 > **Papel**: Guardião da consistência entre documentação geral, individual, JSDoc inline e código implementado.
 > **Identificador**: `documentation-maintainer`
-> **Escopo Operacional**: Workspace (`InvestigationExecute`)
+> **Escopo Operacional**: Workspace (`ExecutionInvestigation`)
 
 ---
 

@@ -1,20 +1,20 @@
 # Camada Externa de Gerenciamento de Engenharia (Conceito)
 
-> **Escopo:** Este documento apresenta o conceito arquitetural de uma camada privada e independente de gerenciamento de engenharia — usando *Engineering Control Plane* apenas como analogia didática, sem vinculação a qualquer plataforma padronizada externa. O uso dessa camada é **opcional** e **não** constitui pré-requisito para instalar ou executar o `InvestigationExecute`.
+> **Escopo:** Este documento apresenta o conceito arquitetural de uma camada privada e independente de gerenciamento de engenharia (referida conceitualmente como `.ambiente`). O uso dessa camada é **estritamente opcional** e **não** constitui pré-requisito para instalar ou executar o `ExecutionInvestigation` nem qualquer projeto consumidor.
 
 ---
 
-## 1. Motivação: Separar Gerenciamento de Desenvolvimento
+## 1. Motivação: Separar Gerenciamento, Desenvolvimento e Experimentação
 
-À medida que um ecossistema de software cresce com múltiplos projetos e agentes de IA, surgem responsabilidades que não pertencem a nenhuma aplicação individual:
+À medida que um ambiente de engenharia cresce com múltiplos repositórios, surgem responsabilidades que não pertencem a nenhuma aplicação individual:
 
 - Diagnóstico de runtimes e higiene do ambiente Linux.
 - Investigação técnica externa de repositórios e históricos de execução.
-- Orquestração de integrações externas (provedores Git, hospedagem, deploy, MCPs).
+- Centralização lógica de integrações (provedores Git, hospedagem, deploy, servidores MCP).
 - Laboratórios descartáveis em Docker e sessões isoladas em sandboxes.
-- Homologação independente e validação cruzada de projetos.
+- Homologação independente e governança transversal de ferramentas.
 
-Misturar essas responsabilidades dentro do código-fonte ou do harness de cada aplicação gera acoplamento, duplicação de scripts e dispersão de configurações. A solução conceitual é **externalizar** o gerenciamento para um ambiente privado próprio do mantenedor, mantendo o `InvestigationExecute` como fornecedor público de capacidades determinísticas.
+Misturar essas responsabilidades dentro dos projetos de aplicação gera acoplamento, duplicação de scripts e risco de vazamento de configurações privadas. A solução conceitual é manter o **`.ambiente`** como uma camada externa privada, consumindo o **`ExecutionInvestigation`** como fornecedor público de capacidades determinísticas.
 
 ---
 
@@ -22,24 +22,24 @@ Misturar essas responsabilidades dentro do código-fonte ou do harness de cada a
 
 ```mermaid
 flowchart TB
-  subgraph Private["Camada Privada de Gerenciamento (Opcional)"]
+  subgraph Private["Camada Externa Privada (.ambiente — Opcional)"]
     direction TB
-    Policy["Políticas de Autorização (R0..R4)"]
+    Policy["Políticas de Autorização"]
     Contracts["Contratos de Capacidades e DIP"]
     Adapters["Adaptadores de Provedores e MCPs"]
-    CredResolver["Resolução Nativa de Credenciais"]
-    Labs["Laboratórios Docker e Perfis SBX"]
+    CredResolver["Resolução Sob Demanda de Credenciais"]
+    Labs["Laboratórios e Homologação"]
   end
 
-  subgraph Public["InvestigationExecute (Público e Portátil)"]
+  subgraph Public["ExecutionInvestigation (Público e Portátil)"]
     CLI["CLIs Determinísticas (dev-base / eh-inspect)"]
     Gates["Quality Gates e Verificadores FMA"]
     StarterKit["Starter Kit Composável"]
   end
 
-  subgraph Apps["Projetos de Aplicação (Autônomos)"]
-    AppA["Projeto A (arquitetura e runtime próprios)"]
-    AppB["Projeto B (arquitetura e runtime próprios)"]
+  subgraph Apps["Projetos Consumidores (Autônomos)"]
+    AppA["Projeto A (aberto e desenvolvido diretamente)"]
+    AppB["Projeto B (aberto e desenvolvido diretamente)"]
   end
 
   Contracts --> Adapters
@@ -53,34 +53,16 @@ flowchart TB
 
 ### Garantias de Fronteira
 
-- **Independência dos projetos:** os projetos de aplicação continuam compilando, testando e sendo abertos diretamente sem depender da existência da camada privada ou do `InvestigationExecute` em runtime.
-- **Portabilidade do projeto público:** o `InvestigationExecute` nunca referencia caminhos locais, credenciais, provedores ou inventários particulares da máquina do mantenedor.
-- **Zero duplicação de motor:** a camada privada consome o `InvestigationExecute` por referência externa (CLI e contratos), sem copiar seu código-fonte.
+- **Projetos continuam autônomos:** qualquer projeto consumidor é aberto, compilado e testado diretamente no seu próprio workspace, sem depender do `.ambiente` nem do `ExecutionInvestigation` em runtime.
+- **Portabilidade do projeto público:** o `ExecutionInvestigation` nunca publica nem referencia caminhos reais do mantenedor, inventários privados, credenciais, endpoints particulares, políticas internas ou logs reais.
+- **Zero duplicação de motor:** a camada privada consome o `ExecutionInvestigation` por CLI e contratos públicos, sem copiar seu código-fonte.
 
 ---
 
-## 3. Centralização Lógica de Integrações e Inversão de Dependência
-
-Em vez de agentes de IA conhecerem endpoints, variáveis de ambiente ou caminhos de tokens, a camada de gerenciamento aplica **Inversão de Dependência (DIP)**:
-
-1. **Contratos abstratos:** definem capacidades como `repository.status`, `deployment.status`, `hosting.status`, `project.inspect` ou `laboratory.plan`, com níveis de risco explícitos (leitura vs mutação).
-2. **Adaptadores isolados:** encapsulam as particularidades de cada CLI ou servidor MCP externo.
-3. **Resolução sob demanda de credenciais:** verifica metadados e permissões nas fontes nativas do sistema operacional apenas no momento da execução autorizada, sem expor valores brutos ao contexto dos agentes ou gravá-los em logs e históricos.
-
----
-
-## 4. Papel dos Agentes, Docker e Sandboxes
-
-- **Agentes de IA:** atuam na interpretação de evidências, formulação de hipóteses e escolha de capacidades, limitados por políticas determinísticas de autorização.
-- **Docker (Laboratórios):** fornece ambientes reproduzíveis e descartáveis (redes isoladas, volumes nomeados, limites de recursos e limpeza seletiva por labels) para reproduzir falhas e testar compatibilidade sem afetar containers de projetos reais.
-- **Sandboxes (`sbx`):** oferecem isolamento de execução para investigações e revisões independentes, mantendo configurações sensíveis e credenciais do host fora do alcance do agente confinado.
-
----
-
-## 5. Separação entre Compartilhado e Particular
+## 3. Separação entre Compartilhado e Particular
 
 | Natureza | Onde reside | Versionamento |
 | :--- | :--- | :--- |
-| Ferramentas determinísticas, FMA, quality gates e templates genéricos | `InvestigationExecute` | Público e portátil |
-| Políticas pessoais, inventário de raízes, adaptadores privados e registros locais | Camada privada de gerenciamento | Exclusivamente local / privado |
+| Ferramentas determinísticas, FMA, quality gates e templates genéricos | `ExecutionInvestigation` | Público e portátil |
+| Políticas pessoais, inventário de projetos privados, adaptadores privados e registros locais | `.ambiente` (camada privada do mantenedor) | Exclusivamente local / privado |
 | Código de negócio, dependências e harness de cada aplicação | Repositório de cada projeto | Próprio de cada projeto |

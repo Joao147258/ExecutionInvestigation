@@ -47,4 +47,6 @@ node scripts/verify-versioning.mjs --target . --check-dist --check-history
 node scripts/verify-all.mjs --target . --profile release
 ```
 
+> **Limitação de auditoria:** `verify-versioning.mjs --check-history` audita os **caminhos** (`git log --all --format= --name-only -z`) presentes no histórico Git disponível, não o conteúdo completo de diffs antigos. Para varredura de conteúdo em histórico, utilize ferramentas dedicadas como `gitleaks` quando disponíveis e faça rotação/revogação imediata caso qualquer credencial seja detectada.
+
 Em projetos criados pelo Starter Kit, `scripts/starter-kit/init.mjs --apply` distribui o `.gitignore` categorizado, configura `.git/info/exclude` quando há repositório Git e instala `setup-local-exclude.mjs` e `verify-versioning.mjs`.

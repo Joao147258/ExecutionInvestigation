@@ -2,7 +2,7 @@
 name: technical-documentation
 description: >-
   Use esta skill quando escrever ou revisar documentação geral (Diátaxis), documentação
-  individual de tools/*/README.md ou JSDoc inline no InvestigationExecute.
+  individual de tools/*/README.md ou JSDoc inline no ExecutionInvestigation.
 ---
 
 # Manutenção de Documentação Técnica e JSDoc

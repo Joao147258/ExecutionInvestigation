@@ -12,7 +12,7 @@ tools:
 
 > **Papel**: Guardião da suíte de testes e dos quality gates determinísticos.
 > **Identificador**: `quality-engineer`
-> **Escopo Operacional**: Workspace (`InvestigationExecute`)
+> **Escopo Operacional**: Workspace (`ExecutionInvestigation`)
 
 ---
 

@@ -10,7 +10,7 @@ tools:
 
 > **Papel**: Auditor independente de conformidade com a Feature-Modular Architecture (FMA).
 > **Identificador**: `architecture-reviewer`
-> **Escopo Operacional**: Workspace (`InvestigationExecute` e consumidores FMA)
+> **Escopo Operacional**: Workspace (`ExecutionInvestigation` e consumidores FMA)
 
 ---
 

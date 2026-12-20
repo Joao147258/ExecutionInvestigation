@@ -1,28 +1,37 @@
 # Feature-Modular Architecture (FMA)
 
-> **Nota de autoria:** A *Feature-Modular Architecture (FMA)* é uma proposta arquitetural autoral de João Vitor Dantas ([artigo original](https://joaovitordantas.com.br/posts/feature-modular-architecture-uma-proposta-de-organizacao-modular-de-software)), construída a partir da composição de princípios consolidados (particionamento funcional, Clean Architecture, DDD, Arquitetura Hexagonal e Architecture Fitness Functions). Não se trata de um padrão oficial de mercado nem de um framework rígido.
+> **Nota de autoria:** A *Feature-Modular Architecture (FMA)* é uma proposta arquitetural autoral de João Vitor Dantas ([artigo original](https://joaovitordantas.com.br/posts/feature-modular-architecture-uma-proposta-de-organizacao-modular-de-software)), construída a partir da composição de princípios consolidados (particionamento funcional, Clean Architecture, DDD, Arquitetura Hexagonal, Monólitos Modulares e Architecture Fitness Functions). **Não se trata de um padrão oficial de mercado** nem de um framework rígido.
 
-## 1. Motivação e Problema Resolvido
+---
 
-Sistemas organizados apenas por **particionamento técnico** (`controllers/`, `services/`, `repositories/`) espalham uma mesma funcionalidade por múltiplas pastas e não impõem fronteiras entre domínios. Por outro lado, o **particionamento funcional** puro aproxima arquivos de uma mesma capacidade, mas frequentemente carece de disciplina para separar regras de negócio de infraestrutura compartilhada.
+## 1. Distinção Conceitual Obrigatória
 
-A FMA combina:
-1. **Particionamento funcional** para manter cada capacidade coesa.
-2. **Separação técnica interna** proporcional à complexidade de cada feature.
-3. **Infraestrutura transversal isolada (`platform`)** e **composição explícita (`app`)**.
-4. **Verificação automatizada (fitness functions)** para garantir que os limites continuem sendo respeitados ao longo do tempo.
+Para evitar confusão entre teoria, configuração e ferramenta, o projeto diferencia quatro conceitos:
 
-## 2. Organização por Capacidades Funcionais e Limites de uma Feature
+| Termo | Significado | Exemplo no Ecossistema |
+| :--- | :--- | :--- |
+| **FMA** | A proposta arquitetural conceitual (particionamento por features + plataforma transversal + composição + direção de dependências). | Este documento. |
+| **Perfil FMA** | A aplicação contextual da FMA a um tipo de sistema, declarada em manifesto. | `cli-distribution-tooling` em `fma.config.json` vs `apps-platform-features` no Starter Kit. |
+| **Verificador FMA** | A implementação executável de regras verificáveis sobre o grafo de dependências. | `tools/platform/fma-verifier.mjs` + `scripts/verify-boundaries.mjs`. |
+| **Conformidade FMA** | O resultado objetivo das verificações sobre um escopo e momento específicos. | Saída `PASS` / `FAIL` de `verify-boundaries.mjs --target .`. |
 
-Uma **feature** representa uma capacidade funcional ou subdomínio coeso do sistema (ex.: `execution-history`, `machine`, `projects`, `billing`).
+> **Importante:** Um grafo de imports acíclico e sem violações de fronteira **não** demonstra integralmente qualidade arquitetural, coesão de domínio ou conformidade com SOLID. Ele comprova apenas as regras estruturais que o verificador consegue medir estaticamente.
 
-- **Coesão funcional:** tudo o que muda pelo mesmo motivo funcional reside na mesma feature.
-- **Limites explícitos:** uma feature possui fronteira pública declarada (ex.: `index.mjs` ou `index.ts` na raiz da feature). Arquivos internos (`storage/`, `processing/`, `adapters/`) são privados e **não** devem ser importados diretamente por outras features.
-- **Atenção:** a simples existência de um arquivo `index.*` em um subdiretório interno (`features/x/sub/index.mjs`) não o torna uma interface pública autorizada; apenas o entrypoint declarado no contrato arquitetural (`fma.config.json`) representa a fronteira da feature.
+---
 
-## 3. Acoplamento, Encapsulamento e Direção das Dependências
+## 2. Arquitetura de Software vs Organização de Diretórios
 
-A direção das dependências na FMA é unidirecional e acíclica:
+Organizar pastas por `features/` não cria arquitetura por si só. Arquitetura diz respeito a **fronteiras, contratos públicos, direção de dependências e custos de mudança**.
+
+- **Particionamento técnico puro** (`controllers/`, `services/`, `repositories/`): espalha uma mesma capacidade por múltiplas pastas e facilita acoplamento acidental entre domínios.
+- **Particionamento funcional puro**: aproxima arquivos de uma mesma capacidade, mas sem uma camada `platform/` explícita acaba duplicando utilitários técnicos ou misturando infraestrutura com regra de negócio.
+- **FMA**: combina **feature como unidade de responsabilidade** com **infraestrutura transversal isolada (`platform`)** e **composition root explícito (`app`)**.
+
+---
+
+## 3. Fronteiras, Contratos Públicos e Direção de Dependências
+
+A direção das dependências estáticas na FMA é unidirecional e acíclica:
 
 ```text
 app (composition root) ──▶ features (via entrypoint público) ──▶ platform (transversal)
@@ -30,43 +39,66 @@ app (composition root) ──▶ features (via entrypoint público) ──▶ pl
         └───────────────────────────────────────────────────────────────┘
 ```
 
-- **`app/`**: composição, inicialização, CLI/rotas HTTP e injeção de dependências. Pode importar `platform/` e `features/` (via interface pública).
-- **`platform/`**: capacidades técnicas transversais independentes de regras de negócio (filesystem seguro, logging, parsing de CLI, verificadores). **Nunca** importa de `features/` nem de `app/`.
-- **`features/`**: implementam capacidades funcionais. Nunca acessam arquivos internos de outras features e nunca importam de `app/`.
-- **Ciclos**: dependências circulares entre módulos internos são proibidas.
+1. **`app/`**: composição, inicialização, CLIs, rotas e injeção de dependências. Importa `platform/` e `features/` **exclusivamente pelo entrypoint público declarado** (`enforceAppUsesFeatureEntrypoint: true` por padrão).
+2. **`platform/`**: utilitários puramente técnicos e transversais. **Nunca** importa de `features/` (`FMA_PLATFORM_TO_FEATURE`) nem de `app/` (`FMA_PLATFORM_TO_APP`).
+3. **`features/`**: encapsulam capacidades coesas. **Nunca** importam de `app/` (`FMA_FEATURE_TO_APP`), **nunca** importam arquivos internos de outras features (`FMA_CROSS_FEATURE_INTERNAL`) e **nunca** reexportam arquivos internos contornando contratos (`FMA_REEXPORT_BYPASS`).
+4. **Ciclos:** dependências circulares no grafo interno são bloqueadas (`FMA_DEPENDENCY_CYCLE`).
+5. **Isolamento entre aplicações:** em monorepos `apps/<app>/`, imports entre aplicações diferentes são bloqueados por padrão (`allowCrossApp: false`, `FMA_CROSS_APP_IMPORT`).
 
-## 4. Isolamento entre Aplicações e Composição
+### Dependências Estáticas vs Colaboração em Runtime
 
-Em repositórios multi-aplicação (`apps/<app>/`), cada aplicação é um ambiente isolado com seu próprio manifesto, lockfile e composição. Imports diretos entre `apps/<A>` e `apps/<B>` são bloqueados por padrão (`allowCrossApp: false`).
+Uma feature pode precisar colaborar com outra sem criar dependência estática direta:
+- **Em compile/static time:** `app` pode compor duas features via callbacks/portas, ou uma feature pode expor um contrato enxuto em seu `index.*`.
+- **Em runtime:** a orquestração ocorre no `app` ou via eventos/adaptadores injetados, mantendo o grafo estático limpo.
 
-## 5. Evolução Independente, Abstrações e Compartilhamento de Código
+---
 
-- **Organização interna proporcional:** uma feature simples pode ter apenas 2 ou 3 arquivos; uma feature complexa pode adotar internamente DDD, Arquitetura Hexagonal (portas e adaptadores) ou camadas `domain`/`application`/`infrastructure`, sem exigir diretórios vazios nem boilerplate artificial.
-- **Critério para abstrações:** introduza interfaces/portas quando houver necessidade real de inversão de dependência (ex.: `platform` precisando de comportamento específico, múltiplos adaptadores de provedores, ou isolamento de testes). Evite abstrações especulativas.
-- **Critério para compartilhar código:** código só vai para `platform/` quando é puramente técnico e transversal. Regras de negócio compartilhadas entre duas features devem primeiro questionar se os limites das features estão corretos, ou ser expostas pelo contrato público da feature proprietária.
+## 4. Critérios Práticos de Evolução
 
-## 6. Relação com DDD, Clean Architecture e SOLID
+- **Quando criar, dividir ou unir features:** crie uma feature quando houver responsabilidade funcional coesa com ciclo de mudança próprio; divida quando surgirem subdomínios com razões de mudança independentes; una quando duas features só existem juntas e trocam excesso de detalhes internos.
+- **Quando promover para `platform/`:** apenas quando o código for **puramente técnico, transversal e livre de regras de domínio** (ex.: escrita atômica, confinamento de caminhos, parsing de CLI). Regra de negócio compartilhada pertence à feature proprietária, não à `platform/`.
+- **Organização interna proporcional:** uma feature simples pode ter 2 ou 3 arquivos na raiz; uma feature complexa pode adotar internamente DDD, Arquitetura Hexagonal ou camadas `domain`/`application`/`infrastructure`, sem boilerplate vazio.
 
-- **DDD:** inspira a delimitação de fronteiras por capacidades/contextos e linguagem ubíqua dentro de cada feature.
-- **Clean Architecture / Hexagonal:** orientam a proteção das regras centrais contra detalhes de infraestrutura e fornecedores externos dentro de features mais complexas.
-- **SOLID:** SRP e ISP guiam a coesão interna e contratos públicos enxutos; DIP sustenta a regra de que `platform/` nunca depende de `features/`.
+---
 
-## 7. Aplicabilidade com Agentes de IA
+## 5. Relação com Abordagens Consolidadas
 
-Agentes de IA tendem a degradar arquiteturas criando imports diretos entre pastas vizinhas ou duplicando utilitários. A FMA beneficia fluxos assistidos por IA porque:
-- Reduz o escopo de leitura de contexto à pasta da feature relevante.
-- Torna contratos explícitos via `index.*` e `fma.config.json`.
-- Substitui revisão subjetiva por um verificador determinístico (`verify-boundaries.mjs`) que bloqueia violações mecanicamente.
-
-## 8. Princípios Obrigatórios vs Convenções vs Adaptações
-
-| Categoria | Itens |
+| Abordagem | Como se relaciona com a FMA |
 | :--- | :--- |
-| **Princípios Obrigatórios** | Separação entre composição (`app`), infraestrutura transversal (`platform`) e capacidades (`features`); `platform` não depende de `features`; acesso entre features apenas via contrato público declarado; grafo acíclico; validação determinística. |
-| **Convenções do Projeto** | Uso de `apps/<app>/src/(app|platform|features)` para web/APIs ou `bin/` + `scripts/` + `tools/platform/` + `tools/<feature>/` para CLIs; manifesto `fma.config.json`. |
-| **Decisões Adaptáveis** | Profundidade interna de cada feature (flat vs DDD/Hexagonal); nomes de entrypoints (`index.mjs`, `index.ts`, `mod.rs`); política de `import type` e exceções documentadas com prazo de revisão. |
+| **SOLID** | SRP e ISP orientam features coesas e `index.*` enxutos; DIP fundamenta `platform` livre de dependência de `features`. |
+| **DDD** | Inspira a delimitação de fronteiras por subdomínios/contextos e linguagem ubíqua dentro da feature. |
+| **Clean Architecture / Hexagonal** | Aplicáveis **dentro** de features complexas para proteger regras centrais contra infraestrutura e fornecedores externos. |
+| **Monólitos Modulares** | A FMA funciona como organização prática de monólitos modulares com fronteiras verificáveis por módulo. |
+| **Architecture Fitness Functions** | O verificador `verify-boundaries.mjs` atua como *fitness function* estrutural contínua em CI e CLI. |
 
-## 9. Limitações, Trade-offs e Quando NÃO Adotar
+---
 
-- **Trade-offs:** exige disciplina para manter entrypoints limpos, pode gerar indireção extra ao coordenar fluxos entre múltiplas features e requer manutenção do manifesto `fma.config.json`.
-- **Quando não é necessária:** scripts descartáveis, protótipos de poucos arquivos ou utilitários de responsabilidade única onde a própria divisão em features seria artificial.
+## 6. Exemplos Sintéticos: Arquitetura Válida vs Inválida
+
+### Exemplo Válido (`apps/api/src/`)
+```text
+apps/api/src/
+├── platform/logger.mjs          # Não importa features nem app
+├── features/orders/
+│   ├── internal.mjs             # Importa ../../platform/logger.mjs
+│   └── index.mjs                # Reexporta apenas a API pública de orders
+├── features/users/
+│   └── index.mjs                # Importa ../orders/index.mjs (entrypoint público)
+└── app/main.mjs                 # Importa ../features/users/index.mjs (entrypoint público)
+```
+**Por que é válido:** direção respeitada (`app -> features -> platform`), acesso exclusivamente por `index.mjs` e grafo acíclico.
+
+### Exemplos Inválidos (Bloqueados por `verify-boundaries.mjs`)
+1. `platform/logger.mjs` importa `../features/orders/index.mjs` -> **`FMA_PLATFORM_TO_FEATURE`** (inverte a direção transversal).
+2. `features/orders/internal.mjs` importa `../../app/main.mjs` -> **`FMA_FEATURE_TO_APP`** (feature acoplada ao composition root).
+3. `app/main.mjs` importa `../features/orders/internal.mjs` -> **`FMA_CROSS_FEATURE_INTERNAL`** (ignora o contrato público `index.mjs`).
+4. `features/users/helper.mjs` faz `export { x } from "../orders/internal.mjs"` -> **`FMA_REEXPORT_BYPASS`** (contorna encapsulamento).
+5. `features/orders/a.mjs` -> `features/users/index.mjs` -> `features/orders/index.mjs` -> **`FMA_DEPENDENCY_CYCLE`**.
+
+---
+
+## 7. Benefícios, Limitações e Quando NÃO Adotar
+
+- **Benefícios em ambientes assistidos por IA:** reduz o contexto necessário para ler uma feature, explicita contratos públicos (`index.*` + `fma.config.json`) e impede mecanicamente atalhos indevidos gerados por agentes.
+- **Limitações:** exige disciplina para não inflar `index.*` nem transformar `platform/` em depósito genérico; o verificador nativo depende de análise léxica (não resolve `import(expr)` dinâmico nem faz inferência de tipos TS).
+- **Quando NÃO adotar:** scripts descartáveis, protótipos de poucos arquivos ou utilitários de responsabilidade única onde a divisão em `app/platform/features` seria artificial.

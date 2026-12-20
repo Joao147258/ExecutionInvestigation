@@ -2,7 +2,7 @@
 
 ## 1. Escopo e Modelo de Ameaças
 
-O `InvestigationExecute` manipula diretórios locais, históricos de execução, configurações de ambiente Linux e templates de containers/sandboxes. As principais garantias implementadas são:
+O `ExecutionInvestigation` manipula diretórios locais, históricos de execução, configurações de ambiente Linux e templates de containers/sandboxes. As principais garantias implementadas são:
 
 - **Modo somente leitura em investigação**: `bin/eh-inspect.mjs`, `bin/dev-base.mjs machine`, `projects` e `investigate collect` nunca gravam arquivos nos workspaces investigados.
 - **Confinamento de caminhos e symlinks**: `assertConfinedPath` bloqueia traversal (`..`) e escapes via links simbólicos em operações de escrita, backup e rollback.

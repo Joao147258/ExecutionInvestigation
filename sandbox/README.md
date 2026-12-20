@@ -1,4 +1,4 @@
-# Docker Sandboxes (`sbx`) — `InvestigationExecute`
+# Docker Sandboxes (`sbx`) — `ExecutionInvestigation`
 
 > **Compatibilidade:** validado com `sbx v0.57.0` (suporte mínimo `sbx >= 0.50.0` para `sbxenv.yaml` `schemaVersion: "1"`). A interface `sbx env` é experimental na CLI da Docker.
 
@@ -25,7 +25,7 @@ A execução nativa em PowerShell/`cmd` não é suportada. No Windows:
    # Reinicie o Windows, finalize o primeiro login do Ubuntu e rode o mesmo comando novamente (Fase 2).
    ```
    *(Nota: a execução real de `setup-wsl2.ps1` requer um host Windows físico e não é executada em Linux.)*
-2. Alternativamente, instale manualmente com `wsl --install -d Ubuntu`, abra o terminal Linux do **WSL2**, clone o repositório dentro do filesystem Linux (`~/InvestigationExecute`, evitando `/mnt/c/` para preservar desempenho e permissões POSIX `0600`/`0700`) e siga os passos Linux abaixo.
+2. Alternativamente, instale manualmente com `wsl --install -d Ubuntu`, abra o terminal Linux do **WSL2**, clone o repositório dentro do filesystem Linux (`~/ExecutionInvestigation`, evitando `/mnt/c/` para preservar desempenho e permissões POSIX `0600`/`0700`) e siga os passos Linux abaixo.
 
 ### Linux (Ubuntu / Debian ou WSL2)
 1. Garanta Docker Engine instalado e acesso ao `/dev/kvm` (`sudo usermod -aG kvm "$USER"`).

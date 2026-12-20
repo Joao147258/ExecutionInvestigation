@@ -9,8 +9,8 @@
 ## Instalação Local do Repositório
 
 ```bash
-git clone <url-do-repositorio> InvestigationExecute
-cd InvestigationExecute
+git clone https://github.com/Joao147258/ExecutionInvestigation.git
+cd ExecutionInvestigation
 node scripts/build-starter-kit.mjs
 node scripts/verify-all.mjs --target . --profile fast
 ```

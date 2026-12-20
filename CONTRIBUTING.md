@@ -1,4 +1,4 @@
-# Contribuindo com o InvestigationExecute
+# Contribuindo com o ExecutionInvestigation
 
 Obrigado pelo interesse em contribuir. Este projeto segue princípios de determinismo, portabilidade Linux, zero dependências externas no runtime do núcleo e conformidade verificável com a Feature-Modular Architecture (FMA).
 

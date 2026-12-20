@@ -1,14 +1,14 @@
 ---
 name: architecture-review
 description: >-
-  Use esta skill quando realizar revisão arquitetural no repositório InvestigationExecute,
+  Use esta skill quando realizar revisão arquitetural no repositório ExecutionInvestigation,
   auditando perfil FMA CLI, tools/platform, entrypoints públicos e acoplamento entre ferramentas.
 ---
 
-# Revisão Arquitetural do InvestigationExecute
+# Revisão Arquitetural do ExecutionInvestigation
 
 ## 1. Visão Geral e Entradas
-- **Objetivo Operacional**: Auditar a aderência do próprio `InvestigationExecute` ao seu perfil FMA (`fma.config.json`), garantindo fronteiras limpas entre `bin/`, `scripts/`, `tools/platform/` e as features em `tools/*/`.
+- **Objetivo Operacional**: Auditar a aderência do próprio `ExecutionInvestigation` ao seu perfil FMA (`fma.config.json`), garantindo fronteiras limpas entre `bin/`, `scripts/`, `tools/platform/` e as features em `tools/*/`.
 - **Entradas Requeridas**: Código-fonte do repositório e `fma.config.json`.
 - **Pré-condições**: `node scripts/verify-boundaries.mjs --target .` disponível.
 

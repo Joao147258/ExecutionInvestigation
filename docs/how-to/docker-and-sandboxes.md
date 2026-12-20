@@ -25,3 +25,5 @@ node scripts/verify-all.mjs --target . --profile sandbox
 ```
 
 Quando `docker` ou `sbx` não estiverem disponíveis no ambiente, a validação correspondente deve ser registrada como `BLOCKED` ou `NOT_RUN`, nunca como `PASS`. O modo **Native** permanece totalmente funcional sem `sbx` ou Docker.
+
+> **Importante sobre `sbx env plan --clone`:** Na CLI oficial do Docker Sandboxes, `sbx env plan` é um recurso experimental de planejamento (pré-visualização). O subcomando `plan-homologation` (e o alias `homologate`) do `sandbox/scripts/sbx-bootstrap.sh` executa apenas esse planejamento em cópia — a homologação real em sandbox exige iniciar o ambiente (`run`) e executar os quality gates e testes dentro dele.

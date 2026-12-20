@@ -15,8 +15,10 @@ Projetos criados pelo Starter Kit precisam receber atualizações determinístic
 2. **Backups e Rollback Seguro:**
    - Toda operação destrutiva (`--apply`, `--update`, `--remove`) cria snapshot prévio em `$XDG_STATE_HOME/dev-base/backups/<slug>/<backupId>/`.
    - `rollbackId` é validado por `validateSafeId` contra path traversal, e todos os caminhos de destino passam por `assertConfinedPath`.
-3. **Independência de Módulos:**
-   - Consumidores que instalam `base,fma,validation` (sem `execution-history` ou `containers`) recebem `tools/platform/*.mjs` e executam `verify-all.mjs --profile consumer` sem dependências ocultas.
+3. **Independência e Dependências Explícitas de Módulos:**
+   - Consumidores que instalam `base,fma` ou `sandbox` ou `execution-history` recebem automaticamente o módulo `validation` (`tools/platform/*.mjs` e verificadores) via resolução de dependências em `scripts/starter-kit/init.mjs`, garantindo execução offline de `verify-all.mjs --profile consumer`.
+4. **Versionamento Duplo (`packageVersion` vs `coreVersion`):**
+   - `package.json` (`0.4.0`) controla o ciclo de release da base integrada `ExecutionInvestigation`, enquanto `CORE_VERSION` (`0.3.0-native`) preserva a compatibilidade do contrato do motor `Execution History`. O `distribution-manifest.json` v2.0 registra ambos explicitamente.
 
 ## Consequências
 

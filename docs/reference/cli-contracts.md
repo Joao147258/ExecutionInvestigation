@@ -1,19 +1,34 @@
 # Referência de Contratos de CLI
 
-## 1. `bin/dev-base.mjs`
+## 1. Classificação Operacional dos Comandos
 
-| Comando | Flags Principais | Códigos de Saída | Efeito em Disco |
+| Categoria | Comandos | Efeito no Alvo |
+| :--- | :--- | :--- |
+| **Estritamente observacionais** | `machine inventory`, `machine doctor`, `projects list`, `projects doctor`, `sandbox diagnose`, `sandbox profiles`, `sandbox verify`, `eh-inspect --list-workspaces\|--list\|--inspect` | Somente leitura |
+| **Artefato externo** | `investigate collect`, `eh-inspect --export` | Somente leitura no alvo; grava apenas fora (`--output-dir` / central privada) |
+| **Catálogo XDG** | `projects scan --save` | Somente leitura nos repositórios escaneados; grava catálogo em `$XDG_CONFIG_HOME` |
+| **Planejamento** | `starter-kit --plan`, `sandbox plan`, `sbx-bootstrap.sh plan\|plan-homologation` | Somente leitura |
+| **Ciclo de vida / Mutação no alvo** | `starter-kit --apply\|--update\|--rollback\|--remove`, `setup-local-exclude.mjs --apply` | Modifica o destino autorizado com backup prévio |
+
+## 2. `bin/dev-base.mjs`
+
+Códigos de saída padrão: `0` (`PASS`), `1` (`FAIL`), `2` (`BLOCKED` / uso inválido).
+Schema JSON padrão: `{ ok: boolean, status: "PASS"|"FAIL"|"BLOCKED", command: string, data?: object, warnings?: string[], errors?: string[] }`.
+
+| Comando | Obrigatórios | Opcionais (Padrão) | Erros Comuns |
 | :--- | :--- | :--- | :--- |
-| `machine inventory` | `[--json]` | `0` PASS, `2` BLOCKED | Somente leitura |
-| `machine doctor` | `[--json]` | `0` PASS, `1` FAIL | Somente leitura |
-| `projects scan` | `--root <dir> [--save] [--catalog <file>]` | `0` PASS, `2` BLOCKED | Grava catálogo apenas com `--save` |
-| `projects list` | `[--catalog <file>]` | `0` PASS | Somente leitura |
-| `projects doctor` | `--target <dir> [--catalog <file>]` | `0` PASS, `1` FAIL, `2` BLOCKED | Somente leitura |
-| `investigate collect` | `--workspace <dir> --output-dir <dir> [--topic <slug>]` | `0` PASS, `1` FAIL, `2` BLOCKED | Grava apenas em `--output-dir/<slug>/` |
-| `sandbox diagnose\|profiles\|plan\|verify` | `[--target <dir>] [--profile essential\|full] [--clone]` | `0` PASS, `1` FAIL, `2` BLOCKED | Somente leitura / planejamento (`sbx env plan`) |
-| `starter-kit` | `--target <dir> [--modules ...] [--plan\|--apply\|--update\|--rollback <id>\|--remove]` | `0` PASS, `1` FAIL, `2` BLOCKED | Somente leitura em `--plan` |
+| `machine inventory` | — | `[--json]` | — |
+| `machine doctor` | — | `[--json]` | — |
+| `projects scan` | `--root <dir>` | `[--root ...] [--save] [--catalog <file>] [--json]` | `AT_LEAST_ONE_ROOT_REQUIRED` |
+| `projects list` | — | `[--catalog <file>] [--json]` | — |
+| `projects doctor` | — | `[--target <dir>]` (`cwd`), `[--catalog <file>] [--json]` | `TARGET_NOT_FOUND` |
+| `investigate collect` | `--workspace <dir>`, `--output-dir <dir>` | `[--topic <slug>]` (`general`), `[--provider-source-root <dir>] [--json]` | `WORKSPACE_AND_OUTPUT_DIR_REQUIRED`, `OUTPUT_DIR_INSIDE_WORKSPACE`, `PATH_TRAVERSAL_BLOCKED` |
+| `sandbox diagnose\|profiles\|plan\|verify` | — | `[--target <dir>]` (`cwd`), `[--profile essential\|full]` (`essential`), `[--clone] [--json]` | `SBX_CLI_NOT_INSTALLED`, `SANDBOX_PROFILE_OR_BASE_MISSING` |
+| `starter-kit` | — | `[--target <dir>]` (`cwd`), `[--modules ...]` (`base,validation`), `[--plan\|--apply\|--update\|--rollback <id>\|--remove] [--git-init] [--force]` | `LOCAL_MODIFICATION_DETECTED`, `INVALID_IDENTIFIER` |
 
-## 2. `bin/eh-inspect.mjs`
+## 3. `bin/eh-inspect.mjs`
+
+Opera sempre em modo somente leitura (`--no-mirror`).
 
 | Modo | Flags | Códigos de Saída |
 | :--- | :--- | :--- |
@@ -22,10 +37,11 @@
 | `--inspect <convId>` | `--workspace <dir> \| --project-id <id>` | `0` encontrado, `1` ausente |
 | `--export <convId>` | `--workspace <dir> [--output-dir <dir>] [--dry-run]` | `0` OK, `1` erro |
 
-## 3. `scripts/verify-all.mjs`
+## 4. `scripts/verify-all.mjs`
 
 - `--target <dir>` (padrão: `process.cwd()`)
-- `--profile <fast|full|consumer|release>`
-- `--delivery <all|core|inspector|template|machine|projects|investigation|consumer>` (retrocompatível)
+- `--profile <fast|full|consumer|release|sandbox>` (valores inválidos retornam `BLOCKED` e exit `2`)
+- `--delivery <all|core|inspector|template|machine|projects|investigation|consumer>` (retrocompatível; padrão `all` ou `consumer`)
+- `--require-sbx` (força `BLOCKED` em `QG-CONT` se `sbx` estiver ausente)
 - `--skip-tests` (proibido em `--profile release`)
-- Saída JSON com `status`, `ok`, `profile`, `summary`, `gates` (`QG-*`) e `checks`.
+- Saída JSON: `{ status, ok, profile, delivery, target, summary, optionalToolsNotRun, gates, checks }`.

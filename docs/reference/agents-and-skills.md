@@ -2,6 +2,8 @@
 
 ## 1. Agentes Especializados (`.agents/agents/`)
 
+> **Nota de segurança:** Os limites declarados em Markdown orientam o harness de IA, mas não substituem controles impostos pelo runtime ou sandbox.
+
 | Identificador | Escopo | Permissões | Responsabilidade Principal |
 | :--- | :--- | :--- | :--- |
 | `repository-investigator` | Workspace | Somente leitura + CLI | Investigação técnica e coleta via `investigate collect` / `eh-inspect`. |
@@ -11,6 +13,7 @@
 | `documentation-maintainer` | Workspace | Leitura/Escrita + CLI | Consistência entre código, Diátaxis, `tools/*/README.md` e JSDoc. |
 | `starter-kit-engineer` | Workspace | Leitura/Escrita + CLI | Empacotamento `dist/starter-kit/`, atualização, rollback e consumidores. |
 | `linux-investigator` | Workspace | Somente leitura + CLI | Inventário de runtimes e higiene sanitizada de `~/.local/bin` e `~/.gemini/`. |
+| `homologation-reviewer` | Workspace | Somente leitura + CLI | Revisão independente de evidências, cobertura de testes e coerência antes da publicação. |
 
 ## 2. Skills Portáteis (`templates/skills/` — distribuídas ao Starter Kit)
 
@@ -27,7 +30,7 @@
 
 ## 3. Skills Internas do Repositório (`.agents/skills/`)
 
-- `architecture-review`: revisão arquitetural específica do perfil CLI do `InvestigationExecute`.
+- `architecture-review`: revisão arquitetural específica do perfil CLI do `ExecutionInvestigation`.
 - `secure-publication`: auditoria pré-publicação no GitHub.
 - `technical-documentation`: manutenção da documentação Diátaxis e JSDoc.
 - `linux-environment-investigation`: procedimentos de diagnóstico com `dev-base machine`.

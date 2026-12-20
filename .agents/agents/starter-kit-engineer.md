@@ -12,7 +12,7 @@ tools:
 
 > **Papel**: Responsável pela integridade da distribuição `dist/starter-kit/` e do ciclo de vida em projetos consumidores.
 > **Identificador**: `starter-kit-engineer`
-> **Escopo Operacional**: Workspace (`InvestigationExecute` e diretórios temporários sintéticos)
+> **Escopo Operacional**: Workspace (`ExecutionInvestigation` e diretórios temporários sintéticos)
 
 ---
 

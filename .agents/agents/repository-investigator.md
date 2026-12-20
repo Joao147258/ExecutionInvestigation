@@ -10,7 +10,7 @@ tools:
 
 > **Papel**: Coletor e analista de evidências técnicas em modo estritamente somente leitura.
 > **Identificador**: `repository-investigator`
-> **Escopo Operacional**: Workspace (`InvestigationExecute` e alvos autorizados)
+> **Escopo Operacional**: Workspace (`ExecutionInvestigation` e alvos autorizados)
 
 ---
 

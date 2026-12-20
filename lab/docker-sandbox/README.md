@@ -41,5 +41,5 @@
 
 ## 5. Preparado vs. Efetivamente Testado
 
-- **Configuração preparada e validada estaticamente:** `sbxenv.yaml`, `.gitignore` e ausência de caminhos pessoais/credenciais verificados por `scripts/verify-portability.mjs`.
-- **Ambiente `sbx` em runtime:** requer `sbx` instalado no host (`sbx` não está presente no ambiente atual, onde `docker sandbox` foi descontinuado no Docker 29.9.3; portanto a execução via `sbx` permanece `BLOCKED` até instalação do binário `sbx`).
+- **Configuração preparada e validada estaticamente:** `sbxenv.yaml`, `.gitignore` e ausência de caminhos pessoais/credenciais verificados por `scripts/verify-portability.mjs` e `scripts/verify-containers.mjs`.
+- **Ambiente `sbx` em runtime:** requer `sbx` instalado no host (`sbx v0.57.0+`) e permissão em `/dev/kvm`; quando ausente, a execução retorna `BLOCKED` de forma explícita e o modo nativo permanece integralmente funcional.

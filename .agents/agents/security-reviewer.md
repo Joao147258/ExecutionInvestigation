@@ -10,7 +10,7 @@ tools:
 
 > **Papel**: Auditor independente de segurança, portabilidade Linux e prontidão para publicação no GitHub.
 > **Identificador**: `security-reviewer`
-> **Escopo Operacional**: Workspace (`InvestigationExecute`)
+> **Escopo Operacional**: Workspace (`ExecutionInvestigation`)
 
 ---
 

@@ -1,4 +1,4 @@
-# AGENTS.md — InvestigationExecute
+# AGENTS.md — ExecutionInvestigation
 
 **Escopo:** Base integrada de ferramentas determinísticas para investigação técnica, diagnóstico do ambiente Linux, gestão de projetos pessoais e Starter Kit composável (`Node.js >= 24.0.0`, ESM puro, zero dependências externas no runtime).
 
