@@ -8,7 +8,7 @@
 - **Perfil FMA (`fma.config.json`):**
   - `app`: `bin/` e `scripts/` (composition roots).
   - `platform`: `tools/platform/` (transversal; nunca importa de `tools/<feature>`, `scripts/` ou `bin/`).
-  - `features`: `tools/execution-history/`, `tools/machine/`, `tools/projects/`, `tools/investigation/` (consumo externo via `index.mjs`).
+  - `features`: `tools/execution-history/`, `tools/machine/`, `tools/projects/`, `tools/investigation/`, `tools/sandbox/`, `tools/launcher/` (consumo externo via `index.mjs`).
 - **Zero caminhos pessoais ou segredos:** nunca gravar `/home/<user>/`, `/Users/<user>/`, `C:\Users\...`, tokens ou credenciais em código, manifestos ou templates distribuídos.
 - **Preservar compatibilidade:** `bin/eh-inspect.mjs`, `bin/dev-base.mjs`, `scripts/history/*.mjs` e `execution-history.config.json` v1.0 mantêm contrato estável.
 - **Separar observar, planejar e aplicar:**

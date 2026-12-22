@@ -273,7 +273,7 @@
       "source": "scripts/verify-all.mjs",
       "module": "validation",
       "ownership": "managed",
-      "sha256": "1a4b8eb779eb3a70c478b64328999da2f3a1e29904c87ad616655238c3476678"
+      "sha256": "cc469cd7d81cc4f9aa5de63dc3455dba5ad2f9decd2b7e7e3297984205b9d460"
     },
     {
       "path": "scripts/verify-boundaries.mjs",
@@ -616,7 +616,7 @@
       "source": "tools/platform/quality-checks.mjs",
       "module": "validation",
       "ownership": "managed",
-      "sha256": "329806778e04f323e7418bd810784775a656b96bca5af5a0a03301380802ba0c"
+      "sha256": "ea3348af3058710a5d0db4c59aa260ee035f046c0df8d63e2884b7b4b6807796"
     },
     {
       "path": "tools/platform/versioning-policy.mjs",

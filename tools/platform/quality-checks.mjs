@@ -554,7 +554,21 @@ export function checkHarness({ target }) {
   const hooksPath = path.join(root, '.agents', 'hooks.json');
   if (fs.existsSync(hooksPath)) {
     try {
-      JSON.parse(fs.readFileSync(hooksPath, 'utf8'));
+      const hooksObj = JSON.parse(fs.readFileSync(hooksPath, 'utf8'));
+      const agentsDirAbs = path.join(root, '.agents');
+      for (const group of Object.values(hooksObj || {})) {
+        if (!group || typeof group !== 'object') continue;
+        for (const entries of Object.values(group)) {
+          if (!Array.isArray(entries)) continue;
+          for (const entry of entries) {
+            const cmd = typeof entry?.command === 'string' ? entry.command : '';
+            const scriptToken = cmd.trim().split(/\s+/).find((p) => p.endsWith('.mjs') || p.endsWith('.js'));
+            if (scriptToken && !fs.existsSync(path.resolve(agentsDirAbs, scriptToken))) {
+              errors.push({ file: '.agents/hooks.json', rule: 'HOOK_SCRIPT_MISSING', target: scriptToken });
+            }
+          }
+        }
+      }
     } catch (err) {
       errors.push({ file: '.agents/hooks.json', rule: 'INVALID_HOOKS_JSON', message: err.message });
     }

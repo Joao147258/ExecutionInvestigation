@@ -91,6 +91,15 @@ test('negative quality gates catch leaked secret, unsafe exec, broken doc link, 
     const docsAnchor = verifyDocs({ target: base });
     assert.equal(docsAnchor.status, 'FAIL');
     assert.ok(docsAnchor.errors.some((e) => e.rule === 'BROKEN_INTERNAL_ANCHOR'));
+
+    // 7. Harness: hooks.json apontando para script inexistente deve reprovar
+    fs.writeFileSync(
+      path.join(base, '.agents', 'hooks.json'),
+      JSON.stringify({ 'execution-history-bootstrap': { Stop: [{ type: 'command', command: 'node ../scripts/missing-hook.mjs' }] } }),
+    );
+    const harnMissing = verifyHarness({ target: base });
+    assert.equal(harnMissing.status, 'FAIL');
+    assert.ok(harnMissing.errors.some((e) => e.rule === 'HOOK_SCRIPT_MISSING'));
   } finally {
     fs.rmSync(base, { recursive: true, force: true });
   }

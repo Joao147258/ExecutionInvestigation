@@ -214,6 +214,10 @@ async function main() {
       runDocs();
       runCont();
       runHarn();
+      if (fs.existsSync(path.join(target, 'execution-history.config.json'))) {
+        checks.integration = await runOptionalLocalVerifier('verify-integration.mjs', 'verifyIntegration', { target });
+        gates['QG-INT'] = checks.integration;
+      }
       await runPub();
     }
     if (delivery === 'all' || delivery === 'template') {
