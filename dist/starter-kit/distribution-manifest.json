@@ -385,7 +385,7 @@
       "source": "tools/execution-history/config.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "71ca9d7a47830ba9dc2bf59358865d57dd9bd1ec87350fbae75528a5e9abffde"
+      "sha256": "c26dfbeff887dd51da434e0c5c2b46f355c9bf0ed49c2c8389b721feae27854b"
     },
     {
       "path": "tools/execution-history/contracts/types.mjs",

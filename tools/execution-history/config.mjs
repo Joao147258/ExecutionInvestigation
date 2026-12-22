@@ -122,26 +122,20 @@ function parseEnvBool(val) {
   return null;
 }
 
-function parseAdditionalWorkspaces(explicitVal, envVal) {
-  let rawList = [];
-  if (Array.isArray(explicitVal)) {
-    rawList = explicitVal;
-  } else if (typeof envVal === 'string' && envVal.trim().length > 0) {
-    const trimmed = envVal.trim();
-    if (trimmed.startsWith('[')) {
-      try {
-        const parsed = JSON.parse(trimmed);
-        if (Array.isArray(parsed)) rawList = parsed;
-      } catch {
-        rawList = trimmed.split(path.delimiter);
-      }
-    } else {
-      rawList = trimmed.split(path.delimiter);
-    }
+function parseAdditionalWorkspaces(explicitVal, configErrors) {
+  if (explicitVal === undefined) {
+    return [];
   }
-  return rawList
-    .filter((item) => typeof item === 'string' && item.trim().length > 0)
-    .map((item) => path.resolve(item.trim()));
+  if (!Array.isArray(explicitVal)) {
+    configErrors.push('INVALID_ALLOWED_ADDITIONAL_WORKSPACES');
+    return [];
+  }
+  const hasInvalid = explicitVal.some((item) => typeof item !== 'string' || item.trim().length === 0);
+  if (hasInvalid) {
+    configErrors.push('INVALID_ALLOWED_ADDITIONAL_WORKSPACES');
+    return [];
+  }
+  return explicitVal.map((item) => path.resolve(item.trim()));
 }
 
 function readLocalManifest(workspaceRoot) {
@@ -323,7 +317,7 @@ export function resolveBootstrapConfig(options = {}) {
 
   const allowedAdditionalWorkspaces = parseAdditionalWorkspaces(
     options.allowedAdditionalWorkspaces,
-    process.env.EH_ALLOWED_ADDITIONAL_WORKSPACES,
+    configErrors,
   );
 
   return {

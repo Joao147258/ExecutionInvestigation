@@ -35,10 +35,36 @@ function buildAmbienteSessionConfig(baseConfig, mirrorDir, allowedAdditionalWork
   });
 }
 
+function parseAllowedWorkspacesEnv(raw) {
+  if (raw === undefined || raw === '') {
+    return { ok: true, list: [] };
+  }
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) {
+      return { ok: false, list: [], error: 'INVALID_AMBIENTE_ALLOWED_WORKSPACES:not_array' };
+    }
+    const invalid = parsed.some((item) => typeof item !== 'string' || item.trim().length === 0);
+    if (invalid) {
+      return { ok: false, list: [], error: 'INVALID_AMBIENTE_ALLOWED_WORKSPACES:invalid_element' };
+    }
+    return { ok: true, list: parsed.map((item) => item.trim()) };
+  } catch {
+    return { ok: false, list: [], error: 'INVALID_AMBIENTE_ALLOWED_WORKSPACES:invalid_json' };
+  }
+}
+
 function resolveSessionConfig(payload, baseConfig) {
   const defaultAmbienteMirror = path.join(WORKSPACE_ROOT_FROM_SCRIPT, 'records', 'ambiente');
   if (process.env.EH_SESSION_SCOPE === 'ambiente') {
-    return buildAmbienteSessionConfig(baseConfig, process.env.EH_MIRROR_DIR || defaultAmbienteMirror);
+    const parsedEnv = parseAllowedWorkspacesEnv(process.env.AMBIENTE_ALLOWED_WORKSPACES);
+    if (!parsedEnv.ok) {
+      appendDiagnostic(baseConfig.stateDir, {
+        event: 'HOOK_STOP_INVALID_ALLOWED_WORKSPACES',
+        error: parsedEnv.error,
+      });
+    }
+    return buildAmbienteSessionConfig(baseConfig, defaultAmbienteMirror, parsedEnv.list);
   }
 
   const workspacePaths = Array.isArray(payload?.workspacePaths) ? payload.workspacePaths : [];

@@ -50,6 +50,7 @@ fs.writeFileSync(logPath, JSON.stringify({
     EH_SESSION_SCOPE: process.env.EH_SESSION_SCOPE || null,
     EH_MIRROR_DIR: process.env.EH_MIRROR_DIR || null,
     EH_ALLOWED_ADDITIONAL_WORKSPACES: process.env.EH_ALLOWED_ADDITIONAL_WORKSPACES || null,
+    AMBIENTE_ALLOWED_WORKSPACES: process.env.AMBIENTE_ALLOWED_WORKSPACES || null,
   },
 }));
 const code = Number(process.env.STUB_EXIT_CODE || '0');
@@ -141,8 +142,9 @@ test('session launch sets cwd, deduplicates --add-dir, handles spaces, warns on 
     assert.deepEqual(recorded.env, {
       AMBIENTE_SESSION: '1',
       EH_SESSION_SCOPE: 'ambiente',
-      EH_MIRROR_DIR: path.join(fx.invRoot, 'records', 'ambiente'),
-      EH_ALLOWED_ADDITIONAL_WORKSPACES: JSON.stringify([fx.extraDirA, fx.extraDirB]),
+      EH_MIRROR_DIR: null,
+      EH_ALLOWED_ADDITIONAL_WORKSPACES: null,
+      AMBIENTE_ALLOWED_WORKSPACES: JSON.stringify([fx.extraDirA, fx.extraDirB]),
     });
   } finally {
     fs.rmSync(fx.base, { recursive: true, force: true });
@@ -362,8 +364,8 @@ test('ambiente-on-stop hook physically separates direct project records from amb
       },
       {
         EH_SESSION_SCOPE: 'ambiente',
-        EH_MIRROR_DIR: path.join(fx.invRoot, 'records', 'ambiente'),
-        EH_ALLOWED_ADDITIONAL_WORKSPACES: JSON.stringify([fx.extraDirA, fx.extraDirB]),
+        EH_MIRROR_DIR: path.join(fx.base, 'wrong-mirror'),
+        AMBIENTE_ALLOWED_WORKSPACES: JSON.stringify([fx.extraDirA, fx.extraDirB]),
       },
     );
     assert.equal(rAmbEnv.status, 0);
@@ -402,7 +404,115 @@ test('ambiente-on-stop hook physically separates direct project records from amb
     const directIndex3 = fs.readFileSync(path.join(fx.invRoot, 'records', 'execution-history', 'index.md'), 'utf8');
     assert.equal(ambIndex3.includes('44444444'), false);
     assert.equal(directIndex3.includes('44444444'), false);
+
+    // 5. Malformed AMBIENTE_ALLOWED_WORKSPACES is rejected with diagnostic and authorizes nothing
+    const badJsonId = '55555555-5555-4555-8555-555555555555';
+    const badJsonTranscript = makeTranscript(badJsonId, 'Sessao com lista malformada');
+    const rBadJson = runOnStop(
+      {
+        conversationId: badJsonId,
+        cwd: fx.invRoot,
+        workspacePaths: [fx.invRoot, fx.extraDirA],
+        transcriptPath: badJsonTranscript,
+      },
+      {
+        EH_SESSION_SCOPE: 'ambiente',
+        AMBIENTE_ALLOWED_WORKSPACES: '["/valid", 123',
+      },
+    );
+    assert.equal(rBadJson.status, 0);
+    const diagPath = path.join(stateRoot, badJsonId, 'diagnostics.jsonl');
+    assert.equal(fs.existsSync(diagPath), true);
+    assert.ok(fs.readFileSync(diagPath, 'utf8').includes('HOOK_STOP_INVALID_ALLOWED_WORKSPACES'));
+    const ambIndex4 = fs.readFileSync(path.join(fx.invRoot, 'records', 'ambiente', 'index.md'), 'utf8');
+    assert.equal(ambIndex4.includes('55555555'), false);
   } finally {
     fs.rmSync(fx.base, { recursive: true, force: true });
+  }
+});
+
+test('consumer projects A and B stay isolated from inherited ambiente session env vars (new and legacy)', () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'eh-consumer-iso-'));
+  try {
+    const fakeHome = path.join(base, 'home');
+    const fakeXdg = path.join(base, 'xdg-data');
+    const sourceRoot = path.join(base, 'provider-source');
+    const ambMirror = path.join(base, 'ambiente-records');
+    const consumerA = path.join(base, 'consumer-a');
+    const consumerB = path.join(base, 'consumer-b');
+    const extraDir = path.join(base, 'extra-dir');
+    fs.mkdirSync(fakeHome, { recursive: true });
+    fs.mkdirSync(fakeXdg, { recursive: true });
+    fs.mkdirSync(sourceRoot, { recursive: true });
+    fs.mkdirSync(ambMirror, { recursive: true });
+    fs.mkdirSync(extraDir, { recursive: true });
+
+    for (const consumerRoot of [consumerA, consumerB]) {
+      fs.mkdirSync(path.join(consumerRoot, 'scripts', 'history'), { recursive: true });
+      fs.copyFileSync(
+        path.join(REPO_ROOT, 'scripts', 'history', 'on-stop.mjs'),
+        path.join(consumerRoot, 'scripts', 'history', 'on-stop.mjs'),
+      );
+      fs.symlinkSync(path.join(REPO_ROOT, 'tools'), path.join(consumerRoot, 'tools'));
+      fs.writeFileSync(
+        path.join(consumerRoot, 'execution-history.config.json'),
+        JSON.stringify({
+          schemaVersion: '1.0',
+          provider: 'antigravity',
+          projectName: path.basename(consumerRoot),
+          projectIdentifier: `${path.basename(consumerRoot)}-id`,
+          directoryKey: `${path.basename(consumerRoot)}-key`,
+          capabilities: { localMirror: true },
+          storage: { mirrorRelativeDir: 'records/execution-history' },
+        }),
+      );
+    }
+
+    const runConsumer = (consumerRoot, convId, extraEnv = {}) => {
+      const logDir = path.join(sourceRoot, 'brain', convId, '.system_generated', 'logs');
+      fs.mkdirSync(logDir, { recursive: true });
+      const transcriptPath = path.join(logDir, 'transcript.jsonl');
+      fs.writeFileSync(
+        transcriptPath,
+        [
+          JSON.stringify({ type: 'user', timestamp: '2026-12-21T13:00:00Z', message: { content: [{ type: 'text', text: `Msg ${convId}` }] } }),
+          JSON.stringify({ type: 'assistant', timestamp: '2026-12-21T13:00:01Z', message: { content: [{ type: 'text', text: `Resp ${convId}` }] } }),
+        ].join('\n') + '\n',
+      );
+      return spawnSync(process.execPath, [path.join(consumerRoot, 'scripts', 'history', 'on-stop.mjs')], {
+        cwd: consumerRoot,
+        input: JSON.stringify({
+          conversationId: convId,
+          cwd: consumerRoot,
+          workspacePaths: [consumerRoot],
+          transcriptPath,
+        }),
+        encoding: 'utf8',
+        env: {
+          ...process.env,
+          HOME: fakeHome,
+          XDG_DATA_HOME: fakeXdg,
+          EH_PROVIDER_SOURCE_ROOT: sourceRoot,
+          AMBIENTE_SESSION: '1',
+          EH_SESSION_SCOPE: 'ambiente',
+          AMBIENTE_ALLOWED_WORKSPACES: JSON.stringify([extraDir]),
+          EH_ALLOWED_ADDITIONAL_WORKSPACES: JSON.stringify([extraDir]),
+          ...extraEnv,
+        },
+      });
+    };
+
+    const resA = runConsumer(consumerA, 'aaaa1111-1111-4111-8111-111111111111');
+    assert.equal(resA.status, 0);
+    assert.equal(fs.existsSync(path.join(consumerA, 'records', 'execution-history', 'index.md')), true);
+
+    const resB = runConsumer(consumerB, 'bbbb2222-2222-4222-8222-222222222222');
+    assert.equal(resB.status, 0);
+    assert.equal(fs.existsSync(path.join(consumerB, 'records', 'execution-history', 'index.md')), true);
+
+    // Nothing leaked into ambiente mirror
+    assert.deepEqual(fs.readdirSync(ambMirror), []);
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true });
   }
 });

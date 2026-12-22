@@ -261,8 +261,7 @@ export function buildSessionPlan({
   const sessionEnv = {
     AMBIENTE_SESSION: '1',
     EH_SESSION_SCOPE: 'ambiente',
-    EH_MIRROR_DIR: path.join(invRoot, 'records', 'ambiente'),
-    EH_ALLOWED_ADDITIONAL_WORKSPACES: JSON.stringify(resolvedAddDirs),
+    AMBIENTE_ALLOWED_WORKSPACES: JSON.stringify(resolvedAddDirs),
   };
 
   return {
