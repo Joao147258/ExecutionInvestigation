@@ -26,5 +26,4 @@
 - **Diátaxis Framework**: `https://diataxis.fr/` — Fundamenta a separação entre `tutorials/`, `how-to/`, `reference/` e `explanation/`. *(Documentado oficialmente)*
 
 ## 6. FMA & Ferramentas Auxiliares
-- **Proposta FMA do Autor**: `https://joaovitordantas.com.br/posts/feature-modular-architecture-uma-proposta-de-organizacao-modular-de-software` — Base conceitual autoral da Feature-Modular Architecture. *(Proposta arquitetural autoral)*
 - **ShellCheck (`0.11.0` observado), Gitleaks, Dependency Cruiser, ESLint, Hadolint, Stryker**: Avaliados na [ADR-002](../adr/ADR-002-fma-verifier-and-dev-tooling.md). ShellCheck integrado opcionalmente e executado no ambiente atual; Gitleaks e TypeScript integrados opcionalmente (`NOT_RUN` quando ausentes).

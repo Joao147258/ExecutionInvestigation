@@ -8,7 +8,8 @@
   },
   "bin": {
     "dev-base": "./bin/dev-base.mjs",
-    "eh-inspect": "./bin/eh-inspect.mjs"
+    "eh-inspect": "./bin/eh-inspect.mjs",
+    "ambiente-launcher": "./bin/ambiente-launcher.mjs"
   },
   "scripts": {
     "build:starter-kit": "node scripts/build-starter-kit.mjs",

@@ -554,7 +554,21 @@ export function checkHarness({ target }) {
   const hooksPath = path.join(root, '.agents', 'hooks.json');
   if (fs.existsSync(hooksPath)) {
     try {
-      JSON.parse(fs.readFileSync(hooksPath, 'utf8'));
+      const hooksObj = JSON.parse(fs.readFileSync(hooksPath, 'utf8'));
+      const agentsDirAbs = path.join(root, '.agents');
+      for (const group of Object.values(hooksObj || {})) {
+        if (!group || typeof group !== 'object') continue;
+        for (const entries of Object.values(group)) {
+          if (!Array.isArray(entries)) continue;
+          for (const entry of entries) {
+            const cmd = typeof entry?.command === 'string' ? entry.command : '';
+            const scriptToken = cmd.trim().split(/\s+/).find((p) => p.endsWith('.mjs') || p.endsWith('.js'));
+            if (scriptToken && !fs.existsSync(path.resolve(agentsDirAbs, scriptToken))) {
+              errors.push({ file: '.agents/hooks.json', rule: 'HOOK_SCRIPT_MISSING', target: scriptToken });
+            }
+          }
+        }
+      }
     } catch (err) {
       errors.push({ file: '.agents/hooks.json', rule: 'INVALID_HOOKS_JSON', message: err.message });
     }
@@ -665,6 +679,46 @@ export function checkPublication({ target }) {
         (base.startsWith('.env.') && !tracked.endsWith('.example'))
       ) {
         errors.push({ file: tracked, rule: 'SENSITIVE_OR_RUNTIME_FILE_TRACKED' });
+      }
+    }
+
+    // Regra mecânica de atualização do CHANGELOG.md quando há mudanças em código/contrato
+    const changedFiles = new Set();
+    const branchRes = spawnSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: root, encoding: 'utf8' });
+    const currentBranch = branchRes.status === 0 ? branchRes.stdout.trim() : '';
+    if (currentBranch && currentBranch !== 'main') {
+      for (const baseRef of ['main', 'origin/main']) {
+        const refCheck = spawnSync('git', ['rev-parse', '--verify', baseRef], { cwd: root, encoding: 'utf8' });
+        if (refCheck.status === 0) {
+          const diffRes = spawnSync('git', ['diff', '--name-only', `${baseRef}...HEAD`], { cwd: root, encoding: 'utf8' });
+          if (diffRes.status === 0) {
+            for (const f of diffRes.stdout.split(/\r?\n/).filter(Boolean)) {
+              changedFiles.add(f);
+            }
+          }
+          break;
+        }
+      }
+    }
+    const statusRes = spawnSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' });
+    if (statusRes.status === 0) {
+      for (const line of statusRes.stdout.split(/\r?\n/).filter(Boolean)) {
+        const filePart = line.slice(3).trim();
+        const finalPath = filePart.includes(' -> ') ? filePart.split(' -> ').pop().trim() : filePart;
+        if (finalPath) changedFiles.add(finalPath);
+      }
+    }
+
+    const codeOrContractChanged = [...changedFiles].some((f) =>
+      /^(?:bin|scripts|tools|templates)\/|^(?:package\.json|fma\.config\.json)$/.test(f),
+    );
+    if (codeOrContractChanged) {
+      const changelogPath = path.join(root, 'CHANGELOG.md');
+      const hasSectionEntry =
+        fs.existsSync(changelogPath) &&
+        /^##\s+\[[^\]]+\][\s\S]*?\n-\s+\S/m.test(fs.readFileSync(changelogPath, 'utf8'));
+      if (!changedFiles.has('CHANGELOG.md') || !hasSectionEntry) {
+        errors.push({ file: 'CHANGELOG.md', rule: 'CHANGELOG_NOT_UPDATED' });
       }
     }
   }

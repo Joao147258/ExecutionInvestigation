@@ -72,6 +72,25 @@ test('negative metaverification: extra file, altered byte, missing file, persona
     const tplRes = verifyTemplate({ target: tplCopy });
     assert.equal(tplRes.status, 'FAIL');
     assert.ok(tplRes.errors.includes('FORBIDDEN_PATH_PRESENT:bin/eh-inspect.mjs'));
+
+    // 6. Local coupling markers inside allowed script, config, and forbidden launcher dir are caught
+    const leakCopy = path.join(base, 'tpl-local-leak');
+    fs.cpSync(DIST_ROOT, leakCopy, { recursive: true });
+    fs.appendFileSync(path.join(leakCopy, 'scripts/history/on-stop.mjs'), '\n// leak: EH_SESSION_SCOPE\n');
+    fs.appendFileSync(path.join(leakCopy, 'SETUP.md'), '\n<!-- ambiente-on-stop -->\n');
+    fs.mkdirSync(path.join(leakCopy, 'tools/launcher'), { recursive: true });
+    fs.writeFileSync(path.join(leakCopy, 'tools/launcher/index.mjs'), '// leaked launcher\n');
+    const leakRes = verifyTemplate({ target: leakCopy });
+    assert.equal(leakRes.status, 'FAIL');
+    assert.ok(leakRes.errors.includes('FORBIDDEN_PATH_PRESENT:tools/launcher'));
+    assert.ok(leakRes.errors.includes('LOCAL_COUPLING:scripts/history/on-stop.mjs'));
+    assert.ok(leakRes.errors.includes('LOCAL_COUPLING:SETUP.md'));
+
+    // 7. Legitimate ~/.ambiente guard in tools/sandbox/manager.mjs remains PASS
+    const sandboxMgrPath = path.join(DIST_ROOT, 'tools/sandbox/manager.mjs');
+    assert.equal(fs.existsSync(sandboxMgrPath), true);
+    assert.ok(fs.readFileSync(sandboxMgrPath, 'utf8').includes('.ambiente'));
+    assert.equal(verifyTemplate({ target: DIST_ROOT }).status, 'PASS');
   } finally {
     fs.rmSync(base, { recursive: true, force: true });
   }

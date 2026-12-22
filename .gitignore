@@ -26,6 +26,7 @@ Thumbs.db
 
 # === Estado Operacional e Históricos de Execução ===
 records/execution-history/
+records/ambiente/
 
 # === Backups ===
 *.bak

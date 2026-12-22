@@ -18,7 +18,8 @@
       { "name": "machine", "root": "tools/machine", "entrypoints": ["index.mjs"] },
       { "name": "projects", "root": "tools/projects", "entrypoints": ["index.mjs"] },
       { "name": "investigation", "root": "tools/investigation", "entrypoints": ["index.mjs"] },
-      { "name": "sandbox", "root": "tools/sandbox", "entrypoints": ["index.mjs"] }
+      { "name": "sandbox", "root": "tools/sandbox", "entrypoints": ["index.mjs"] },
+      { "name": "launcher", "root": "tools/launcher", "entrypoints": ["index.mjs"] }
     ]
   },
   "exceptions": []

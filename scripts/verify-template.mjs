@@ -30,6 +30,9 @@ const REQUIRED_FILES = [
 
 const FORBIDDEN_PATHS = [
   'bin/eh-inspect.mjs',
+  'bin/ambiente-launcher.mjs',
+  'scripts/ambiente-on-stop.mjs',
+  'tools/launcher',
   'records',
   'locks',
   'registry.json',
@@ -39,6 +42,43 @@ const FORBIDDEN_PATHS = [
   '.agents/agents',
   'docs/HOMOLOGATION.md',
 ];
+
+const LOCAL_MARKERS = /(?:tools\/launcher|ambiente-on-stop|records\/ambiente|launcher\.json|AMBIENTE_|EH_SESSION_SCOPE)/;
+
+function scanDirectoryForLocalCoupling(dir, root, errors) {
+  let entries;
+  try {
+    entries = fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
+  } catch (err) {
+    errors.push(`READ_ERROR:${path.relative(root, dir) || '.'}:${err.message}`);
+    return;
+  }
+
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name);
+    const rel = path.relative(root, full).split(path.sep).join('/');
+    if (entry.isSymbolicLink()) {
+      errors.push(`UNEXPECTED_SYMLINK:${rel}`);
+      continue;
+    }
+    if (entry.isDirectory()) {
+      scanDirectoryForLocalCoupling(full, root, errors);
+      continue;
+    }
+    if (!entry.isFile()) continue;
+
+    let content;
+    try {
+      content = fs.readFileSync(full, 'utf8');
+    } catch (err) {
+      errors.push(`READ_ERROR:${rel}:${err.message}`);
+      continue;
+    }
+    if (LOCAL_MARKERS.test(content)) {
+      errors.push(`LOCAL_COUPLING:${rel}`);
+    }
+  }
+}
 
 export function verifyTemplate({ target }) {
   const root = path.resolve(target);
@@ -66,6 +106,8 @@ export function verifyTemplate({ target }) {
       errors.push('GLOBAL_WORKSPACE_DISCOVERY_EXPOSED_IN_TEMPLATE_CLI');
     }
   }
+
+  scanDirectoryForLocalCoupling(root, root, errors);
 
   return {
     status: errors.length === 0 ? 'PASS' : 'FAIL',

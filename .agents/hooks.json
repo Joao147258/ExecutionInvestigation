@@ -3,7 +3,7 @@
     "Stop": [
       {
         "type": "command",
-        "command": "node ../scripts/history/on-stop.mjs",
+        "command": "node ../scripts/ambiente-on-stop.mjs",
         "timeout": 15
       }
     ]

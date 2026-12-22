@@ -45,3 +45,15 @@ Opera sempre em modo somente leitura (`--no-mirror`).
 - `--require-sbx` (força `BLOCKED` em `QG-CONT` se `sbx` estiver ausente)
 - `--skip-tests` (proibido em `--profile release`)
 - Saída JSON: `{ status, ok, profile, delivery, target, summary, optionalToolsNotRun, gates, checks }`.
+
+## 5. `bin/ambiente-launcher.mjs`
+
+Launcher portátil e dispatcher do comando `ambiente`, alimentado por configuração externa (`--config <arquivo>`, `$AMBIENTE_LAUNCHER_CONFIG` ou `~/.ambiente/config/launcher.json`).
+
+| Forma | Comportamento | Precedência |
+| :--- | :--- | :--- |
+| `ambiente [--config <arq>] [--profile <nome>] [--dry-run] [--no-instruction] [-- <args...>]` | Abre `agy` na raiz configurada (`investigationExecuteRoot`) com `--add-dir` do perfil selecionado (padrão `default`/`minimal`, sem fallback em perfil inexistente), bloqueio de `forbiddenPaths` e instrução inicial | 1 (flags iniciais) / 2 (`--`) / 3 (sem args) |
+| `ambiente exec <args...>` | Encaminha literalmente para `bin/dev-base.mjs` | 4 (subcomando reservado) |
+| `ambiente historico <args...>` | Encaminha literalmente para `bin/eh-inspect.mjs` | 4 (subcomando reservado) |
+| `ambiente privado <args...>` | Encaminha literalmente para `privateCliPath` | 4 (subcomando reservado) |
+| `ambiente <legado...>` | Preserva encaminhamento para `privateCliPath` durante transição | 5 (fallback legado) |

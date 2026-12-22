@@ -273,7 +273,7 @@
       "source": "scripts/verify-all.mjs",
       "module": "validation",
       "ownership": "managed",
-      "sha256": "1a4b8eb779eb3a70c478b64328999da2f3a1e29904c87ad616655238c3476678"
+      "sha256": "cc469cd7d81cc4f9aa5de63dc3455dba5ad2f9decd2b7e7e3297984205b9d460"
     },
     {
       "path": "scripts/verify-boundaries.mjs",
@@ -385,14 +385,14 @@
       "source": "tools/execution-history/config.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "74189564e8928a5ce118a08eb4f7957f84739991a8f953d1fc3679971852223a"
+      "sha256": "c26dfbeff887dd51da434e0c5c2b46f355c9bf0ed49c2c8389b721feae27854b"
     },
     {
       "path": "tools/execution-history/contracts/types.mjs",
       "source": "tools/execution-history/contracts/types.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "dda57b0eb95d07db2874e64fc88f5c0d7693ee3242c3f1bae58749beed9e50e6"
+      "sha256": "3c64d4bcbf98aa56416308c89eb4b95a44813f3c3ef5ac2382f0a38d37e343d9"
     },
     {
       "path": "tools/execution-history/export/markdown.mjs",
@@ -462,7 +462,7 @@
       "source": "tools/execution-history/presentation/model.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "aa20eb73b8ed3e7533ca157417d77389048e785aa752555467df97d42674f698"
+      "sha256": "086311cb18564707a8dc72e9d6697bf76470c3b1e2e09959f4c07382305afc35"
     },
     {
       "path": "tools/execution-history/presentation/naming.mjs",
@@ -483,14 +483,14 @@
       "source": "tools/execution-history/processing/normalizer.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "ec6580d927239667589ab6867b4c98d8e3fc1c4e624378a783894b5ecc864a91"
+      "sha256": "b751af0300d631df751c4d6424bf54b397bfe6539f5d429e22f40f1f39acb2f2"
     },
     {
       "path": "tools/execution-history/processing/sanitizer.mjs",
       "source": "tools/execution-history/processing/sanitizer.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "5409314f74266544aaff597f2eb45eb349e1b028ff1c8aea720aea496afbf997"
+      "sha256": "ff08b77ef2ae4e0384f0cbdc136dbb738770635beee7216d864079a646e4b808"
     },
     {
       "path": "tools/execution-history/processing/temporal.mjs",
@@ -616,7 +616,7 @@
       "source": "tools/platform/quality-checks.mjs",
       "module": "validation",
       "ownership": "managed",
-      "sha256": "329806778e04f323e7418bd810784775a656b96bca5af5a0a03301380802ba0c"
+      "sha256": "f4f500697b252e666e132d3a36e44cd63b25f499be8eb8c7741bb6ec004f04b6"
     },
     {
       "path": "tools/platform/versioning-policy.mjs",

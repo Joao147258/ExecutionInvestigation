@@ -74,6 +74,10 @@ export function normalizeSessionEvents({
 
   // Fila FIFO para parear chamadas paralelas emitidas em um mesmo PLANNER_RESPONSE.
   const pendingToolQueue = [];
+  // Tarefas background iniciadas nesta sessao (`<sessionId>/task-<n>`).
+  const startedBackgroundTasks = new Map();
+  // Conclusoes ja observadas por `taskId` para detectar duplicatas e conflitos.
+  const observedTaskCompletions = new Map();
   let currentTurn = 0;
   let hitEventLimit = false;
 
@@ -254,8 +258,25 @@ export function normalizeSessionEvents({
           category = 'FILE_CHANGE_RESULT';
         }
 
+        const rawContent = stripAnsiConservative(parsed.content ?? '', transformations);
+        const bgMatch = !hasExitCode && (parsed.status === 'RUNNING' || rawContent.includes('Tool is running as a background task'))
+          ? rawContent.match(/Tool is running as a background task with task id:\s*([^\s\r\n]+)/)
+          : null;
+        const launchedTaskId =
+          bgMatch && bgMatch[1].startsWith(`${sessionId}/`)
+            ? bgMatch[1]
+            : null;
+        const cmdEventId = makeEventId(sessionId, sourceFile, lineNumber, 0, nativeType);
+
+        if (launchedTaskId && !startedBackgroundTasks.has(launchedTaskId)) {
+          startedBackgroundTasks.set(launchedTaskId, {
+            callId: queued?.callId || null,
+            commandEventId: cmdEventId,
+          });
+        }
+
         events.push({
-          eventId: makeEventId(sessionId, sourceFile, lineNumber, 0, nativeType),
+          eventId: cmdEventId,
           nativeType,
           canonicalType,
           category,
@@ -269,13 +290,41 @@ export function normalizeSessionEvents({
           provenance: { sourceFile, lineNumber, stepIndex },
           payload: {
             exitCode: hasExitCode ? parsed.exit_code : null,
-            content: stripAnsiConservative(parsed.content ?? '', transformations),
+            content: rawContent,
             toolName,
+            ...(launchedTaskId ? { taskId: launchedTaskId } : {}),
           },
           correlationId: queued?.callId || null,
           state: hasExitCode ? (parsed.exit_code === 0 ? 'COMPLETED' : 'FAILED') : (parsed.status || 'DONE'),
           limitations: lineLimitations,
         });
+
+        if (launchedTaskId) {
+          events.push({
+            eventId: makeEventId(sessionId, sourceFile, lineNumber, 1, 'TASK_STARTED'),
+            nativeType,
+            canonicalType: 'TASK_STARTED',
+            category: 'ASYNC_NOTIFICATION',
+            provider,
+            providerVersion,
+            sessionId,
+            rootSessionId,
+            turn: currentTurn || null,
+            timestamp,
+            observedOrder: events.length,
+            provenance: { sourceFile, lineNumber, stepIndex },
+            payload: {
+              taskId: launchedTaskId,
+              parentTaskId: sessionId,
+              taskStatus: 'RUNNING',
+              exitCode: null,
+              provenanceKind: 'PROVIDER_BACKGROUND_LAUNCH',
+            },
+            correlationId: queued?.callId || launchedTaskId,
+            state: 'RUNNING',
+            limitations: lineLimitations,
+          });
+        }
       } else {
         transformations.unknownEventsPreserved += 1;
         events.push({
@@ -298,6 +347,107 @@ export function normalizeSessionEvents({
         });
       }
       continue;
+    }
+
+    if (nativeType === 'SYSTEM_MESSAGE' && parsed.source === 'SYSTEM' && typeof parsed.content === 'string') {
+      const contentStr = stripAnsiConservative(parsed.content, transformations);
+      const envMatch = contentStr.match(
+        /\[Message\][^\r\n]*\bsender=([^\s\r\n]+)\b[^\r\n]*\bcontent=Task id "([^"]+)" finished with result:/,
+      );
+      if (envMatch && envMatch[1] === envMatch[2]) {
+        const taskId = envMatch[1];
+        const started = taskId.startsWith(`${sessionId}/`) ? startedBackgroundTasks.get(taskId) : null;
+        if (started) {
+          const afterEnvelope = contentStr.slice(envMatch.index + envMatch[0].length);
+          const outputMarkerIdx = afterEnvelope.search(/(?:^|\r?\n)Command output:/);
+          const headerPart = outputMarkerIdx >= 0 ? afterEnvelope.slice(0, outputMarkerIdx) : afterEnvelope;
+          const exitMatch = headerPart.match(/Command exited with code (-?\d+)\./);
+          const exitCode = exitMatch ? Number(exitMatch[1]) : null;
+
+          const prev = observedTaskCompletions.get(taskId);
+          if (prev && prev.exitCode === exitCode && !prev.conflict) {
+            // Duplicata idêntica: preserva apenas evidência sem gerar transição conflitante
+            events.push({
+              eventId: makeEventId(sessionId, sourceFile, lineNumber, 0, nativeType),
+              nativeType,
+              canonicalType: 'TASK_STATUS',
+              category: 'ASYNC_NOTIFICATION',
+              provider,
+              providerVersion,
+              sessionId,
+              rootSessionId,
+              turn: currentTurn || null,
+              timestamp,
+              observedOrder: events.length,
+              provenance: { sourceFile, lineNumber, stepIndex },
+              payload: {
+                taskId,
+                parentTaskId: sessionId,
+                taskStatus: prev.taskStatus,
+                exitCode: prev.exitCode,
+                duplicate: true,
+                provenanceKind: 'PROVIDER_SYSTEM_MESSAGE',
+              },
+              correlationId: started.callId || taskId,
+              state: prev.taskStatus,
+              limitations: lineLimitations,
+            });
+            continue;
+          }
+
+          let canonicalType = 'TASK_STATUS';
+          let taskStatus = 'UNKNOWN';
+          let finalExitCode = exitCode;
+          const eventLimits = [...lineLimitations];
+
+          if (prev && (prev.conflict || prev.exitCode !== exitCode)) {
+            observedTaskCompletions.set(taskId, { exitCode: null, taskStatus: 'UNKNOWN', conflict: true });
+            const tag = `CONFLICTING_TASK_COMPLETION:${taskId}`;
+            limitations.push(tag);
+            eventLimits.push(tag);
+            finalExitCode = null;
+          } else if (exitCode === null) {
+            observedTaskCompletions.set(taskId, { exitCode: null, taskStatus: 'UNKNOWN', conflict: false });
+            const tag = `MISSING_TASK_EXIT_CODE:${taskId}`;
+            limitations.push(tag);
+            eventLimits.push(tag);
+          } else if (exitCode === 0) {
+            canonicalType = 'TASK_COMPLETED';
+            taskStatus = 'COMPLETED';
+            observedTaskCompletions.set(taskId, { exitCode: 0, taskStatus: 'COMPLETED', conflict: false });
+          } else {
+            canonicalType = 'TASK_FAILED';
+            taskStatus = 'FAILED';
+            observedTaskCompletions.set(taskId, { exitCode, taskStatus: 'FAILED', conflict: false });
+          }
+
+          events.push({
+            eventId: makeEventId(sessionId, sourceFile, lineNumber, 0, nativeType),
+            nativeType,
+            canonicalType,
+            category: 'ASYNC_NOTIFICATION',
+            provider,
+            providerVersion,
+            sessionId,
+            rootSessionId,
+            turn: currentTurn || null,
+            timestamp,
+            observedOrder: events.length,
+            provenance: { sourceFile, lineNumber, stepIndex },
+            payload: {
+              taskId,
+              parentTaskId: sessionId,
+              taskStatus,
+              exitCode: finalExitCode,
+              provenanceKind: 'PROVIDER_SYSTEM_MESSAGE',
+            },
+            correlationId: started.callId || taskId,
+            state: taskStatus,
+            limitations: eventLimits,
+          });
+          continue;
+        }
+      }
     }
 
     if (nativeType === 'GOVERNANCE_EVENT') {
