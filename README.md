@@ -174,7 +174,7 @@ flowchart TB
 
 ### Materialização Física da FMA
 
-A **Feature-Modular Architecture (FMA)** é uma proposta arquitetural autoral de João Vitor Dantas ([artigo original](https://joaovitordantas.com.br/posts/feature-modular-architecture-uma-proposta-de-organizacao-modular-de-software)). No `ExecutionInvestigation`, ela se materializa no perfil `cli-distribution-tooling` ([ADR-001](docs/adr/ADR-001-fma-profile-for-cli-tooling.md), [fma.config.json](fma.config.json)):
+No `ExecutionInvestigation`, a **Feature-Modular Architecture (FMA)** se materializa no perfil `cli-distribution-tooling` ([ADR-001](docs/adr/ADR-001-fma-profile-for-cli-tooling.md), [fma.config.json](fma.config.json)):
 
 - `app`: `bin/` e `scripts/` (importam features exclusivamente via `index.mjs`).
 - `platform`: `tools/platform/` (nunca importa de `features` nem de `app`).

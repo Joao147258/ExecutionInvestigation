@@ -21,7 +21,7 @@ Portal central de documentação organizado segundo o modelo **Diátaxis** ([dia
 ### 1. Explanation (Compreensão e Fundamentos)
 - [Filosofia do Projeto](explanation/project-philosophy.md) — Motivação, proporcionalidade e separação entre gerenciamento e desenvolvimento.
 - [Determinismo e IA](explanation/determinism-and-ai.md) — O que ferramentas determinísticas garantem vs o que agentes interpretam.
-- [Feature-Modular Architecture (FMA)](explanation/fma.md) — Proposta autoral, conceitos, relações com SOLID/DDD/Clean/Hexagonal e exemplos sintéticos.
+- [Feature-Modular Architecture (FMA)](explanation/fma.md) — Conceitos, relações com SOLID/DDD/Clean/Hexagonal e exemplos sintéticos.
 - [Inversão de Dependência nas Integrações](explanation/dependency-inversion.md) — Contratos de capacidade, adaptadores, resolução de credenciais e evidências.
 - [Camada Externa de Gerenciamento](explanation/engineering-environment.md) — Conceito público do `.ambiente` sem acoplamento aos projetos.
 
