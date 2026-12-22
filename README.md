@@ -2,89 +2,113 @@
 
 > [English version (README.en.md)](README.en.md) | [Índice da Documentação (docs/README.md)](docs/README.md)
 
-Base determinística, portátil e verificável em **Node.js ESM puro (`>=24.0.0`, zero dependências externas no runtime)** para gerenciamento técnico, investigação de repositórios, diagnóstico de ambiente Linux, rastreamento de históricos de execução (*Execution History*), validação arquitetural (FMA), homologação e bootstrap de projetos via Starter Kit composável.
+Base determinística, portátil e verificável em **Node.js ESM puro (`>=24.0.0`, zero dependências externas no runtime)** para investigação técnica, execução controlada, preservação de evidências (*Execution History*), diagnóstico de ambiente Linux, validação arquitetural (FMA), governança, homologação e distribuição composável via Starter Kit.
 
 - **Repositório oficial:** `https://github.com/Joao147258/ExecutionInvestigation`
 - **Pacote (`package.json`):** `execution-investigation` (`0.4.0`)
-- **CLIs expostas:** `dev-base` (`bin/dev-base.mjs`) e `eh-inspect` (`bin/eh-inspect.mjs`)
+- **CLIs expostas (`package.json#bin`):** `dev-base` (`bin/dev-base.mjs`), `eh-inspect` (`bin/eh-inspect.mjs`) e `ambiente-launcher` (`bin/ambiente-launcher.mjs`)
 - **Licença:** pendente de definição pelo mantenedor (ainda não há arquivo `LICENSE` no repositório).
 
----
-
-## 1. Origem e Motivação
-
-No desenvolvimento cotidiano de múltiplos projetos — especialmente com apoio de agentes de inteligência artificial — surgem problemas recorrentes que degradam a qualidade e a previsibilidade do trabalho:
-
-1. **Dispersão das responsabilidades de engenharia:** scripts de diagnóstico, checagens de ambiente e validações ficam espalhados entre repositórios, notas locais e comandos ad-hoc.
-2. **Duplicação de ferramentas entre projetos:** cada aplicação acaba reimplementando verificações de segurança, versionamento, containers ou estrutura de diretórios.
-3. **Dependência excessiva de prompts:** regras arquiteturais, políticas de privacidade e critérios de conclusão dependem apenas de instruções textuais em Markdown, sem verificação mecânica.
-4. **Ausência de mecanismos verificáveis de governança:** não há evidência objetiva reproduzível diferenciando o que foi realmente testado daquilo que foi apenas suposto.
-5. **Dificuldade de investigar múltiplos projetos:** consultar estado Git, worktrees, diagnósticos de máquina e históricos de execução em diversos repositórios exige ferramentas consistentes e não intrusivas.
-6. **Mistura entre gerenciamento, desenvolvimento e experimentação:** ferramentas de controle, laboratórios Docker/sandbox e arquivos privados acabam invadindo os repositórios de aplicação.
-7. **Necessidade de preservar evidências operacionais:** investigações técnicas e históricos de execução precisam ser coletados, sanitizados e armazenados sem vazar segredos ou contaminar o código versionado.
+> **Pergunta central do projeto:** *Como organizar investigação, execução, evidências e governança para apoiar o desenvolvimento de software com agentes de IA, preservando a autonomia do desenvolvedor e dos projetos consumidores?*
 
 ---
 
-## 2. Proposta do ExecutionInvestigation
+## 1. Identidade, Evolução e Motivação
 
-O **ExecutionInvestigation** atua como uma **base independente de ferramentas de engenharia** para:
+### Identidade e Relação entre Nomes
+- **`ExecutionHistory`:** origem do projeto — motor determinístico de coleta, normalização, sanitização, desduplicação e persistência de históricos de execução (`tools/execution-history/`).
+- **Diretório local de manutenção:** o repositório pode ser mantido localmente em uma pasta de trabalho com nome histórico ou específico do ambiente do mantenedor, distinta da identidade pública do pacote.
+- **`ExecutionInvestigation` (`execution-investigation`):** identidade pública unificada do produto, integrando o motor de histórico às capacidades de diagnóstico de máquina, catálogo de projetos, investigação externa, validação FMA, sandboxes e Starter Kit.
 
-- **Gerenciamento técnico:** inventário e diagnóstico de ambiente Linux, catálogo XDG de projetos e detecção de Git worktrees.
-- **Investigação:** coleta direcionada de evidências (`investigate collect`) e inspeção multi-workspace de históricos (`eh-inspect`).
-- **Diagnóstico:** verificação somente leitura de saúde de máquina (`machine doctor`) e repositórios (`projects doctor`).
-- **Validação arquitetural:** verificação declarativa de fronteiras na **Feature-Modular Architecture (FMA)** (`verify-boundaries.mjs`).
-- **Governança:** política de versionamento e privacidade (`.local/` + `.git/info/exclude`), auditoria de histórico Git e 14 quality gates (`QG-*`).
-- **Homologação:** perfis de verificação (`fast`, `full`, `consumer`, `release`, `sandbox`) com semântica explícita de aprovação e bloqueio.
-- **Experimentação:** suporte opcional a laboratórios Docker e Docker Sandboxes (`sbx`) com isolamento de credenciais.
-- **Integração opcional em projetos consumidores:** distribuição composável via Starter Kit com controle de propriedade (`scaffold` vs `managed`), backups e rollback.
+### Produto Público vs. Ambiente Privado
+- **Produto público (este repositório):** CLIs determinísticas (`bin/`), verificadores e quality gates (`scripts/verify-*.mjs`), plataforma transversal (`tools/platform/`), features (`tools/*/`), templates portáteis e distribuição fechada do Starter Kit (`dist/starter-kit/`).
+- **Ambiente particular do mantenedor (`~/.ambiente`):** camada externa opcional com integrações privadas, credenciais reais, registry de MCPs e manifesto pessoal (`launcher.json`). Nenhum projeto consumidor nem este repositório dependem de `~/.ambiente` para funcionar, e artefatos específicos do launcher (`tools/launcher/`, `bin/ambiente-launcher.mjs`, `scripts/ambiente-on-stop.mjs`) são excluídos mecanicamente de `dist/starter-kit/`.
+
+### Problemas que Motivaram o Projeto
+No desenvolvimento de múltiplos repositórios com apoio de agentes de IA, sete problemas recorrentes motivaram a criação da ferramenta:
+
+1. **Dispersão das responsabilidades de engenharia:** scripts de diagnóstico, checagens de ambiente e validações ficam espalhados entre repositórios e comandos ad-hoc.
+2. **Duplicação de ferramentas entre projetos:** cada aplicação reimplementa verificações de segurança, versionamento, containers ou estrutura de diretórios.
+3. **Dependência excessiva de prompts:** regras arquiteturais, privacidade e critérios de conclusão dependem apenas de texto em Markdown, sem verificação mecânica.
+4. **Ausência de evidências verificáveis:** não há registro estruturado diferenciando execução solicitada, comando observado, verificação aprovada e decisão humana.
+5. **Dificuldade de investigar múltiplos projetos:** consultar estado Git, worktrees, saúde de máquina e históricos em vários repositórios exige leitura consistente e não intrusiva.
+6. **Mistura entre gerenciamento, desenvolvimento e experimentação:** ferramentas de controle, laboratórios Docker/sandbox e arquivos privados invadem os repositórios de aplicação.
+7. **Risco de vazamento em evidências operacionais:** históricos de sessão precisam ser coletados, sanitizados e armazenados sem expor segredos nem contaminar o código versionado.
+
+---
+
+## 2. Fronteiras e Estado Real das Capacidades
+
+O **ExecutionInvestigation** separa explicitamente suas responsabilidades das regras de negócio das aplicações e de propostas futuras de outras plataformas:
+
+| Relação / Fronteira | Responsabilidade do `ExecutionInvestigation` | O que permanece externo |
+| :--- | :--- | :--- |
+| **Agentes e CLIs de IA** | Fornece ferramentas determinísticas de leitura, coleta e validação; o launcher aplica perfis e `forbiddenPaths`. | Raciocínio, interpretação de sintomas e geração de código pelo modelo; isolamento de processo pelo SO/sandbox. |
+| **Harnesses de desenvolvimento** | Valida metadados de `.agents/` (`QG-HARN`, `QG-INT`) e fornece hooks opcionais (`on-stop.mjs`). | Regras específicas de cada IDE/CLI e workflows particulares do usuário. |
+| **Projetos consumidores** | Distribui módulos composáveis (`scaffold` vs `managed`) com backup e rollback, sem acoplar runtime. | Arquitetura interna, domínio de negócio, linguagem e dependências de produção de cada aplicação. |
+| **Configurações privadas (`~/.ambiente`)** | Oferece contratos portáteis (`launcher`, `sandbox`) alimentados por manifesto externo. | Credenciais, tokens, políticas pessoais e caminhos reais privados. |
+| **Fontes de histórico dos provedores** | Lê `transcript*.jsonl` via adaptador (`adapters/antigravity/`) e valida proveniência estrutural (`source === 'SYSTEM'`). | Formato interno do provedor e garantia criptográfica de origem no arquivo fonte. |
+| **Containers e sandboxes opcionais** | Valida `compose.yaml`, `Dockerfile`, `sbxenv.yaml` e sonda `docker`/`sbx` (`QG-CONT`). | Runtime Docker/KVM do host e execução real dentro da sandbox (`sbx env plan --clone` é experimental). |
+| **Starter Kit** | Empacota `dist/starter-kit/` com manifesto v2.0, hashes SHA-256 e bloqueio de acoplamento local (`verify-template.mjs`). | Customizações locais do consumidor em arquivos `scaffold`. |
 
 ### O que o ExecutionInvestigation NÃO é
-
-- **Não é um framework de desenvolvimento:** não impõe bibliotecas HTTP, ORMs, DI containers ou padrões de UI.
-- **Não é um agente de IA:** todas as CLIs e verificadores em `bin/` e `scripts/` operam de forma determinística no terminal sem LLM.
-- **Não substitui o harness dos projetos consumidores:** funciona ao lado de qualquer editor, terminal ou CLI de IA.
+- **Não é um framework de desenvolvimento** nem dependência de runtime das aplicações em produção.
+- **Não é um agente de IA:** todas as CLIs e verificadores operam deterministicamente no terminal sem LLM.
 - **Não obriga aplicações a utilizarem FMA:** o módulo `fma` do Starter Kit é opcional e composável.
-- **Não substitui o desenvolvimento direto dentro dos projetos:** cada projeto mantém autonomia total de abertura, build, testes e fluxo Git.
-- **Não constitui dependência de runtime das aplicações:** nenhum projeto consumidor importa ou instala o `execution-investigation` em produção.
+- **Não substitui o desenvolvimento direto dentro dos projetos:** cada repositório mantém autonomia total de abertura, build, testes e Git.
 
 ### Estado Real das Capacidades
 
 | Capacidade | Estado Atual | Observação |
 | :--- | :--- | :--- |
 | CLIs `dev-base` e `eh-inspect` | **Implementado** | Node.js `>=24.0.0`, ESM `.mjs`, zero dependências npm. |
-| Motor *Execution History* v2.1 | **Implementado** | Coleta, sanitização, Content Store, escrita atômica e locks. |
-| Verificador declarativo FMA (`fma-verifier.mjs`) | **Implementado** | Lexer ESM/CJS/TS + grafo DFS, `features -> app`, `platform -> app/features`, `app -> feature internal`, ciclos, aliases e exceções. |
-| 14 Quality Gates (`verify-all.mjs`) e 5 perfis | **Implementado** | Perfis `fast`, `full`, `consumer`, `release`, `sandbox`; estados `PASS`, `FAIL`, `BLOCKED`, `NOT_RUN`, `NOT_APPLICABLE`. |
+| Launcher `ambiente-launcher` (`tools/launcher/`) | **Implementado** | Perfis explícitos (`--profile`), recusa de `forbiddenPaths`, separação de `records/ambiente/` via `scripts/ambiente-on-stop.mjs`. |
+| Motor *Execution History* v2.1 | **Implementado** | Coleta, normalização (incluindo `SYSTEM_MESSAGE` assíncronas), sanitização, Content Store, escrita atômica e locks. |
+| Verificador declarativo FMA (`fma-verifier.mjs`) | **Implementado** | Lexer ESM/CJS/TS + grafo DFS, regras de camada, ciclos, aliases e exceções documentadas. |
+| 14 Quality Gates (`verify-all.mjs`) e 5 perfis | **Implementado** | `fast`, `full`, `consumer`, `release`, `sandbox`; inclui `QG-INT` em `full`/`release` e `CHANGELOG_NOT_UPDATED` em `QG-PUB`. |
 | Política de versionamento (`QG-VER`) e `.local/` | **Implementado** | Git `-z`, `core.excludesFile=/dev/null`, suporte a worktrees e auditoria de histórico. |
-| Starter Kit composável (`dist/starter-kit/`) | **Implementado** | Módulos `base`, `fma`, `containers`, `sandbox`, `validation`, `execution-history` com resolução de dependências, SHA-256, backup e rollback. |
-| Validação de containers e `sbx` (`QG-CONT`) | **Implementado (depende de runtime externo)** | Usa `docker compose config --quiet` e sonda `sbx`; `sbx env plan --clone` é planejamento experimental, não homologação completa automática. |
+| Starter Kit composável (`dist/starter-kit/`) | **Implementado** | Módulos `base`, `fma`, `containers`, `sandbox`, `validation`, `execution-history` com SHA-256, backup, rollback e gate `LOCAL_COUPLING`. |
+| Validação de containers e `sbx` (`QG-CONT`) | **Implementado (depende de runtime externo)** | Usa `docker compose config --quiet` e sonda `sbx`. |
 | Ferramentas auxiliares (`tsc`, `shellcheck`, `gitleaks`) | **Integração opcional** | Executadas quando presentes; reportadas como `NOT_RUN` quando ausentes. |
-| Camada externa de gerenciamento (`.ambiente`) | **Conceito complementar externo** | Documentada conceitualmente em [engineering-environment.md](docs/explanation/engineering-environment.md); não é pré-requisito. |
 
 ---
 
-## 3. Filosofia e Papel Complementar da IA
+## 3. Princípios, Papel da IA e Rastreabilidade
 
-A arquitetura do projeto combina rigor determinístico com raciocínio assistido por agentes ([project-philosophy.md](docs/explanation/project-philosophy.md), [determinism-and-ai.md](docs/explanation/determinism-and-ai.md)):
+A arquitetura traduz princípios declarados em contratos executáveis e verificações mecânicas ([project-philosophy.md](docs/explanation/project-philosophy.md), [determinism-and-ai.md](docs/explanation/determinism-and-ai.md)):
 
-1. **Determinismo:** operações verificáveis (coleta, sanitização, instalação, fronteiras FMA, quality gates) produzem o mesmo resultado para as mesmas entradas.
-2. **Inversão de dependência (DIP):** camadas transversais e contratos de capacidades não dependem de implementações concretas de features ou provedores externos.
-3. **Composição:** capacidades são adotadas por módulos independentes com dependências explícitas, sem monólito acoplado.
-4. **Separação de responsabilidades:** composição (`app`), infraestrutura transversal (`platform`), capacidades (`features`), templates e dados privados possuem limites claros.
-5. **Autonomia delimitada:** comandos de leitura jamais mutam o alvo; coleta de evidências é confinada fora do workspace investigado; ações externas ao repositório exigem autorização humana.
-6. **Governança verificável:** políticas são traduzidas em verificadores executáveis, não apenas texto.
-7. **Rastreabilidade:** proveniência (`projectId`, `canonicalWorkspaceRoot`), hashes SHA-256 e matriz de validação conectam princípio a evidência.
-8. **Evolução incremental:** mudanças preservam contratos estáveis (`eh-inspect`, `execution-history.config.json` v1.0).
-9. **Verificação por evidências:** aprovação exige execução real; ausências opcionais aparecem como `NOT_RUN` ou `BLOCKED`.
-10. **Independência de fornecedores:** sem vínculo obrigatório com modelos, IDEs ou harnesses específicos.
-11. **Proporcionalidade arquitetural:** sem abstrações, frameworks ou camadas criadas apenas para aparentar sofisticação.
+### Matriz Sintética de Princípios e Evidências
 
-| Papel | O que o Agente de IA faz | O que o Mecanismo Determinístico verifica |
-| :--- | :--- | :--- |
-| **Investigação** | Formula hipóteses, interpreta logs e correlaciona sintomas. | Coleta estado Git, inventário, ponteiros de sessão e redige segredos fora do alvo. |
-| **Arquitetura** | Decide fronteiras de domínio, coesão e quando criar/dividir features. | Valida grafo de imports, ciclos DFS, entrypoints públicos e direção de camadas. |
-| **Qualidade** | Projeta testes, revisa semântica e interpreta trade-offs. | Executa `node --test`, syntax check, `QG-SEC`, `QG-PORT`, `QG-VER`, `QG-DOCS`. |
-| **Distribuição** | Adapta arquivos `scaffold` às particularidades do consumidor. | Valida SHA-256, bloqueia sobrescrita de edições locais e mantém rollback seguro. |
+| Eixo / Princípio | Decisão ou Contrato | Mecanismo / Implementação | Verificação / Limitação |
+| :--- | :--- | :--- | :--- |
+| **Determinismo** | Mesmas entradas produzem mesmas saídas | `canonicalStringify`, ordenação determinística, hashes SHA-256 | Verificado em `tests/core/`; saídas externas dependem do estado do FS/Git no momento. |
+| **Papel complementar da IA** | IA interpreta; código coleta e valida | `bin/*` e `scripts/*` sem LLM; agentes/skills em `.agents/` | Qualidade semântica continua dependente de revisão humana/IA. |
+| **Observação vs. intervenção** | Leitura nunca muta; mutação exige plano/backup | `doctor`, `eh-inspect`, `investigate collect`, `--plan` / `--apply` | Alterações externas ao repo (Classe C) dependem de regra e aprovação humana. |
+| **Autonomia delimitada** | Escopos e destinos explícitos | `assertConfinedPath`, `assertExternalOutputDir`, `profiles`, `forbiddenPaths` | Launcher (Nível 1) restringe `--add-dir`, mas sem `--sandbox`/SO não bloqueia leitura absoluta (Nível 2). |
+| **Modularidade e FMA** | Camadas `app`, `platform`, `features` via `index.mjs` | `fma.config.json` + `tools/platform/fma-verifier.mjs` | FMA verifica grafo estático; não mede coesão de domínio nem acoplamento por subprocessos. |
+| **Inversão de dependência (DIP)** | Contratos desacoplados de provedores/ambientes | `adapters/antigravity/`, manifesto `launcher.json` externo | Regras de negócio da aplicação ficam fora do escopo do projeto. |
+| **Independência** | Zero dependências npm e zero acoplamento em produção | `package.json` sem `dependencies`, uso CLI/Starter Kit | Requer Node.js `>=24.0.0` e Git no ambiente de execução. |
+| **Composição e propriedade** | Módulos opcionais e preservação de edições locais | `distribution-manifest.json` v2.0 (`scaffold` vs `managed`), rollback | Atualizações bloqueiam sobrescrita se arquivo `managed` foi alterado localmente. |
+| **Identidade e proveniência** | Associação canônica de workspace, sessão e tarefa | `realpath` + SHA-256 (`projectId`), `SYSTEM_MESSAGE` (`source === 'SYSTEM'`) | Sem código no cabeçalho ou em conflito, tarefa fica `UNKNOWN`/pendente. |
+| **Fidelidade e armazenamento** | Preservar evidências e desduplicar conteúdo idêntico | `ContentStore`, `sanitizer.mjs`, `CONFLICTING_TASK_COMPLETION` | Regex de segredos não garante detecção universal; `sk-`/`sk_` longos têm falso positivo residual. |
+| **Persistência e recuperação** | Escrita segura e recuperação de falhas | `writeFileAtomic`, locks com PID/stale, `reconcileStorage` | Garante atomicidade de arquivo/lock; durabilidade física depende do sistema de arquivos. |
+| **Privacidade e portabilidade** | Zero caminhos pessoais e zero código local no Starter Kit | `QG-PORT`, `QG-SEC`, `QG-VER`, `verify-template.mjs` (`LOCAL_COUPLING`) | Separação pessoal vs. emprego na sessão aberta depende de disciplina/política quando não há sandbox. |
+| **Governança proporcional** | Perfis por contexto com bloqueio explícito | `verify-all.mjs --profile fast\|full\|consumer\|release\|sandbox` | Ferramentas opcionais ausentes viram `NOT_RUN` fora de `release`/flags estritas. |
+
+### Distinções Conceituais Obrigatórias
+
+Para evitar falsas garantias na documentação, nos relatórios e no futuro paper técnico, o projeto preserva dez distinções explícitas:
+
+1. **Comando solicitado vs. comando executado vs. resultado observado:** registrar uma chamada de ferramenta não prova que o comando terminou nem qual foi seu `exitCode`.
+2. **Execução concluída vs. verificação aprovada vs. homologação humana:** rodar um script sem exceção não equivale a gate `PASS`, e gate `PASS` não substitui aceite humano.
+3. **Histórico exportado vs. coleta completa vs. tarefa concluída:** o hook `Stop` marca o fim de um turno; tarefas em segundo plano sem código confiável permanecem pendentes (`UNKNOWN`/`RUNNING`).
+4. **Identidade de conteúdo vs. identidade de evento vs. procedência da fonte:** conteúdos idênticos compartilham slot no `ContentStore`, mas cada evento mantém `eventId`, ordem e origem (`F01`, linha, passo).
+5. **Reconstrução sanitizada vs. preservação do conteúdo original:** a exportação sanitiza antes de gravar (`[REDACTED:...]`), não sendo possível nem desejável recuperar segredos redigidos.
+6. **Atomicidade vs. durabilidade vs. recuperação:** `writeFileAtomic` (arquivo temporário + `rename`) evita arquivo truncado; `reconcileStorage` e `rollback` recuperam divergências conhecidas.
+7. **Restrição de diretórios no launcher vs. isolamento efetivo do processo:** filtrar `--add-dir` e `forbiddenPaths` (Nível 1) não impede leitura por caminho absoluto sem sandbox/permissões do SO (Nível 2).
+8. **Regra arquitetural verificada vs. qualidade semântica da arquitetura:** `QG-ARCH: PASS` comprova ausência de ciclos e violações de importação declaradas, não boa modelagem de domínio.
+9. **Ferramenta opcional não executada vs. requisito obrigatório aprovado:** `NOT_RUN` (ex.: `tsc` ou `gitleaks` ausentes) significa não verificado, nunca aprovado.
+10. **Benefício esperado vs. benefício medido:** ganhos de produtividade ou redução de erro são hipóteses operacionais até serem medidos em uso controlado.
 
 ---
 
@@ -143,10 +167,10 @@ As sete camadas conceituais explicam o papel lógico do ecossistema — **não**
 
 | # | Camada Conceitual | Responsabilidade | Materialização no `ExecutionInvestigation` |
 | :-: | :--- | :--- | :--- |
-| 1 | **Interação** | Interface para humanos, CLIs e harnesses de IA. | `bin/dev-base.mjs`, `bin/eh-inspect.mjs`, `.agents/agents/`, `.agents/skills/` |
+| 1 | **Interação** | Interface para humanos, CLIs e harnesses de IA. | `bin/dev-base.mjs`, `bin/eh-inspect.mjs`, `bin/ambiente-launcher.mjs`, `.agents/agents/`, `.agents/skills/` |
 | 2 | **Governança** | Regras, contratos, políticas e quality gates. | `fma.config.json`, `AGENTS.md`, `scripts/verify-*.mjs` |
 | 3 | **Orquestração** | Coordenação de pipelines, build e ciclo do Starter Kit. | `scripts/verify-all.mjs`, `scripts/build-starter-kit.mjs`, `scripts/starter-kit/init.mjs` |
-| 4 | **Capacidades funcionais** | Features coesas expostas via `index.mjs`. | `tools/execution-history/`, `tools/machine/`, `tools/projects/`, `tools/investigation/`, `tools/sandbox/` |
+| 4 | **Capacidades funcionais** | Features coesas expostas via `index.mjs`. | `tools/execution-history/`, `tools/machine/`, `tools/projects/`, `tools/investigation/`, `tools/sandbox/`, `tools/launcher/` |
 | 5 | **Plataforma** | Utilitários técnicos transversais sem regra de domínio. | `tools/platform/` (`fs-safe`, `fma-verifier`, `quality-checks`, `git-exclude`, `versioning-policy`) |
 | 6 | **Integrações** | Comunicação controlada com fontes e binários externos. | `tools/execution-history/adapters/antigravity/`, probes de `git`, `docker`, `sbx` |
 | 7 | **Infraestrutura** | POSIX/XDG, processos filhos, containers e sandboxes. | `templates/starter-kit/modules/containers/`, `sandbox/`, `lab/docker-sandbox/` |
@@ -178,7 +202,7 @@ No `ExecutionInvestigation`, a **Feature-Modular Architecture (FMA)** se materia
 
 - `app`: `bin/` e `scripts/` (importam features exclusivamente via `index.mjs`).
 - `platform`: `tools/platform/` (nunca importa de `features` nem de `app`).
-- `features`: `execution-history`, `machine`, `projects`, `investigation` e `sandbox`.
+- `features`: `execution-history`, `machine`, `projects`, `investigation`, `sandbox` e `launcher`.
 
 ### Starter Kit, Execution History, Docker/SBX e Independência
 
@@ -189,12 +213,18 @@ No `ExecutionInvestigation`, a **Feature-Modular Architecture (FMA)** se materia
 
 ---
 
-## 6. Limitações Conhecidas e Documentação Complementar
+## 6. Limitações Conhecidas, Evidências e Base Documental
 
-- Ferramentas opcionais (`tsc`, `gitleaks`, `sbx`) ausentes no ambiente são registradas como `NOT_RUN` ou `BLOCKED` (no caso de `--require-sbx`), nunca como aprovadas. No perfil `release`, qualquer `FAIL`, `BLOCKED` ou `NOT_RUN` de gate obrigatório reprova a validação.
-- A análise léxica nativa do verificador FMA não executa inferência completa de tipos nem resolve imports dinâmicos baseados em expressões (`import(expr)`), que são bloqueados pela política `dynamicImportPolicy: "error"`.
-- A operação `sbx env plan --clone` realiza planejamento de ambiente em cópia e é documentada pela Docker como recurso experimental da CLI `sbx`, não substituindo a execução real dos testes dentro da sandbox.
-- A escolha e inclusão do arquivo `LICENSE` permanece pendente de decisão do mantenedor.
+### Limitações Conhecidas
+- **Ferramentas opcionais e status:** `tsc`, `gitleaks` e `sbx` ausentes no ambiente são registrados como `NOT_RUN` ou `BLOCKED` (com `--require-sbx`), nunca como aprovados.
+- **Escopo estático da FMA:** a análise léxica nativa não executa inferência completa de tipos, bloqueia imports dinâmicos por expressão (`dynamicImportPolicy: "error"`) e não restringe grafos permitidos entre features via `index.mjs`.
+- **Sanitização por regex:** `KNOWN_TOKEN_PREFIX` reduz risco para padrões conhecidos, mas não detecta segredos arbitrários e mantém falso positivo residual para identificadores iniciados por `sk-`/`sk_` com 10+ caracteres.
+- **Isolamento no launcher:** `profiles` e `forbiddenPaths` atuam na abertura da sessão (Nível 1); sem `--sandbox` ou restrição do SO, não bloqueiam leituras absolutas dentro de uma sessão já aberta (Nível 2).
+- **Evidência histórica vs. revisão atual:** registros em `records/` ou testes antigos não comprovam execução na revisão atual; cada revisão exige execução atualizada dos gates e suítes.
+- **Experimental / Pendente:** `sbx env plan --clone` é experimental na CLI `sbx`; a escolha e inclusão de `LICENSE` permanece pendente de decisão do mantenedor.
+
+### Hierarquia de Fontes e Separação Analítica
+Ao investigar ou produzir documentação técnica derivada (como papers ou auditorias), o projeto adota ordem estrita de evidência: **1)** código e contratos da revisão atual; **2)** testes e verificadores executados; **3)** ADRs e documentação vigente; **4)** histórico Git; **5)** registros de execução; **6)** fontes primárias externas — separando sempre *fundamentos*, *escolhas de implementação*, *convenções operacionais*, *garantias verificadas*, *benefícios esperados*, *limitações conhecidas* e *possibilidades futuras*.
 
 ### Mapa de Documentação
 
