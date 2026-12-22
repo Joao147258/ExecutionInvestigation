@@ -2,6 +2,23 @@
 
 Todas as mudanças relevantes do `ExecutionInvestigation` são registradas neste arquivo.
 
+## [Não lançado]
+
+### Adicionado
+- Launcher `ambiente` ([bin/ambiente-launcher.mjs](bin/ambiente-launcher.mjs), `tools/launcher/`) com suporte a perfis explícitos (`--profile`, `profiles`), bloqueio de caminhos proibidos (`forbiddenPaths` para caminho exato, descendente, ancestral, symlink e raiz) e documentação de limites Nível 1 vs Nível 2.
+- Separação física de registros em `records/ambiente/` via `scripts/ambiente-on-stop.mjs` com validação estrita de `AMBIENTE_ALLOWED_WORKSPACES`.
+- Regra mecânica de atualização do `CHANGELOG.md` (`CHANGELOG_NOT_UPDATED`) em `QG-PUB` (`tools/platform/quality-checks.mjs`) e validação de scripts de hooks em `QG-HARN`.
+
+### Alterado
+- Removida a propagação global de `EH_MIRROR_DIR` do launcher e a leitura de `EH_ALLOWED_ADDITIONAL_WORKSPACES` no núcleo `tools/execution-history/config.mjs`, isolando consumidores externos de sessões `ambiente`.
+- `scripts/verify-all.mjs` agora executa `QG-INT` (`verify-integration.mjs`) também nos perfis `full` e `release` quando `execution-history.config.json` está presente.
+- Alinhada a documentação arquitetural (`docs/ARCHITECTURE.md`, `AGENTS.md`, `docs/reference/cli-contracts.md`, `tools/launcher/README.md`) às 6 features declaradas em `fma.config.json` e removidas menções a proposta autoral.
+
+### Corrigido
+- Corrigida a regra `KNOWN_TOKEN_PREFIX` em `tools/execution-history/processing/sanitizer.mjs` para exigir delimitadores de prefixo (`sk-`, `sk_`, `npm_`, `ghp_`, etc.), preservando flags e nomes como `--dangerously-skip-permissions`, `skill-creator`, `skills-directory` e `npm-shrinkwrap.json`, com testes de paridade contra `checkSecurity`.
+- Corrigida a correlação de conclusões assíncronas em `SYSTEM_MESSAGE` (`source === 'SYSTEM'`) em `tools/execution-history/processing/normalizer.mjs` e `tools/execution-history/presentation/model.mjs`, tratando duplicatas, conflitos (`CONFLICTING_TASK_COMPLETION`) e códigos ausentes (`MISSING_TASK_EXIT_CODE`) sem deixar tarefas encerradas presas em `RUNNING`.
+- Endurecido `scripts/verify-template.mjs` contra acoplamento local no Starter Kit (`LOCAL_COUPLING`, `FORBIDDEN_PATH_PRESENT`, `UNEXPECTED_SYMLINK`), preservando a regra legítima de `~/.ambiente` em `tools/sandbox/manager.mjs`.
+
 ## [0.4.0] — 2026-12-20
 
 ### Adicionado

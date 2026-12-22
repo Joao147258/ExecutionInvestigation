@@ -116,3 +116,42 @@ test('verify-all.mjs rejects invalid --profile with BLOCKED and exit code 2', ()
   assert.equal(json.status, 'BLOCKED');
   assert.ok(json.errors.some((e) => e.startsWith('INVALID_PROFILE:')));
 });
+
+test('QG-PUB rejects code/contract changes on a branch without CHANGELOG.md update and passes when updated', () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'ie-qg-changelog-'));
+  try {
+    const runGit = (args) =>
+      spawnSync('git', args, { cwd: base, encoding: 'utf8' });
+
+    assert.equal(runGit(['init', '-b', 'main']).status, 0);
+    assert.equal(runGit(['config', 'user.email', 'test@example.com']).status, 0);
+    assert.equal(runGit(['config', 'user.name', 'Test User']).status, 0);
+
+    for (const f of ['README.md', 'CONTRIBUTING.md', 'SECURITY.md', '.gitignore']) {
+      fs.writeFileSync(path.join(base, f), `# ${f}\n`);
+    }
+    fs.writeFileSync(path.join(base, 'CHANGELOG.md'), '# Changelog\n\n## [0.1.0]\n\n- Initial\n');
+    fs.mkdirSync(path.join(base, 'tools'), { recursive: true });
+    fs.writeFileSync(path.join(base, 'tools', 'demo.mjs'), 'export const v = 1;\n');
+    assert.equal(runGit(['add', '.']).status, 0);
+    assert.equal(runGit(['commit', '-m', 'init']).status, 0);
+
+    assert.equal(runGit(['switch', '-c', 'feat/demo']).status, 0);
+    fs.writeFileSync(path.join(base, 'tools', 'demo.mjs'), 'export const v = 2;\n');
+    assert.equal(runGit(['add', 'tools/demo.mjs']).status, 0);
+    assert.equal(runGit(['commit', '-m', 'feat: bump v']).status, 0);
+
+    const failPub = verifyPublication({ target: base });
+    assert.equal(failPub.status, 'FAIL');
+    assert.ok(failPub.errors.some((e) => e.rule === 'CHANGELOG_NOT_UPDATED'));
+
+    fs.writeFileSync(
+      path.join(base, 'CHANGELOG.md'),
+      '# Changelog\n\n## [Não lançado]\n\n### Alterado\n- Atualizado demo.\n\n## [0.1.0]\n\n- Initial\n',
+    );
+    const passPub = verifyPublication({ target: base });
+    assert.equal(passPub.status, 'PASS');
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true });
+  }
+});

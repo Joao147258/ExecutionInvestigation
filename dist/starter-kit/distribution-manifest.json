@@ -616,7 +616,7 @@
       "source": "tools/platform/quality-checks.mjs",
       "module": "validation",
       "ownership": "managed",
-      "sha256": "ea3348af3058710a5d0db4c59aa260ee035f046c0df8d63e2884b7b4b6807796"
+      "sha256": "f4f500697b252e666e132d3a36e44cd63b25f499be8eb8c7741bb6ec004f04b6"
     },
     {
       "path": "tools/platform/versioning-policy.mjs",

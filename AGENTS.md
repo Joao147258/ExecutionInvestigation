@@ -11,6 +11,7 @@
   - `features`: `tools/execution-history/`, `tools/machine/`, `tools/projects/`, `tools/investigation/`, `tools/sandbox/`, `tools/launcher/` (consumo externo via `index.mjs`).
 - **Zero caminhos pessoais ou segredos:** nunca gravar `/home/<user>/`, `/Users/<user>/`, `C:\Users\...`, tokens ou credenciais em código, manifestos ou templates distribuídos.
 - **Preservar compatibilidade:** `bin/eh-inspect.mjs`, `bin/dev-base.mjs`, `scripts/history/*.mjs` e `execution-history.config.json` v1.0 mantêm contrato estável.
+- **Registro obrigatório no Changelog:** toda alteração em `bin/`, `scripts/`, `tools/`, `templates/`, `package.json` ou `fma.config.json` deve ser registrada em `CHANGELOG.md` (sob `## [Não lançado]` ou seção de versão), validado mecanicamente por `QG-PUB` (`scripts/verify-publication.mjs`).
 - **Separar observar, planejar e aplicar:**
   - Leitura (`doctor`, `list`, `verify`, `--plan`, `inventory`, `investigate collect`) nunca modifica os alvos investigados.
   - Mutações em projetos consumidores exigem `--plan` prévio e backup reversível.
