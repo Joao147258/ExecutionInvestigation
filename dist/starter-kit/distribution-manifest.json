@@ -385,14 +385,14 @@
       "source": "tools/execution-history/config.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "74189564e8928a5ce118a08eb4f7957f84739991a8f953d1fc3679971852223a"
+      "sha256": "71ca9d7a47830ba9dc2bf59358865d57dd9bd1ec87350fbae75528a5e9abffde"
     },
     {
       "path": "tools/execution-history/contracts/types.mjs",
       "source": "tools/execution-history/contracts/types.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "dda57b0eb95d07db2874e64fc88f5c0d7693ee3242c3f1bae58749beed9e50e6"
+      "sha256": "3c64d4bcbf98aa56416308c89eb4b95a44813f3c3ef5ac2382f0a38d37e343d9"
     },
     {
       "path": "tools/execution-history/export/markdown.mjs",

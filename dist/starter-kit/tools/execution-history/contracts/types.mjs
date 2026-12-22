@@ -316,18 +316,35 @@ export function resolveIdentity({ payload, config, requireTranscriptPath = true,
   }
 
   if (distinctRealRoots.size > 1) {
-    return {
-      status: 'AMBIGUOUS',
-      projectId,
-      projectHash: fullHash,
-      projectIdentifier: config.projectIdentifier,
-      directoryKey: config.directoryKey,
-      canonicalWorkspaceRoot: realExpected,
-      conversationId,
-      transcriptPath: null,
-      evidence,
-      limitations: ['CONFLICTING_WORKSPACE_CLAIMS', ...limitations],
-    };
+    const allowedAdditional = Array.isArray(config.allowedAdditionalWorkspaces)
+      ? config.allowedAdditionalWorkspaces
+          .map((item) => safeRealpath(item).real || path.resolve(item))
+          .filter(Boolean)
+      : [];
+    const allAdditionalAuthorized =
+      allowedAdditional.length > 0 &&
+      Array.from(distinctRealRoots).every(
+        (root) =>
+          root === realExpected ||
+          allowedAdditional.some((allowed) => root === allowed || isInsideDir(root, allowed)),
+      );
+
+    if (allAdditionalAuthorized) {
+      evidence.push(`authorized_additional_workspaces:${distinctRealRoots.size - 1}`);
+    } else {
+      return {
+        status: 'AMBIGUOUS',
+        projectId,
+        projectHash: fullHash,
+        projectIdentifier: config.projectIdentifier,
+        directoryKey: config.directoryKey,
+        canonicalWorkspaceRoot: realExpected,
+        conversationId,
+        transcriptPath: null,
+        evidence,
+        limitations: ['CONFLICTING_WORKSPACE_CLAIMS', ...limitations],
+      };
+    }
   }
 
   const rawTranscript = typeof payload.transcriptPath === 'string' ? payload.transcriptPath.trim() : '';

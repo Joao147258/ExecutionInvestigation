@@ -122,6 +122,28 @@ function parseEnvBool(val) {
   return null;
 }
 
+function parseAdditionalWorkspaces(explicitVal, envVal) {
+  let rawList = [];
+  if (Array.isArray(explicitVal)) {
+    rawList = explicitVal;
+  } else if (typeof envVal === 'string' && envVal.trim().length > 0) {
+    const trimmed = envVal.trim();
+    if (trimmed.startsWith('[')) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (Array.isArray(parsed)) rawList = parsed;
+      } catch {
+        rawList = trimmed.split(path.delimiter);
+      }
+    } else {
+      rawList = trimmed.split(path.delimiter);
+    }
+  }
+  return rawList
+    .filter((item) => typeof item === 'string' && item.trim().length > 0)
+    .map((item) => path.resolve(item.trim()));
+}
+
 function readLocalManifest(workspaceRoot) {
   const manifestPath = path.join(workspaceRoot, MANIFEST_FILENAME);
   if (!fs.existsSync(manifestPath)) {
@@ -170,6 +192,14 @@ export function validateBootstrapConfig(config) {
   }
   if (typeof config.mirrorEnabled === 'boolean' && config.mirrorEnabled !== Boolean(config.mirrorDir)) {
     errors.push('MIRROR_ENABLED_MISMATCH');
+  }
+  if (config.allowedAdditionalWorkspaces !== undefined) {
+    if (
+      !Array.isArray(config.allowedAdditionalWorkspaces) ||
+      config.allowedAdditionalWorkspaces.some((item) => typeof item !== 'string' || item.trim().length === 0)
+    ) {
+      errors.push('INVALID_ALLOWED_ADDITIONAL_WORKSPACES');
+    }
   }
 
   if (errors.length > 0) {
@@ -291,6 +321,11 @@ export function resolveBootstrapConfig(options = {}) {
     ? options.allowedSourceRoots.map((r) => path.resolve(r))
     : [path.resolve(process.env.EH_PROVIDER_SOURCE_ROOT || path.join(home, '.gemini', 'antigravity-cli'))];
 
+  const allowedAdditionalWorkspaces = parseAdditionalWorkspaces(
+    options.allowedAdditionalWorkspaces,
+    process.env.EH_ALLOWED_ADDITIONAL_WORKSPACES,
+  );
+
   return {
     bootstrapVersion: CORE_VERSION,
     provider,
@@ -304,6 +339,7 @@ export function resolveBootstrapConfig(options = {}) {
     mirrorEnabled,
     stateDir,
     allowedSourceRoots,
+    allowedAdditionalWorkspaces,
     ...(configErrors.length > 0 ? { configErrors } : {}),
   };
 }
