@@ -226,6 +226,22 @@ export function buildPresentationModel(doc, options = {}) {
     }
   }
 
+  // 3b. Correlaciona conclusões assíncronas confiáveis com comandos iniciados em background.
+  const asyncResolutionByTaskOrCorr = new Map();
+  for (const ev of events) {
+    if (
+      ev.category === 'ASYNC_NOTIFICATION' &&
+      (ev.canonicalType === 'TASK_COMPLETED' ||
+        ev.canonicalType === 'TASK_FAILED' ||
+        (ev.canonicalType === 'TASK_STATUS' && ev.payload?.taskStatus === 'UNKNOWN'))
+    ) {
+      const taskId = ev.payload?.taskId || null;
+      const corrId = ev.correlationId || null;
+      if (taskId) asyncResolutionByTaskOrCorr.set(taskId, ev);
+      if (corrId) asyncResolutionByTaskOrCorr.set(corrId, ev);
+    }
+  }
+
   const consumedResultIds = new Set();
   const operationsByCallEventId = new Map();
   const orphanResults = [];
@@ -249,11 +265,35 @@ export function buildPresentationModel(doc, options = {}) {
     const resRefs = matchedResult ? contentStore.eventContentRefs.get(matchedResult.eventId) || [] : [];
     const contentRefs = [...callRefs, ...resRefs];
 
+    const asyncEnd =
+      matchedResult && matchedResult.state === 'RUNNING'
+        ? asyncResolutionByTaskOrCorr.get(matchedResult.payload?.taskId || '') ||
+          (corrId ? asyncResolutionByTaskOrCorr.get(corrId) : null)
+        : null;
+
+    const effectiveState = asyncEnd
+      ? asyncEnd.state || asyncEnd.payload?.taskStatus || 'UNKNOWN'
+      : matchedResult
+        ? matchedResult.state || 'DONE'
+        : isAmbiguous
+          ? 'AMBIGUOUS'
+          : 'PENDING_OR_UNMATCHED';
+
+    const effectiveExitCode = asyncEnd
+      ? asyncEnd.payload?.exitCode ?? null
+      : matchedResult?.payload?.exitCode ?? null;
+
+    const opEventIds = matchedResult ? [ev.eventId, matchedResult.eventId] : [ev.eventId];
+    if (asyncEnd && !opEventIds.includes(asyncEnd.eventId)) {
+      opEventIds.push(asyncEnd.eventId);
+    }
+
     operationsByCallEventId.set(ev.eventId, {
       opId: `op-${ev.eventId}`,
       kind,
       callEvent: ev,
       resultEvent: matchedResult,
+      asyncCompletionEvent: asyncEnd || null,
       ambiguous: isAmbiguous,
       unmatched: !matchedResult,
       correlationId: corrId,
@@ -262,12 +302,12 @@ export function buildPresentationModel(doc, options = {}) {
       targetPathRaw,
       changeKind: kind === 'file_change' ? describeFileChangeKind(ev) : null,
       requestedOrder: ev.consolidatedOrder,
-      completedOrder: matchedResult?.consolidatedOrder ?? null,
+      completedOrder: asyncEnd?.consolidatedOrder ?? matchedResult?.consolidatedOrder ?? null,
       requestedAt: ev.timestamp,
-      completedAt: matchedResult?.timestamp ?? null,
-      exitCode: matchedResult?.payload?.exitCode ?? null,
-      resultState: matchedResult ? matchedResult.state || 'DONE' : isAmbiguous ? 'AMBIGUOUS' : 'PENDING_OR_UNMATCHED',
-      eventIds: matchedResult ? [ev.eventId, matchedResult.eventId] : [ev.eventId],
+      completedAt: asyncEnd?.timestamp ?? matchedResult?.timestamp ?? null,
+      exitCode: effectiveExitCode,
+      resultState: effectiveState,
+      eventIds: opEventIds,
       contentRefs,
     });
   }

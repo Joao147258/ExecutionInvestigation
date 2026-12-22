@@ -462,7 +462,7 @@
       "source": "tools/execution-history/presentation/model.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "aa20eb73b8ed3e7533ca157417d77389048e785aa752555467df97d42674f698"
+      "sha256": "086311cb18564707a8dc72e9d6697bf76470c3b1e2e09959f4c07382305afc35"
     },
     {
       "path": "tools/execution-history/presentation/naming.mjs",
@@ -483,7 +483,7 @@
       "source": "tools/execution-history/processing/normalizer.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "ec6580d927239667589ab6867b4c98d8e3fc1c4e624378a783894b5ecc864a91"
+      "sha256": "b751af0300d631df751c4d6424bf54b397bfe6539f5d429e22f40f1f39acb2f2"
     },
     {
       "path": "tools/execution-history/processing/sanitizer.mjs",
