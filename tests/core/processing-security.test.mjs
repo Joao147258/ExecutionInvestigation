@@ -5,13 +5,19 @@
  */
 
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import test from 'node:test';
 import { parseJsonlBuffer } from '../../tools/execution-history/adapters/antigravity/parser.mjs';
 import { normalizeSessionEvents } from '../../tools/execution-history/processing/normalizer.mjs';
 import {
   containsUnredactedSecret,
+  sanitizeDiagnostic,
+  sanitizeString,
   sanitizeValue,
 } from '../../tools/execution-history/processing/sanitizer.mjs';
+import { checkSecurity } from '../../tools/platform/index.mjs';
 
 /**
  * Propriedade: regressão do defeito observado na conversa `67a5643d` —
@@ -91,4 +97,81 @@ test('QG-02 & QG-11: FIFO tool correlation, ANSI normalization, repeated prompts
 
   // Evento desconhecido preservado
   assert.ok(norm.events.some((e) => e.canonicalType === 'UNKNOWN' && e.nativeType === 'CUSTOM_FUTURE_EVENT'));
+});
+
+test('KNOWN_TOKEN_PREFIX preserves common CLI flags and package names while redacting delimited synthetic tokens', () => {
+  const intactInputs = [
+    '--dangerously-skip-permissions',
+    'npx agy --dangerously-skip-permissions --model gemini',
+    'skill-creator',
+    'skills-directory',
+    'npm-shrinkwrap.json',
+    'path/to/skills-directory/skill-creator/SKILL.md',
+  ];
+
+  for (const text of intactInputs) {
+    const res = sanitizeString(text);
+    assert.equal(res.sanitized, text, `Expected intact text for: ${text}`);
+    assert.equal(res.redactionCount, 0);
+  }
+
+  // Tokens sintéticos montados em partes (nunca credenciais reais)
+  const syntheticTokens = [
+    'sk' + '-A1b2C3d4E5f6G7h8',
+    'sk' + '_test_1234567890ab',
+    'ghp' + '_A1b2C3d4E5f6G7h8I9j0',
+    'github_pat' + '_A1b2C3d4E5f6G7h8I9j0',
+    'npm' + '_A1b2C3d4E5f6G7h8I9j0',
+    'AIza' + 'SyA1b2C3d4E5f6G7h8',
+    'AKIA' + '1234567890ABCDEF12',
+    'xoxb' + '-1234567890-abcdef',
+  ];
+
+  for (const tok of syntheticTokens) {
+    const wrapped = `prefix (${tok}), "${tok}";`;
+    const first = sanitizeString(wrapped);
+    assert.equal(first.sanitized.includes(tok), false, `Token leaked: ${tok}`);
+    assert.equal(first.redactionCount, 2);
+    assert.equal(first.sanitized, 'prefix ([REDACTED:SECRET_TOKEN]), "[REDACTED:SECRET_TOKEN]";');
+
+    // Idempotência na repetição da sanitização
+    const second = sanitizeString(first.sanitized);
+    assert.equal(second.sanitized, first.sanitized);
+    assert.equal(second.redactionCount, 0);
+  }
+
+  // Diagnósticos não expõem fragmentos sensíveis
+  const diag = sanitizeDiagnostic(new Error(`failed with ${syntheticTokens[0]} and ${syntheticTokens[2]}`));
+  assert.equal(diag.includes(syntheticTokens[0]), false);
+  assert.equal(diag.includes(syntheticTokens[2]), false);
+  assert.ok(diag.includes('[REDACTED:SECRET_TOKEN]'));
+});
+
+test('parity between sanitizer KNOWN_TOKEN_PREFIX and quality-checks checkSecurity', () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'sec-parity-'));
+  try {
+    // Prefixos cobertos por ambas as políticas (sk-, ghp_, github_pat_, npm_, AKIA)
+    const sharedSecret = 'ghp' + '_1234567890abcdefghij1234';
+    const sharedOpenAi = 'sk' + '-1234567890abcdefghij1234';
+    const commonWords = '--dangerously-skip-permissions skill-creator skills-directory npm-shrinkwrap.json';
+
+    const cleanDir = path.join(base, 'clean');
+    fs.mkdirSync(cleanDir, { recursive: true });
+    fs.writeFileSync(path.join(cleanDir, 'notes.md'), `${commonWords}\n`, 'utf8');
+    assert.equal(checkSecurity({ target: cleanDir }).status, 'PASS');
+    assert.equal(sanitizeString(commonWords).redactionCount, 0);
+
+    const leakDir = path.join(base, 'leak');
+    fs.mkdirSync(leakDir, { recursive: true });
+    fs.writeFileSync(path.join(leakDir, 'leak.md'), `${sharedSecret}\n${sharedOpenAi}\n`, 'utf8');
+    const secRes = checkSecurity({ target: leakDir });
+    assert.equal(secRes.status, 'FAIL');
+    assert.ok(secRes.findings.some((f) => f.rule === 'GITHUB_TOKEN'));
+    assert.ok(secRes.findings.some((f) => f.rule === 'OPENAI_LIKE_KEY'));
+
+    assert.equal(sanitizeString(sharedSecret).redactionCount, 1);
+    assert.equal(sanitizeString(sharedOpenAi).redactionCount, 1);
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true });
+  }
 });

@@ -490,7 +490,7 @@
       "source": "tools/execution-history/processing/sanitizer.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "5409314f74266544aaff597f2eb45eb349e1b028ff1c8aea720aea496afbf997"
+      "sha256": "ff08b77ef2ae4e0384f0cbdc136dbb738770635beee7216d864079a646e4b808"
     },
     {
       "path": "tools/execution-history/processing/temporal.mjs",

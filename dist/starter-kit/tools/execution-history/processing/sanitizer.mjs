@@ -19,6 +19,9 @@
  * A sanitização reduz risco apenas para padrões conhecidos e reconhecíveis (chaves PEM,
  * tokens com prefixos conhecidos, credenciais em URIs suportadas, headers Cookie/Authorization
  * e pares chave=valor); não garante detecção universal de segredos nem autoriza publicação irrestrita.
+ * Falso positivo residual conhecido: palavras ou identificadores comuns iniciados por `sk-` ou
+ * `sk_` seguidos de 10+ caracteres alfanuméricos/hífens (ex.: `sk-something-long`) ainda são redigidos
+ * pela regra `KNOWN_TOKEN_PREFIX`.
  *
  * @see ../../specs/EVIDENCE.md
  * @see ../../verification/GATES.md
@@ -39,7 +42,7 @@ const SECRET_RULES = [
   },
   {
     id: 'KNOWN_TOKEN_PREFIX',
-    regex: /\b(?:ghp|gho|ghu|ghs|ghr|github_pat|sk|AIza|AKIA|npm|xox[baprs])[-_A-Za-z0-9]{10,}\b/g,
+    regex: /\b(?:ghp_|gho_|ghu_|ghs_|ghr_|github_pat_|sk[-_]|AIza|AKIA|npm_|xox[baprs]-)[-_A-Za-z0-9]{10,}\b/g,
     replace: '[REDACTED:SECRET_TOKEN]',
   },
   {
