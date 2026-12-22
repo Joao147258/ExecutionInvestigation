@@ -150,6 +150,40 @@ export function loadLauncherConfig({ configPath = null, env = process.env, homeD
       ? normalizePath(raw.privateCliPath)
       : path.resolve(path.join(homeDir, '.ambiente', 'bin', 'ambiente.mjs'));
 
+  let profiles = null;
+  if (raw.profiles !== undefined) {
+    if (!raw.profiles || typeof raw.profiles !== 'object' || Array.isArray(raw.profiles)) {
+      return {
+        ok: false,
+        configPath: resolvedPath,
+        errors: ['LAUNCHER_CONFIG_INVALID_SCHEMA:profiles'],
+      };
+    }
+    profiles = {};
+    for (const [pName, pDirs] of Object.entries(raw.profiles)) {
+      if (!Array.isArray(pDirs) || pDirs.some((item) => typeof item !== 'string' || item.trim().length === 0)) {
+        return {
+          ok: false,
+          configPath: resolvedPath,
+          errors: [`LAUNCHER_CONFIG_INVALID_SCHEMA:profiles.${pName}`],
+        };
+      }
+      profiles[pName] = pDirs.map(normalizePath);
+    }
+  }
+
+  let forbiddenPaths = [];
+  if (raw.forbiddenPaths !== undefined) {
+    if (!Array.isArray(raw.forbiddenPaths) || raw.forbiddenPaths.some((item) => typeof item !== 'string' || item.trim().length === 0)) {
+      return {
+        ok: false,
+        configPath: resolvedPath,
+        errors: ['LAUNCHER_CONFIG_INVALID_SCHEMA:forbiddenPaths'],
+      };
+    }
+    forbiddenPaths = raw.forbiddenPaths.map(normalizePath);
+  }
+
   const instructionFile =
     typeof raw.instructionFile === 'string' && raw.instructionFile.trim().length > 0
       ? normalizePath(raw.instructionFile)
@@ -170,8 +204,120 @@ export function loadLauncherConfig({ configPath = null, env = process.env, homeD
       agyBinary,
       instructionFile,
       addDirs,
+      profiles,
+      forbiddenPaths,
       referenceFiles,
     },
     errors: [],
   };
+}
+
+/**
+ * Resolve caminho real de forma segura mesmo quando o alvo ainda não existe no disco.
+ *
+ * @param {string} targetPath
+ * @returns {{ ok: boolean, real?: string, error?: string }}
+ */
+export function resolveCanonicalPathSafe(targetPath) {
+  const abs = path.resolve(targetPath);
+  try {
+    return { ok: true, real: fs.realpathSync(abs) };
+  } catch (err) {
+    if (err && err.code !== 'ENOENT') {
+      return { ok: false, error: `PATH_RESOLUTION_ERROR:${err.code || err.message}` };
+    }
+  }
+
+  let cursor = abs;
+  const suffix = [];
+  while (true) {
+    const parent = path.dirname(cursor);
+    suffix.unshift(path.basename(cursor));
+    if (parent === cursor) {
+      return { ok: true, real: abs };
+    }
+    try {
+      const realParent = fs.realpathSync(parent);
+      return { ok: true, real: path.join(realParent, ...suffix) };
+    } catch (err) {
+      if (err && err.code !== 'ENOENT') {
+        return { ok: false, error: `PATH_RESOLUTION_ERROR:${err.code || err.message}` };
+      }
+      cursor = parent;
+    }
+  }
+}
+
+function isSameOrInsidePath(childReal, parentReal) {
+  const rel = path.relative(parentReal, childReal);
+  return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+}
+
+/**
+ * Resolve a lista de diretórios do perfil solicitado, sem fallback para perfis mais amplos.
+ *
+ * @param {object} config
+ * @param {string | null} [profileName]
+ * @returns {{ ok: boolean, profile: string, dirs?: string[], error?: string }}
+ */
+export function resolveLauncherProfile(config, profileName = null) {
+  const profiles = config?.profiles || null;
+  if (profileName !== null && profileName !== undefined) {
+    if (!profiles || !Object.hasOwn(profiles, profileName)) {
+      return { ok: false, profile: profileName, error: `LAUNCHER_PROFILE_NOT_FOUND:${profileName}` };
+    }
+    return { ok: true, profile: profileName, dirs: profiles[profileName] };
+  }
+  if (profiles) {
+    if (Object.hasOwn(profiles, 'default')) {
+      return { ok: true, profile: 'default', dirs: profiles.default };
+    }
+    if (Object.hasOwn(profiles, 'minimal')) {
+      return { ok: true, profile: 'minimal', dirs: profiles.minimal };
+    }
+  }
+  return { ok: true, profile: 'default', dirs: Array.isArray(config?.addDirs) ? config.addDirs : [] };
+}
+
+/**
+ * Valida que nem a raiz da sessão nem os diretórios adicionais expõem caminhos proibidos.
+ *
+ * @param {{ rootDir: string, candidateDirs: string[], forbiddenPaths: string[] }} options
+ * @returns {{ ok: boolean, errors: string[] }}
+ */
+export function checkForbiddenPaths({ rootDir, candidateDirs = [], forbiddenPaths = [] }) {
+  if (!Array.isArray(forbiddenPaths) || forbiddenPaths.length === 0) {
+    return { ok: true, errors: [] };
+  }
+
+  const errors = [];
+  const resolvedForbidden = [];
+  for (const fp of forbiddenPaths) {
+    const res = resolveCanonicalPathSafe(fp);
+    if (!res.ok || !res.real) {
+      errors.push(`LAUNCHER_FORBIDDEN_PATH_UNRESOLVABLE:${fp}`);
+      continue;
+    }
+    resolvedForbidden.push({ raw: fp, real: res.real });
+  }
+
+  if (errors.length > 0) {
+    return { ok: false, errors };
+  }
+
+  for (const candidate of [rootDir, ...candidateDirs]) {
+    const candRes = resolveCanonicalPathSafe(candidate);
+    if (!candRes.ok || !candRes.real) {
+      errors.push(`LAUNCHER_CANDIDATE_PATH_UNRESOLVABLE:${candidate}`);
+      continue;
+    }
+    for (const fb of resolvedForbidden) {
+      if (isSameOrInsidePath(candRes.real, fb.real) || isSameOrInsidePath(fb.real, candRes.real)) {
+        errors.push(`LAUNCHER_FORBIDDEN_PATH_BLOCKED:${candidate}`);
+        break;
+      }
+    }
+  }
+
+  return { ok: errors.length === 0, errors };
 }

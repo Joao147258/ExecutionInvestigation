@@ -3,11 +3,14 @@
  */
 
 export {
+  checkForbiddenPaths,
   DEFAULT_CONFIG_RELATIVE,
   expandHome,
   loadLauncherConfig,
   resolveBinary,
+  resolveCanonicalPathSafe,
   resolveConfigPath,
+  resolveLauncherProfile,
 } from './config.mjs';
 export {
   buildForwardPlan,

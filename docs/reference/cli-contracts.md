@@ -52,7 +52,7 @@ Launcher portátil e dispatcher do comando `ambiente`, alimentado por configura�
 
 | Forma | Comportamento | Precedência |
 | :--- | :--- | :--- |
-| `ambiente [--config <arq>] [--dry-run] [--no-instruction] [-- <args...>]` | Abre `agy` na raiz configurada (`investigationExecuteRoot`) com `--add-dir` deduplicados e instrução inicial | 1 (flags iniciais) / 2 (`--`) / 3 (sem args) |
+| `ambiente [--config <arq>] [--profile <nome>] [--dry-run] [--no-instruction] [-- <args...>]` | Abre `agy` na raiz configurada (`investigationExecuteRoot`) com `--add-dir` do perfil selecionado (padrão `default`/`minimal`, sem fallback em perfil inexistente), bloqueio de `forbiddenPaths` e instrução inicial | 1 (flags iniciais) / 2 (`--`) / 3 (sem args) |
 | `ambiente exec <args...>` | Encaminha literalmente para `bin/dev-base.mjs` | 4 (subcomando reservado) |
 | `ambiente historico <args...>` | Encaminha literalmente para `bin/eh-inspect.mjs` | 4 (subcomando reservado) |
 | `ambiente privado <args...>` | Encaminha literalmente para `privateCliPath` | 4 (subcomando reservado) |

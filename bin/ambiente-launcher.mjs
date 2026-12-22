@@ -18,7 +18,7 @@ function printHelp() {
   process.stdout.write(`ambiente — Launcher e Dispatcher do Ecossistema
 
 Uso:
-  ambiente [--config <arquivo>] [--dry-run] [--no-instruction] [-- <args-agy...>]
+  ambiente [--config <arquivo>] [--profile <nome>] [--dry-run] [--no-instruction] [-- <args-agy...>]
   ambiente exec <argumentos...>       Encaminha para bin/dev-base.mjs
   ambiente historico <argumentos...>  Encaminha para bin/eh-inspect.mjs
   ambiente privado <argumentos...>    Encaminha para a CLI privada (~/.ambiente/bin/ambiente.mjs)
@@ -26,6 +26,7 @@ Uso:
 
 Opcoes do launcher (devem vir antes do subcomando):
   --config <arquivo>   Usa manifesto de launcher alternativo (padrao: $AMBIENTE_LAUNCHER_CONFIG ou ~/.ambiente/config/launcher.json)
+  --profile <nome>     Seleciona perfil explicito de diretorios (padrao: default/minimal)
   --dry-run            Exibe o plano resolvido em JSON sem iniciar processos
   --no-instruction     Nao envia --prompt-interactive na abertura da sessao
   -h, --help           Exibe esta ajuda
@@ -73,6 +74,7 @@ function main() {
   if (parsed.action === 'session') {
     const plan = buildSessionPlan({
       config: cfgRes.config,
+      profile: parsed.profile,
       extraAgyArgs: parsed.extraAgyArgs,
       includeInstruction: parsed.includeInstruction,
     });

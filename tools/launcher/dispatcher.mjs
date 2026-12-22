@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { resolveBinary } from './config.mjs';
+import { checkForbiddenPaths, resolveBinary, resolveLauncherProfile } from './config.mjs';
 
 const RESERVED_SUBCOMMANDS = new Set(['exec', 'historico', 'privado']);
 
@@ -33,6 +33,7 @@ const RESERVED_SUBCOMMANDS = new Set(['exec', 'historico', 'privado']);
  */
 export function parseDispatcherArgs(argv) {
   let configPath = null;
+  let profile = null;
   let dryRun = false;
   let includeInstruction = true;
   let index = 0;
@@ -49,6 +50,44 @@ export function parseDispatcherArgs(argv) {
       index += 1;
       continue;
     }
+    if (token === '--profile') {
+      const next = argv[index + 1];
+      if (!next || next.startsWith('--')) {
+        return {
+          ok: false,
+          action: 'error',
+          configPath: null,
+          profile: null,
+          dryRun,
+          includeInstruction,
+          extraAgyArgs: [],
+          forwardArgs: [],
+          errors: ['MISSING_PROFILE_VALUE'],
+        };
+      }
+      profile = next;
+      index += 2;
+      continue;
+    }
+    if (token.startsWith('--profile=')) {
+      const val = token.slice('--profile='.length);
+      if (!val) {
+        return {
+          ok: false,
+          action: 'error',
+          configPath: null,
+          profile: null,
+          dryRun,
+          includeInstruction,
+          extraAgyArgs: [],
+          forwardArgs: [],
+          errors: ['MISSING_PROFILE_VALUE'],
+        };
+      }
+      profile = val;
+      index += 1;
+      continue;
+    }
     if (token === '--config') {
       const next = argv[index + 1];
       if (!next || next.startsWith('--')) {
@@ -56,6 +95,7 @@ export function parseDispatcherArgs(argv) {
           ok: false,
           action: 'error',
           configPath: null,
+          profile: null,
           dryRun,
           includeInstruction,
           extraAgyArgs: [],
@@ -74,6 +114,7 @@ export function parseDispatcherArgs(argv) {
           ok: false,
           action: 'error',
           configPath: null,
+          profile: null,
           dryRun,
           includeInstruction,
           extraAgyArgs: [],
@@ -90,6 +131,7 @@ export function parseDispatcherArgs(argv) {
         ok: true,
         action: 'help',
         configPath,
+        profile,
         dryRun,
         includeInstruction,
         extraAgyArgs: [],
@@ -106,6 +148,7 @@ export function parseDispatcherArgs(argv) {
       ok: true,
       action: 'session',
       configPath,
+      profile,
       dryRun,
       includeInstruction,
       extraAgyArgs: [],
@@ -120,6 +163,7 @@ export function parseDispatcherArgs(argv) {
       ok: true,
       action: 'session',
       configPath,
+      profile,
       dryRun,
       includeInstruction,
       extraAgyArgs: remaining.slice(1),
@@ -133,6 +177,7 @@ export function parseDispatcherArgs(argv) {
       ok: true,
       action: first,
       configPath,
+      profile,
       dryRun,
       includeInstruction,
       extraAgyArgs: [],
@@ -145,6 +190,7 @@ export function parseDispatcherArgs(argv) {
     ok: true,
     action: 'legacy',
     configPath,
+    profile,
     dryRun,
     includeInstruction,
     extraAgyArgs: [],
@@ -194,6 +240,7 @@ function safeCanonicalPath(dirPath) {
  */
 export function buildSessionPlan({
   config,
+  profile = null,
   extraAgyArgs = [],
   includeInstruction = true,
   env = process.env,
@@ -213,14 +260,28 @@ export function buildSessionPlan({
     errors.push(`AGY_BINARY_NOT_FOUND:${config.agyBinary}`);
   }
 
+  const profRes = resolveLauncherProfile(config, profile);
+  if (!profRes.ok) {
+    errors.push(profRes.error);
+  }
+
   if (errors.length > 0) {
     return { ok: false, exitCode: 1, warnings, errors };
+  }
+
+  const forbiddenCheck = checkForbiddenPaths({
+    rootDir: invRoot,
+    candidateDirs: profRes.dirs || [],
+    forbiddenPaths: config.forbiddenPaths || [],
+  });
+  if (!forbiddenCheck.ok) {
+    return { ok: false, exitCode: 1, warnings, errors: forbiddenCheck.errors };
   }
 
   const seenCanonical = new Set([safeCanonicalPath(invRoot)]);
   const resolvedAddDirs = [];
 
-  for (const dir of config.addDirs || []) {
+  for (const dir of profRes.dirs || []) {
     if (!isExistingDirectory(dir)) {
       warnings.push(`OPTIONAL_DIR_MISSING:${dir}`);
       continue;

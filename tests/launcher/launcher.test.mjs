@@ -516,3 +516,113 @@ test('consumer projects A and B stay isolated from inherited ambiente session en
     fs.rmSync(base, { recursive: true, force: true });
   }
 });
+
+test('launcher enforces explicit profiles, rejects invalid schemas/profiles without fallback, and blocks forbiddenPaths (direct, descendant, ancestor, symlink)', () => {
+  const fx = setupFixture();
+  try {
+    const workDir = path.join(fx.base, 'work-restricted');
+    const workChild = path.join(workDir, 'repo-secret');
+    const symlinkToWork = path.join(fx.base, 'link-to-work');
+    fs.mkdirSync(workChild, { recursive: true });
+    fs.symlinkSync(workDir, symlinkToWork);
+
+    const profiledCfg = path.join(fx.base, 'launcher-profiles.json');
+    fs.writeFileSync(
+      profiledCfg,
+      JSON.stringify({
+        schemaVersion: '1.0',
+        investigationExecuteRoot: fx.invRoot,
+        privateCliPath: fx.privateCli,
+        agyBinary: fx.agyStub,
+        instructionFile: fx.instructionFile,
+        profiles: {
+          default: [fx.extraDirA],
+          full: [fx.extraDirA, fx.extraDirB],
+        },
+        forbiddenPaths: [workDir],
+      }),
+    );
+
+    // 1. Default profile selects minimal set only (not extraDirB)
+    const defPlan = spawnSync(process.execPath, [LAUNCHER_BIN, '--config', profiledCfg, '--dry-run'], {
+      cwd: fx.callerDir,
+      encoding: 'utf8',
+    });
+    assert.equal(defPlan.status, 0);
+    const defJson = JSON.parse(defPlan.stdout);
+    assert.deepEqual(defJson.resolvedAddDirs, [fx.extraDirA]);
+
+    // 2. Explicit --profile full selects full set
+    const fullPlan = spawnSync(process.execPath, [LAUNCHER_BIN, '--config', profiledCfg, '--profile', 'full', '--dry-run'], {
+      cwd: fx.callerDir,
+      encoding: 'utf8',
+    });
+    assert.equal(fullPlan.status, 0);
+    const fullJson = JSON.parse(fullPlan.stdout);
+    assert.deepEqual(fullJson.resolvedAddDirs, [fx.extraDirA, fx.extraDirB]);
+
+    // 3. Unknown --profile fails with LAUNCHER_PROFILE_NOT_FOUND (no fallback)
+    const badProf = spawnSync(process.execPath, [LAUNCHER_BIN, '--config', profiledCfg, '--profile', 'nonexistent', '--dry-run'], {
+      cwd: fx.callerDir,
+      encoding: 'utf8',
+    });
+    assert.equal(badProf.status, 1);
+    assert.ok(badProf.stderr.includes('LAUNCHER_PROFILE_NOT_FOUND:nonexistent'));
+
+    // 4. Invalid schema in profiles or forbiddenPaths fails cleanly
+    const badSchemaCfg = path.join(fx.base, 'bad-schema.json');
+    fs.writeFileSync(
+      badSchemaCfg,
+      JSON.stringify({
+        investigationExecuteRoot: fx.invRoot,
+        profiles: ['not-an-object'],
+      }),
+    );
+    const badSchemaRes = spawnSync(process.execPath, [LAUNCHER_BIN, '--config', badSchemaCfg, '--dry-run'], {
+      cwd: fx.callerDir,
+      encoding: 'utf8',
+    });
+    assert.equal(badSchemaRes.status, 1);
+    assert.ok(badSchemaRes.stderr.includes('LAUNCHER_CONFIG_INVALID_SCHEMA:profiles'));
+
+    // 5. Forbidden path cases: exact, descendant, ancestor, symlink
+    for (const badCandidate of [workDir, workChild, fx.base, symlinkToWork]) {
+      const fbCfg = path.join(fx.base, 'fb.json');
+      fs.writeFileSync(
+        fbCfg,
+        JSON.stringify({
+          investigationExecuteRoot: fx.invRoot,
+          agyBinary: fx.agyStub,
+          profiles: { default: [badCandidate] },
+          forbiddenPaths: [workDir],
+        }),
+      );
+      const fbRes = spawnSync(process.execPath, [LAUNCHER_BIN, '--config', fbCfg, '--dry-run'], {
+        cwd: fx.callerDir,
+        encoding: 'utf8',
+      });
+      assert.equal(fbRes.status, 1, `Expected forbidden block for ${badCandidate}`);
+      assert.ok(fbRes.stderr.includes('LAUNCHER_FORBIDDEN_PATH_BLOCKED'));
+    }
+
+    // 6. Forbidden rootDir is also blocked
+    const fbRootCfg = path.join(fx.base, 'fb-root.json');
+    fs.writeFileSync(
+      fbRootCfg,
+      JSON.stringify({
+        investigationExecuteRoot: fx.invRoot,
+        agyBinary: fx.agyStub,
+        profiles: { default: [fx.extraDirA] },
+        forbiddenPaths: [fx.invRoot],
+      }),
+    );
+    const fbRootRes = spawnSync(process.execPath, [LAUNCHER_BIN, '--config', fbRootCfg, '--dry-run'], {
+      cwd: fx.callerDir,
+      encoding: 'utf8',
+    });
+    assert.equal(fbRootRes.status, 1);
+    assert.ok(fbRootRes.stderr.includes('LAUNCHER_FORBIDDEN_PATH_BLOCKED'));
+  } finally {
+    fs.rmSync(fx.base, { recursive: true, force: true });
+  }
+});

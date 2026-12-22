@@ -7,8 +7,10 @@ Módulo portátil (camada `feature` da FMA) que resolve configuração local, va
 - `loadLauncherConfig({ configPath, env, homeDir })`
 - `resolveConfigPath({ configPath, env, homeDir })`
 - `resolveBinary(binarySpec, { env, homeDir })`
+- `resolveLauncherProfile(config, profileName)`
+- `checkForbiddenPaths({ rootDir, candidateDirs, forbiddenPaths })`
 - `parseDispatcherArgs(argv)`
-- `buildSessionPlan({ config, extraAgyArgs, includeInstruction, env, homeDir })`
+- `buildSessionPlan({ config, profile, extraAgyArgs, includeInstruction, env, homeDir })`
 - `buildForwardPlan({ action, forwardArgs, config, nodeExecPath, cwd })`
 - `formatSessionSummary(plan)`
 
@@ -24,15 +26,29 @@ Módulo portátil (camada `feature` da FMA) que resolve configuração local, va
   "addDirs": [
     "/home/<user>/.ambiente"
   ],
+  "profiles": {
+    "default": [
+      "/home/<user>/.ambiente"
+    ],
+    "full": [
+      "/home/<user>/.ambiente",
+      "/home/<user>/DeveloperLinuxTools"
+    ]
+  },
+  "forbiddenPaths": [
+    "/home/<user>/work-restricted"
+  ],
   "referenceFiles": [
     "/home/<user>/.gemini/GEMINI.md"
   ]
 }
 ```
 
+> **Limitação de isolamento (Nível 1 vs Nível 2):** A validação de `profiles` e `forbiddenPaths` no launcher controla `--add-dir` e recusa abrir sessão sobre caminhos proibidos (ou ancestrais/descendentes/symlinks que os exponham). Sem `--sandbox` do CLI `agy` ou barreira de permissões do sistema operacional, essa verificação **não** bloqueia leituras por caminho absoluto dentro de uma sessão já aberta.
+
 ## Precedência do Dispatcher
 
-1. Flags iniciais do launcher (`--config <path>`, `--dry-run`, `--no-instruction`, `--help`/`-h`)
+1. Flags iniciais do launcher (`--config <path>`, `--profile <nome>`, `--dry-run`, `--no-instruction`, `--help`/`-h`)
 2. Separador `--` para passar argumentos extras diretamente ao `agy`
 3. Sem argumentos: abre sessão `agy` na raiz configurada (`investigationExecuteRoot`)
 4. `exec <args>` -> `bin/dev-base.mjs`

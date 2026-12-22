@@ -15,7 +15,7 @@ import {
   sanitizeDiagnostic,
   validateStopHookPayload,
 } from '../tools/execution-history/index.mjs';
-import { loadLauncherConfig } from '../tools/launcher/index.mjs';
+import { checkForbiddenPaths, loadLauncherConfig, resolveLauncherProfile } from '../tools/launcher/index.mjs';
 
 const WORKSPACE_ROOT_FROM_SCRIPT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -84,8 +84,35 @@ function resolveSessionConfig(payload, baseConfig) {
     return baseConfig;
   }
 
-  const resolvedAddDirs = cfgRes.config.addDirs || [];
+  const profileDirs = [];
+  if (cfgRes.config.profiles) {
+    for (const pName of Object.keys(cfgRes.config.profiles)) {
+      const pRes = resolveLauncherProfile(cfgRes.config, pName);
+      if (pRes.ok && Array.isArray(pRes.dirs)) {
+        profileDirs.push(...pRes.dirs);
+      }
+    }
+  } else {
+    const defRes = resolveLauncherProfile(cfgRes.config, null);
+    if (defRes.ok && Array.isArray(defRes.dirs)) {
+      profileDirs.push(...defRes.dirs);
+    }
+  }
+  const resolvedAddDirs = [...new Set([...(cfgRes.config.addDirs || []), ...profileDirs])];
   if (resolvedAddDirs.length === 0) {
+    return baseConfig;
+  }
+
+  const forbiddenCheck = checkForbiddenPaths({
+    rootDir: WORKSPACE_ROOT_FROM_SCRIPT,
+    candidateDirs: resolvedAddDirs,
+    forbiddenPaths: cfgRes.config.forbiddenPaths || [],
+  });
+  if (!forbiddenCheck.ok) {
+    appendDiagnostic(baseConfig.stateDir, {
+      event: 'HOOK_STOP_FORBIDDEN_PATH_BLOCKED',
+      errors: forbiddenCheck.errors,
+    });
     return baseConfig;
   }
 
