@@ -1,0 +1,126 @@
+/**
+ * @fileoverview Handler local do hook `Stop` para separar fisicamente sessões diretas (`records/execution-history/`) de sessões `ambiente` (`records/ambiente/`).
+ *
+ * Não é incluído no Starter Kit (`dist/starter-kit/`).
+ */
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  appendDiagnostic,
+  resolveBootstrapConfig,
+  runBootstrapPipeline,
+  safeRealpath,
+  sanitizeDiagnostic,
+  validateStopHookPayload,
+} from '../tools/execution-history/index.mjs';
+import { loadLauncherConfig } from '../tools/launcher/index.mjs';
+
+const WORKSPACE_ROOT_FROM_SCRIPT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+function isSameOrInside(targetReal, baseReal) {
+  const rel = path.relative(baseReal, targetReal);
+  return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+}
+
+function buildAmbienteSessionConfig(baseConfig, mirrorDir, allowedAdditionalWorkspaces) {
+  return resolveBootstrapConfig({
+    expectedWorkspaceRoot: WORKSPACE_ROOT_FROM_SCRIPT,
+    projectName: `${baseConfig.projectName} (Ambiente)`,
+    projectIdentifier: `${baseConfig.projectIdentifier}-ambiente`,
+    directoryKey: `${baseConfig.directoryKey}-ambiente`,
+    mirrorDir,
+    ...(allowedAdditionalWorkspaces ? { allowedAdditionalWorkspaces } : {}),
+  });
+}
+
+function resolveSessionConfig(payload, baseConfig) {
+  const defaultAmbienteMirror = path.join(WORKSPACE_ROOT_FROM_SCRIPT, 'records', 'ambiente');
+  if (process.env.EH_SESSION_SCOPE === 'ambiente') {
+    return buildAmbienteSessionConfig(baseConfig, process.env.EH_MIRROR_DIR || defaultAmbienteMirror);
+  }
+
+  const workspacePaths = Array.isArray(payload?.workspacePaths) ? payload.workspacePaths : [];
+  if (workspacePaths.length <= 1) {
+    return baseConfig;
+  }
+
+  const cfgRes = loadLauncherConfig();
+  if (!cfgRes.ok || !cfgRes.config) {
+    return baseConfig;
+  }
+
+  const expectedReal = safeRealpath(WORKSPACE_ROOT_FROM_SCRIPT).real || WORKSPACE_ROOT_FROM_SCRIPT;
+  const cfgRootReal =
+    safeRealpath(cfgRes.config.investigationExecuteRoot).real || cfgRes.config.investigationExecuteRoot;
+  if (cfgRootReal !== expectedReal) {
+    return baseConfig;
+  }
+
+  const resolvedAddDirs = cfgRes.config.addDirs || [];
+  if (resolvedAddDirs.length === 0) {
+    return baseConfig;
+  }
+
+  const allowedReal = resolvedAddDirs.map((dir) => safeRealpath(dir).real || dir);
+  const extraRealPaths = workspacePaths
+    .filter((wp) => typeof wp === 'string' && wp.trim().length > 0)
+    .map((wp) => safeRealpath(path.resolve(wp.trim())).real)
+    .filter((real) => real && !isSameOrInside(real, expectedReal));
+
+  if (extraRealPaths.length === 0) {
+    return baseConfig;
+  }
+
+  const allExtraAuthorized = extraRealPaths.every((extra) =>
+    allowedReal.some((allowed) => isSameOrInside(extra, allowed)),
+  );
+  if (!allExtraAuthorized) {
+    return baseConfig;
+  }
+
+  return buildAmbienteSessionConfig(baseConfig, defaultAmbienteMirror, resolvedAddDirs);
+}
+
+function main() {
+  const baseConfig = resolveBootstrapConfig({ expectedWorkspaceRoot: WORKSPACE_ROOT_FROM_SCRIPT });
+  let activeConfig = baseConfig;
+  try {
+    const raw = fs.readFileSync(0, 'utf8');
+    const payload = JSON.parse(raw);
+    const shape = validateStopHookPayload(payload);
+    if (!shape.valid) {
+      appendDiagnostic(activeConfig.stateDir, {
+        event: 'HOOK_STOP_INVALID_PAYLOAD',
+        errors: shape.errors,
+      });
+    } else {
+      activeConfig = resolveSessionConfig(payload, baseConfig);
+      const result = runBootstrapPipeline({
+        payload,
+        config: activeConfig,
+        dryRun: false,
+        waitFlushMs: 250,
+        triggerReason: 'hook-stop',
+      });
+      if (!result.ok) {
+        appendDiagnostic(activeConfig.stateDir, {
+          event: 'HOOK_STOP_NON_OK',
+          reason: result.reason,
+          conversationId: payload.conversationId,
+        });
+      }
+    }
+  } catch (err) {
+    appendDiagnostic(activeConfig.stateDir, {
+      event: 'HOOK_STOP_OPERATIONAL_ERROR',
+      error: sanitizeDiagnostic(err),
+    });
+  }
+
+  process.stdout.write(`${JSON.stringify({ decision: 'allow' })}\n`);
+  process.exitCode = 0;
+}
+
+main();
