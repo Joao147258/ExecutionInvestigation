@@ -24,6 +24,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { canonicalProjectId } from '../../config.mjs';
 import { isInsideDir, safeRealpath, validateSessionId } from '../../contracts/types.mjs';
+import { readMutedSessions } from '../../storage/muted-sessions.mjs';
 
 /**
  * Resolve diretórios internos de uma sessão específica dentro de `providerSourceRoot`,
@@ -228,6 +229,7 @@ export function discoverProjectConversations({ config, registry = null, allowUnr
     }
   }
 
+  const mutedStore = config?.stateDir ? readMutedSessions(config.stateDir) : { sessions: {} };
   const conversations = [];
   for (const item of byId.values()) {
     let meta;
@@ -238,8 +240,16 @@ export function discoverProjectConversations({ config, registry = null, allowUnr
     }
 
     const regEntry = registry?.conversations?.[item.conversationId] || null;
+    const cutEntry = mutedStore.sessions?.[item.conversationId] || null;
+    const isSealed = Boolean(cutEntry?.sealed || cutEntry?.status === 'SEALED');
+    const isMuted = Boolean(!isSealed && cutEntry?.status === 'MUTED');
+
     let status = 'UNEXPORTED';
-    if (!meta.hasAnySource) {
+    if (isSealed) {
+      status = 'SEALED';
+    } else if (isMuted) {
+      status = 'MUTED';
+    } else if (!meta.hasAnySource) {
       status = regEntry ? 'MISSING_SOURCE' : 'MISSING_SOURCE';
     } else if (!regEntry) {
       status = 'UNEXPORTED';
@@ -260,6 +270,9 @@ export function discoverProjectConversations({ config, registry = null, allowUnr
       hasAnySource: meta.hasAnySource,
       hasFullTranscript: meta.hasFullTranscript,
       bestSourceSize: meta.bestSourceSize || 0,
+      muted: isMuted || isSealed,
+      sealed: isSealed,
+      cutCount: cutEntry?.cutCount || 0,
       status,
     });
   }

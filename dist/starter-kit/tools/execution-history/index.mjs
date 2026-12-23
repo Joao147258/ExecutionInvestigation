@@ -22,6 +22,16 @@ export { containsUnredactedSecret, sanitizeDiagnostic, sanitizeValue } from './p
 export { recoverConversations } from './recovery.mjs';
 export { reorganizeLegacyLayout } from './reorganize.mjs';
 export { readJsonIfExists } from './storage/atomic.mjs';
+export {
+  filterEventsByMutedRanges,
+  getSessionCutState,
+  isConversationMutedOrSealed,
+  muteConversation,
+  readMutedSessions,
+  registerActiveSession,
+  unmuteConversation,
+} from './storage/muted-sessions.mjs';
 export { reconcileStorage } from './storage/reconciler.mjs';
 export { readRegistryReadOnly, renameConversationHistory } from './storage/registry.mjs';
+export { resolveCanonicalCutRelPath } from './storage/structure.mjs';
 export { verifyBootstrapStorage } from './storage/verifier.mjs';

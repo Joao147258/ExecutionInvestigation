@@ -2,7 +2,7 @@
   "schemaVersion": "2.0",
   "packageVersion": "0.4.0",
   "coreVersion": "0.3.0-native",
-  "fileCount": 89,
+  "fileCount": 90,
   "files": [
     {
       "path": ".agents/hooks.example.json",
@@ -231,7 +231,7 @@
       "source": "scripts/history/cli.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "ab4446e1ae4583ee28f3236de6007d1a559bd16dd8ad03688507b0aff56bea90"
+      "sha256": "c932faf61d5ecaa621b3a4ec6817425e2b88cb0da601494cface363e2229144b"
     },
     {
       "path": "scripts/history/init.mjs",
@@ -357,7 +357,7 @@
       "source": "tools/execution-history/adapters/antigravity/discovery.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "e531fdfb13eaf1788598e01a201d4a94ca7ba1a8e5e1281acf1ca46bf6d547a9"
+      "sha256": "b9cd4b1dbd1df5eed2dc845031bff309eed7ba03377ac7393fb319f8d0d143db"
     },
     {
       "path": "tools/execution-history/adapters/antigravity/index.mjs",
@@ -427,7 +427,7 @@
       "source": "tools/execution-history/index.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "f4d62dfa2d222734cc0b861ab9337bc4fb512eb1546e48e4f2c5c19cd3f0843d"
+      "sha256": "fe3e523bea1eff65e2e7e9ab48aed2644bd553f5e019c5daef4fa769468d5821"
     },
     {
       "path": "tools/execution-history/migration.mjs",
@@ -441,7 +441,7 @@
       "source": "tools/execution-history/pipeline.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "18b7ec29b8e08d4184b7c7b698b9c726bbb0779775e5edf0c8a003653b69d888"
+      "sha256": "98e27fa4272b70b646aef3fe63ec7b2191d5e43ca91c7c1386e3608cd3e08f94"
     },
     {
       "path": "tools/execution-history/presentation/content-store.mjs",
@@ -469,7 +469,7 @@
       "source": "tools/execution-history/presentation/naming.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "1105cc150f2a381cb7965787ff29d1ce5b860c1df1c0269a22731fbfbbae5814"
+      "sha256": "73fcbc6c14d7c396204e752dd4586da2ea0fa308ba960177413ff3606a349198"
     },
     {
       "path": "tools/execution-history/processing/consolidator.mjs",
@@ -504,14 +504,14 @@
       "source": "tools/execution-history/README.md",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "62dd7e031d44196ddd61acce2296574b7ee2b502fe08dd3896e877060a506f6f"
+      "sha256": "621391608a27d136a9c8e1506b9268b8145afe57b9dc0a42a3a069c7229b8221"
     },
     {
       "path": "tools/execution-history/recovery.mjs",
       "source": "tools/execution-history/recovery.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "be3dbefa04f49f0a45046d6643010c77e4d942774ac5043ac7d712572ea4e41f"
+      "sha256": "5b94578f82c7853fa89e752a7626a9fbfbfb2bfc796061f33143e8a6af2d035d"
     },
     {
       "path": "tools/execution-history/reorganize.mjs",
@@ -542,6 +542,13 @@
       "sha256": "34b07dc02aca77451202e4783d6d25003fa00a770e7cf4f5fcedaca053e61261"
     },
     {
+      "path": "tools/execution-history/storage/muted-sessions.mjs",
+      "source": "tools/execution-history/storage/muted-sessions.mjs",
+      "module": "execution-history",
+      "ownership": "managed",
+      "sha256": "8ebd35844ac448f22fbca0d2f98f2a78324e76b0c4492c5c7cda499bef3c0336"
+    },
+    {
       "path": "tools/execution-history/storage/reconciler.mjs",
       "source": "tools/execution-history/storage/reconciler.mjs",
       "module": "execution-history",
@@ -560,14 +567,14 @@
       "source": "tools/execution-history/storage/structure.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "8bebdde74f65d9ae0b22a97141e093588646cb037bb6ce4158ad552f588b7f79"
+      "sha256": "ec300ad0ac2d7df6fd27af87bba1686043631dcb2c36a2e42259f8435cf86e2e"
     },
     {
       "path": "tools/execution-history/storage/verifier.mjs",
       "source": "tools/execution-history/storage/verifier.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "c58b5433683d9d5c9082d171455a156a6f0593974aa5c96433cf300de91a4dd0"
+      "sha256": "1138390c7543cd1f426794473bfbeefb1f594127258bcd8b4b74739b44ab0a59"
     },
     {
       "path": "tools/platform/cli-args.mjs",

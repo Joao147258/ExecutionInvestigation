@@ -5,6 +5,7 @@ Todas as mudanças relevantes do `ExecutionInvestigation` são registradas neste
 ## [Não lançado]
 
 ### Adicionado
+- Controle de cortes por sessão (`--mute` / `--unmute` / `--list-muted` e comandos inline `/corte` / `/retomar` via `PreInvocation` sem chamar LLM) com snapshots imutáveis em `cuts/YYYY/MM/DD/`, exclusão permanente de faixas cortadas (`mutedRanges`) e proteção anti-retomada (`Session Seal Guard` em `SessionStart`).
 - Launcher `ambiente` ([bin/ambiente-launcher.mjs](bin/ambiente-launcher.mjs), `tools/launcher/`) com suporte a perfis explícitos (`--profile`, `profiles`), bloqueio de caminhos proibidos (`forbiddenPaths` para caminho exato, descendente, ancestral, symlink e raiz) e documentação de limites Nível 1 vs Nível 2.
 - Separação física de registros em `records/ambiente/` via `scripts/ambiente-on-stop.mjs` com validação estrita de `AMBIENTE_ALLOWED_WORKSPACES`.
 - Regra mecânica de atualização do `CHANGELOG.md` (`CHANGELOG_NOT_UPDATED`) em `QG-PUB` (`tools/platform/quality-checks.mjs`) e validação de scripts de hooks em `QG-HARN`.
@@ -15,6 +16,7 @@ Todas as mudanças relevantes do `ExecutionInvestigation` são registradas neste
 - Alinhada a documentação arquitetural (`docs/ARCHITECTURE.md`, `AGENTS.md`, `docs/reference/cli-contracts.md`, `tools/launcher/README.md`) às 6 features declaradas em `fma.config.json` e removidas menções a proposta autoral.
 
 ### Corrigido
+- Corrigida a derivação de títulos em `tools/execution-history/presentation/naming.mjs` para ignorar prompts de bootstrap de sessão (`ambiente`) e comandos de controle (`/corte`, `/retomar`), remover crases inline e truncar títulos longos em limite de palavra (`80` caracteres com `…`).
 - Corrigida a regra `KNOWN_TOKEN_PREFIX` em `tools/execution-history/processing/sanitizer.mjs` para exigir delimitadores de prefixo (`sk-`, `sk_`, `npm_`, `ghp_`, etc.), preservando flags e nomes como `--dangerously-skip-permissions`, `skill-creator`, `skills-directory` e `npm-shrinkwrap.json`, com testes de paridade contra `checkSecurity`.
 - Corrigida a correlação de conclusões assíncronas em `SYSTEM_MESSAGE` (`source === 'SYSTEM'`) em `tools/execution-history/processing/normalizer.mjs` e `tools/execution-history/presentation/model.mjs`, tratando duplicatas, conflitos (`CONFLICTING_TASK_COMPLETION`) e códigos ausentes (`MISSING_TASK_EXIT_CODE`) sem deixar tarefas encerradas presas em `RUNNING`.
 - Endurecido `scripts/verify-template.mjs` contra acoplamento local no Starter Kit (`LOCAL_COUPLING`, `FORBIDDEN_PATH_PRESENT`, `UNEXPECTED_SYMLINK`), preservando a regra legítima de `~/.ambiente` em `tools/sandbox/manager.mjs`.

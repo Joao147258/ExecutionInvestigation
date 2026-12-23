@@ -60,6 +60,8 @@ export function verifyBootstrapStorage({ config, checkCoverage = true, adapter =
         unexported: discovery.conversations.filter((c) => c.status === 'UNEXPORTED').length,
         outdated: 0,
         partial: 0,
+        muted: discovery.conversations.filter((c) => c.status === 'MUTED').length,
+        sealed: discovery.conversations.filter((c) => c.status === 'SEALED').length,
         missingSource: discovery.conversations.filter((c) => c.status === 'MISSING_SOURCE').length,
       },
       latestCheck: { ok: false, errors: ['REGISTRY_MISSING'] },
@@ -217,6 +219,8 @@ export function verifyBootstrapStorage({ config, checkCoverage = true, adapter =
     unexported: 0,
     outdated: 0,
     partial: 0,
+    muted: 0,
+    sealed: 0,
     missingSource: 0,
   };
   for (const item of discovery.conversations) {
@@ -229,6 +233,10 @@ export function verifyBootstrapStorage({ config, checkCoverage = true, adapter =
       findings.push(`OUTDATED_CONVERSATION:${item.conversationId}`);
     } else if (item.status === 'PARTIAL') {
       coverage.partial += 1;
+    } else if (item.status === 'MUTED') {
+      coverage.muted += 1;
+    } else if (item.status === 'SEALED') {
+      coverage.sealed += 1;
     } else if (item.status === 'MISSING_SOURCE') {
       coverage.missingSource += 1;
     }
