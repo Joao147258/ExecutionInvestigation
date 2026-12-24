@@ -13,6 +13,7 @@
 
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sanitizeDiagnostic } from '../../tools/execution-history/index.mjs';
@@ -97,6 +98,16 @@ export function validateTarget(val, authorizedRoots = getAuthorizedRoots()) {
   throw new Error('TARGET_OUTSIDE_AUTHORIZED_ROOTS');
 }
 
+function getAuthorizedLabParamsRoots() {
+  if (process.env.IE_AUTHORIZED_LAB_PARAMS_ROOT) {
+    return [path.resolve(process.env.IE_AUTHORIZED_LAB_PARAMS_ROOT)];
+  }
+  return [
+    path.join(REPO_ROOT, '.local', 'laboratories'),
+    path.join(os.homedir(), '.ambiente', 'laboratories'),
+  ];
+}
+
 export function validateParamsFile(val) {
   if (typeof val !== 'string' || !val.trim() || /[;&|`$<>\0\r\n]/.test(val) || val.includes('..')) {
     throw new Error('INVALID_PARAMS_FILE');
@@ -104,10 +115,17 @@ export function validateParamsFile(val) {
   if (!val.trim().endsWith('.json')) {
     throw new Error('PARAMS_FILE_MUST_BE_JSON');
   }
-  const baseRoot = process.env.IE_AUTHORIZED_LAB_PARAMS_ROOT
-    ? path.resolve(process.env.IE_AUTHORIZED_LAB_PARAMS_ROOT)
-    : path.join(REPO_ROOT, '.local', 'laboratories');
-  return assertConfinedPath(baseRoot, val.trim());
+  const roots = getAuthorizedLabParamsRoots();
+  for (const baseRoot of roots) {
+    try {
+      return assertConfinedPath(baseRoot, val.trim());
+    } catch (err) {
+      if (String(err?.message || '').startsWith('SYMLINK_ESCAPE_BLOCKED')) {
+        throw err;
+      }
+    }
+  }
+  throw new Error('PARAMS_FILE_OUTSIDE_AUTHORIZED_ROOTS');
 }
 
 function validateTemplateParams(params) {
@@ -249,16 +267,24 @@ function collectProjectBaseline(repoRoot = REPO_ROOT) {
   addDirNodes('integrations', 'features', 'Integração');
 
   const localLabProfiles = [];
-  const labDir = path.join(repoRoot, '.local', 'laboratories');
-  if (fs.existsSync(labDir)) {
+  const seenLabNames = new Set();
+  const labSearchDirs = [
+    path.join(repoRoot, '.local', 'laboratories'),
+    path.join(os.homedir(), '.ambiente', 'laboratories'),
+  ];
+  for (const labDir of labSearchDirs) {
+    if (!fs.existsSync(labDir)) continue;
     for (const entry of fs.readdirSync(labDir, { withFileTypes: true })) {
       if (!entry.isDirectory()) continue;
       const paramsPath = path.join(labDir, entry.name, 'parameters.json');
       if (!fs.existsSync(paramsPath)) continue;
       try {
         const parsed = JSON.parse(fs.readFileSync(paramsPath, 'utf8'));
+        const labName = validateSafeId(parsed.name || entry.name);
+        if (seenLabNames.has(labName)) continue;
+        seenLabNames.add(labName);
         localLabProfiles.push({
-          name: validateSafeId(parsed.name || entry.name),
+          name: labName,
           template: String(parsed.template || 'single-repo-development'),
           paramsFile: `${entry.name}/parameters.json`,
         });
@@ -291,7 +317,9 @@ function collectProjectBaseline(repoRoot = REPO_ROOT) {
 }
 
 function collectWavesStatus(repoRoot = REPO_ROOT) {
-  const hasOperacaoLimite = fs.existsSync(path.join(repoRoot, '.local', 'laboratories', 'operacao-limite-dev', 'parameters.json'));
+  const hasOperacaoLimite =
+    fs.existsSync(path.join(repoRoot, '.local', 'laboratories', 'operacao-limite-dev', 'parameters.json')) ||
+    fs.existsSync(path.join(os.homedir(), '.ambiente', 'laboratories', 'operacao-limite-dev', 'parameters.json'));
   const hasEngineeringUi = fs.existsSync(path.join(repoRoot, 'integrations', 'engineering-ui', 'index.mjs'));
   const hasTreeProject = fs.existsSync(path.join(repoRoot, 'tools', 'tree-project', 'index.mjs'));
   const hasArchitecture = fs.existsSync(path.join(repoRoot, 'tools', 'architecture', 'index.mjs'));

@@ -16,6 +16,7 @@ Todas as mudanças relevantes do `ExecutionInvestigation` são registradas neste
 - Regra mecânica de atualização do `CHANGELOG.md` (`CHANGELOG_NOT_UPDATED`) em `QG-PUB` (`tools/platform/quality-checks.mjs`) e validação de scripts de hooks em `QG-HARN`.
 
 ### Alterado
+- Estendido o confinamento portátil de perfis de laboratório em `integrations/docker-desktop-extension/host-bridge.mjs` para suportar `~/.ambiente/laboratories/` além de `.local/laboratories/`.
 - Ajustada a recomendação de política de rede em `tools/sandbox/probe.mjs` para orientar configuração em nível de laboratório (por sandbox/template) em vez de política global.
 - Atualizado o perfil de validação `templates/labs/profiles/validation/execution-investigation.profile.json` com o comando `verify-versioning` para alinhamento com as verificações obrigatórias do laboratório.
 - Reorganizada a árvore `templates/` por feature (`templates/labs/` e `templates/starter-kit/`) e domínio interno (`definitions/`, `schemas/`, `profiles/commandlocals/{host,sandbox}/`, `profiles/configurations/`, `profiles/validation/` em `labs/`; `modules/` e `skills/` em `starter-kit/`), com atualização de `tools/labs/`, `scripts/build-starter-kit.mjs`, `tools/platform/quality-checks.mjs`, testes e documentação.

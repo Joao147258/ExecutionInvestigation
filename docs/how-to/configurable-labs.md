@@ -43,3 +43,14 @@ node bin/dev-base.mjs sandbox logs --tail 50 --json
 ## 6. Integração Opcional com Docker Desktop e Starter Kit
 - **Docker Desktop:** o módulo opcional em `integrations/docker-desktop-extension/` consome apenas a CLI `dev-base` via `host-bridge.mjs` (allowlist + confirmação obrigatória para `create`/`rm`). O núcleo funciona 100% sem Docker Desktop.
 - **Starter Kit:** inclui apenas o schema e um scaffold neutro (`templates/starter-kit/modules/sandbox/labs/`), sem configurações privadas nem a extensão gráfica.
+
+## 7. Separação de Camadas e Fluxo de Ambientes
+O `ExecutionInvestigation` separa explicitamente cinco camadas para evitar acoplamento entre configuração pessoal, código público e runtime isolado:
+
+| Camada | Localização | Responsabilidade |
+|---|---|---|
+| **Gerenciamento do Host (CLI)** | `~/.ambiente/` | Configurações pessoais do launcher e receitas privadas de laboratórios (`~/.ambiente/laboratories/<labId>/`). |
+| **Privado do Repositório** | `<repo>/.local/` | Planejamentos, rascunhos, relatórios, evidências e contratos locais do projeto (protegidos por `.gitignore` e `.git/info/exclude`). |
+| **Runtime de Laboratórios** | `~/Dev_Labs/<labId>/` | Estado externo ao repositório (`workspace-anchor` gravável e artefatos `LCP`/`LRP` exportados). |
+| **Sistema XDG** | `~/.local/{bin,state}/`, `~/.config/` | Launchers/binários do usuário, estado do daemon `sandboxd`, metadados de provisionamento e ponteiro da ponte (`repo-root`). |
+| **Sandbox Isolada (SBX)** | `/workspace/` (microVM) | Clone gravável em `/workspace/repos/primary-core`, contexto em `/workspace/.lab-context/` e comandos em `/workspace/.sandbox-bin/`, mantendo o repositório do host montado em `:ro`. |
