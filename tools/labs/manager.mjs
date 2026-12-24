@@ -4,6 +4,7 @@
 
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { validateSafeId } from '../platform/index.mjs';
 import { createSbxBackend, diagnoseSandboxHost, resolveSbxExecutable } from '../sandbox/index.mjs';
@@ -351,9 +352,16 @@ export function createLab(options) {
     .map((r) => String(r.source || '').trim())
     .filter((src) => path.isAbsolute(src) && fs.existsSync(src));
 
+  let workspaceAnchor = null;
+  if (readOnlyWorkspaces.length > 0) {
+    workspaceAnchor = path.join(manifest.resolvedPaths.labStateRoot || stateDir || os.tmpdir(), plan.labId, 'workspace-anchor');
+    fs.mkdirSync(workspaceAnchor, { recursive: true, mode: 0o700 });
+  }
+
   const createRes = backend.create({
     name: plan.labId,
     agent: eff.agent.type,
+    workspace: workspaceAnchor,
     readOnlyWorkspaces,
     cpus: eff.resources?.cpus,
     memory: eff.resources?.memory,
@@ -368,7 +376,7 @@ export function createLab(options) {
     const wsBoot = backend.exec(plan.labId, [
       'sh',
       '-c',
-      'if [ ! -d /workspace ]; then (mkdir -p /workspace 2>/dev/null || (sudo -n mkdir -p /workspace && sudo -n chown "$(id -u):$(id -g)" /workspace)); fi',
+      'if [ ! -d /workspace ]; then (mkdir -p /workspace 2>/dev/null || (sudo -n mkdir -p /workspace && sudo -n chown "$(id -u):$(id -g)" /workspace)); fi && git config --global --add safe.directory "*"',
     ]);
     if (!wsBoot.ok) {
       return {
