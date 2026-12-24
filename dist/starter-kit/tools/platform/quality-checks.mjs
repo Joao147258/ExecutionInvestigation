@@ -445,7 +445,9 @@ export function checkContainers({ target }) {
 
   const allFiles = walkFiles(root, null, root, true).filter((f) => !f.rel.startsWith('dist/'));
   const composeFiles = allFiles.filter((f) => ['compose.yaml', 'compose.yml', 'docker-compose.yml', 'docker-compose.yaml'].includes(path.basename(f.rel)));
-  const dockerfiles = allFiles.filter((f) => path.basename(f.rel).startsWith('Dockerfile'));
+  const dockerfiles = allFiles.filter(
+    (f) => path.basename(f.rel).startsWith('Dockerfile') && !path.basename(f.rel).endsWith('.dockerignore'),
+  );
   const sbxFiles = allFiles.filter((f) => path.basename(f.rel) === 'sbxenv.yaml');
 
   if (composeFiles.length === 0 && dockerfiles.length === 0 && sbxFiles.length === 0) {
