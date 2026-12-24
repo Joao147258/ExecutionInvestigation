@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Engineering UI — Pré-visualização Independente (v0.3.0)</title>
+  <link rel="stylesheet" href="../theme/tokens.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>Engineering UI</h1>
+        <span class="version">Modo Preview Simulado (v0.3.0)</span>
+      </div>
+      <nav id="nav-links" aria-label="Navegação principal"></nav>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="env-bar">
+          <label for="preview-scenario">Cenário:</label>
+          <select id="preview-scenario">
+            <option value="ready">Normal (Ready)</option>
+            <option value="degraded">Degradado (Falha Gate/Auth)</option>
+            <option value="mutation-error">Erro em Mutação</option>
+            <option value="contract-mismatch">Incompatibilidade de Contrato</option>
+            <option value="unavailable">Serviço Indisponível</option>
+          </select>
+          <label for="env-filter">Ambiente:</label>
+          <select id="env-filter">
+            <option value="all">Todos (Host + Laboratórios)</option>
+            <option value="host">Ambiente Principal (Host)</option>
+            <option value="lab">Laboratórios Isolados (SBX)</option>
+          </select>
+          <span id="last-updated" class="muted">Nunca atualizado</span>
+        </div>
+        <div class="topbar-actions">
+          <span id="loading-indicator" class="badge badge-warn hidden">Carregando...</span>
+          <button id="btn-refresh" type="button">Atualizar</button>
+        </div>
+      </header>
+
+      <div id="mutation-banner" class="feedback-banner hidden" role="status"></div>
+      <div id="error-banner" class="error-banner hidden" role="alert"></div>
+      <main id="main-content" class="content"></main>
+    </div>
+  </div>
+
+  <div id="confirm-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box card">
+      <h3>Confirmação Obrigatória</h3>
+      <p id="confirm-text"></p>
+      <div class="actions">
+        <button id="btn-confirm-yes" type="button" class="btn-danger">Confirmar</button>
+        <button id="btn-confirm-no" type="button" class="btn-secondary">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="preview.js"></script>
+</body>
+</html>

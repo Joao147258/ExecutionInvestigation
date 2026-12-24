@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0",
+  "id": "isolated-agent",
+  "description": "Isolated agent runtime profile with zero host credential or session inheritance.",
+  "settings": {
+    "inheritHostCredentials": false,
+    "inheritHostPermissions": false,
+    "inheritHostSessions": false
+  }
+}

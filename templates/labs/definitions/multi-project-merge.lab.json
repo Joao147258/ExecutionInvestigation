@@ -1,0 +1,83 @@
+{
+  "schemaVersion": "1.0",
+  "id": "multi-project-merge",
+  "name": "Laboratório Multi-Projeto com Merge Experimental",
+  "purpose": "Template genérico e portável para validar um projeto principal submetido a merge experimental junto a dois projetos consumidores independentes em sandbox isolada.",
+  "backend": {
+    "type": "sbx",
+    "cloneMode": false
+  },
+  "agent": {
+    "type": "antigravity",
+    "autoInstall": true,
+    "inheritHostGlobals": false
+  },
+  "dependencies": ["git", "node>=24"],
+  "repositories": [
+    {
+      "id": "primary-core",
+      "role": "primary",
+      "source": "${PRIMARY_REPO_SOURCE}",
+      "ref": "main",
+      "destSubdir": "primary-core"
+    },
+    {
+      "id": "consumer-alpha",
+      "role": "consumer",
+      "source": "${CONSUMER_ALPHA_SOURCE}",
+      "ref": "main",
+      "destSubdir": "consumer-alpha"
+    },
+    {
+      "id": "consumer-beta",
+      "role": "consumer",
+      "source": "${CONSUMER_BETA_SOURCE}",
+      "ref": "main",
+      "destSubdir": "consumer-beta"
+    }
+  ],
+  "merges": [
+    {
+      "targetRepoId": "primary-core",
+      "sourceRef": "${EXPERIMENTAL_MERGE_REF}",
+      "strategy": "experimental"
+    }
+  ],
+  "contextFiles": {
+    "manifest": "laboratory.json",
+    "labGuide": "LAB.md",
+    "agentsGuide": "AGENTS.md",
+    "extra": []
+  },
+  "selectedConfigs": [],
+  "transferPolicy": {
+    "mode": "selective-allowlist",
+    "allowlist": [],
+    "excludeSecrets": true,
+    "writableEnvFiles": false
+  },
+  "resources": {
+    "cpus": 2,
+    "memory": "4g"
+  },
+  "networkPolicy": {
+    "mode": "balanced",
+    "denyHosts": []
+  },
+  "openableProjects": ["primary-core", "consumer-alpha", "consumer-beta"],
+  "validationCommands": [
+    {
+      "id": "primary-tests",
+      "workdir": "primary-core",
+      "argv": ["node", "--test"]
+    }
+  ],
+  "integrations": {
+    "dockerDesktopOptional": true,
+    "executionHistory": true
+  },
+  "persistencePolicy": {
+    "ephemeral": true,
+    "autoRemoveOnVerify": false
+  }
+}

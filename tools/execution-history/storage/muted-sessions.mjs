@@ -331,6 +331,22 @@ export function unmuteConversation(stateDir, conversationId, options = {}) {
   );
 }
 
+function parseEventTimestampMs(ev) {
+  const rawTs = ev?.timestamp ?? ev?.createdAt ?? ev?.ts ?? null;
+  return typeof rawTs === 'number' ? rawTs : (rawTs ? Date.parse(String(rawTs)) : NaN);
+}
+
+function isUserTurnEvent(ev) {
+  return (
+    ev?.canonicalType === 'USER_INPUT' ||
+    ev?.category === 'USER_REQUEST' ||
+    ev?.type === 'USER_MESSAGE' ||
+    ev?.source === 'HUMAN' ||
+    ev?.role === 'user' ||
+    ev?.kind === 'user'
+  );
+}
+
 /**
  * Filtra eventos que ocorreram dentro de faixas de corte fechadas (`[startAt, endAt]`).
  *
@@ -354,8 +370,7 @@ export function filterEventsByMutedRanges(events, ranges) {
   const kept = [];
   let omittedCount = 0;
   for (const ev of events) {
-    const rawTs = ev?.timestamp ?? ev?.createdAt ?? ev?.ts ?? null;
-    const tsMs = typeof rawTs === 'number' ? rawTs : (rawTs ? Date.parse(String(rawTs)) : NaN);
+    const tsMs = parseEventTimestampMs(ev);
     if (Number.isFinite(tsMs) && parsedRanges.some((r) => tsMs >= r.start && tsMs <= r.end)) {
       omittedCount += 1;
     } else {
@@ -363,4 +378,113 @@ export function filterEventsByMutedRanges(events, ranges) {
     }
   }
   return { events: kept, omittedCount };
+}
+
+/**
+ * Filtra eventos para compor o snapshot de uma seção de corte (`delta`, `last-turns`, `range` ou `full`).
+ *
+ * @param {any[]} events
+ * @param {{
+ *   cutMode?: 'delta'|'full',
+ *   cutState?: { cuts?: Array<{ createdAt?: string }>, ranges?: Array<{ endAt?: string|null }> }|null,
+ *   since?: string|null,
+ *   until?: string|null,
+ *   lastTurns?: number|null
+ * }} [options]
+ */
+export function filterEventsForCutSection(events, options = {}) {
+  const list = Array.isArray(events) ? events : [];
+  const lastTurns = Number.isInteger(options.lastTurns) && options.lastTurns >= 1 ? options.lastTurns : null;
+
+  if (lastTurns !== null) {
+    let seenTurns = 0;
+    let startIdx = 0;
+    for (let i = list.length - 1; i >= 0; i -= 1) {
+      if (isUserTurnEvent(list[i])) {
+        seenTurns += 1;
+        if (seenTurns === lastTurns) {
+          startIdx = i;
+          break;
+        }
+      }
+    }
+    const kept = seenTurns > 0 ? list.slice(startIdx) : list;
+    return {
+      events: kept,
+      omittedBeforeCount: list.length - kept.length,
+      effectiveMode: 'last-turns',
+      anchorAt: null,
+      appliedLastTurns: lastTurns,
+    };
+  }
+
+  const sinceMs = options.since ? Date.parse(String(options.since)) : NaN;
+  const untilMs = options.until ? Date.parse(String(options.until)) : NaN;
+  if (Number.isFinite(sinceMs) || Number.isFinite(untilMs)) {
+    const kept = list.filter((ev) => {
+      const tsMs = parseEventTimestampMs(ev);
+      if (!Number.isFinite(tsMs)) return false;
+      if (Number.isFinite(sinceMs) && tsMs < sinceMs) return false;
+      if (Number.isFinite(untilMs) && tsMs > untilMs) return false;
+      return true;
+    });
+    return {
+      events: kept,
+      omittedBeforeCount: list.length - kept.length,
+      effectiveMode: 'range',
+      anchorAt: Number.isFinite(sinceMs) ? new Date(sinceMs).toISOString() : null,
+      appliedLastTurns: null,
+    };
+  }
+
+  if (options.cutMode === 'full') {
+    return {
+      events: list,
+      omittedBeforeCount: 0,
+      effectiveMode: 'full',
+      anchorAt: null,
+      appliedLastTurns: null,
+    };
+  }
+
+  // Modo padrão `delta`: ancora no corte/retomada anterior mais recente, se existir.
+  let anchorMs = NaN;
+  let anchorAt = null;
+  const candidates = [];
+  for (const r of options.cutState?.ranges || []) {
+    if (r?.endAt) candidates.push(r.endAt);
+  }
+  for (const c of options.cutState?.cuts || []) {
+    if (c?.createdAt) candidates.push(c.createdAt);
+  }
+  for (const raw of candidates) {
+    const ms = Date.parse(String(raw));
+    if (Number.isFinite(ms) && (!Number.isFinite(anchorMs) || ms > anchorMs)) {
+      anchorMs = ms;
+      anchorAt = new Date(ms).toISOString();
+    }
+  }
+
+  if (!Number.isFinite(anchorMs)) {
+    return {
+      events: list,
+      omittedBeforeCount: 0,
+      effectiveMode: 'delta',
+      anchorAt: null,
+      appliedLastTurns: null,
+    };
+  }
+
+  const kept = list.filter((ev) => {
+    const tsMs = parseEventTimestampMs(ev);
+    return Number.isFinite(tsMs) && tsMs >= anchorMs;
+  });
+
+  return {
+    events: kept,
+    omittedBeforeCount: list.length - kept.length,
+    effectiveMode: 'delta',
+    anchorAt,
+    appliedLastTurns: null,
+  };
 }

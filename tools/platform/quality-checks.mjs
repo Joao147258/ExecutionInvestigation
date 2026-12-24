@@ -126,9 +126,11 @@ export function checkCode({ target }) {
 
   const mjsFiles = walkFiles(root, new Set(['.mjs']), root, false)
     .filter((f) => !f.rel.startsWith('dist/'));
+  const jsFiles = walkFiles(root, new Set(['.js']), root, false)
+    .filter((f) => !f.rel.startsWith('dist/'));
   const errors = [];
 
-  for (const f of mjsFiles) {
+  for (const f of [...mjsFiles, ...jsFiles]) {
     const res = spawnSync(process.execPath, ['--check', f.full], { encoding: 'utf8' });
     if (res.status !== 0) {
       errors.push({ file: f.rel, rule: 'SYNTAX_ERROR', message: (res.stderr || '').trim() });
@@ -174,7 +176,14 @@ export function checkCode({ target }) {
     ok: errors.length === 0,
     target: root,
     checkedMjsFiles: mjsFiles.length,
+    checkedJsFiles: jsFiles.length,
     checkedShFiles: shFiles.length,
+    technologyCoverage: {
+      mjs: 'PASS',
+      js: 'PASS',
+      sh: shellcheckStatus,
+      ts: tscStatus,
+    },
     optionalTools: {
       shellcheck: { status: shellcheckStatus },
       tsc: { status: tscStatus },
@@ -595,7 +604,7 @@ export function checkHarness({ target }) {
     }
   }
 
-  for (const skillRootRel of ['.agents/skills', 'templates/skills']) {
+  for (const skillRootRel of ['.agents/skills', 'templates/starter-kit/skills']) {
     const skillRoot = path.join(root, skillRootRel);
     if (!fs.existsSync(skillRoot)) continue;
     for (const dir of fs.readdirSync(skillRoot).sort()) {

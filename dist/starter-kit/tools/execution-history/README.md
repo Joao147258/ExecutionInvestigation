@@ -71,7 +71,7 @@ tools/execution-history/
 - `node scripts/history/cli.mjs --recover [--id <id>] [--apply] --workspace .` — planeja ou recupera conversas ausentes/desatualizadas.
 - `node scripts/history/cli.mjs --reorganize [--apply] --workspace .` — migra artefatos legados `projects/<hash>/` com arquivamento seguro.
 - `node scripts/history/cli.mjs --migrate-plan --workspace .` — gera plano determinístico em dry-run para migração v1.0 → v2.0.
-- `node scripts/history/cli.mjs --mute <id> [--reason "<texto>"] [--seal] [--scope ambiente] --workspace .` — salva snapshot do corte em `cuts/YYYY/MM/DD/` e congela a sessão.
+- `node scripts/history/cli.mjs --mute <id> [--reason "<texto>"] [--last-turns <N>] [--since <ISO>] [--until <ISO>] [--full] [--seal] [--scope ambiente] --workspace .` — salva snapshot da seção em `cuts/YYYY/MM/DD/` (padrão `delta` desde o corte/retomada anterior) e congela a sessão.
 - `node scripts/history/cli.mjs --unmute <id> [--force-sealed] [--scope ambiente] --workspace .` — retoma o registro (bloqueado automaticamente se a sessão foi selada por uma sessão nova).
 - `node scripts/history/cli.mjs --list-muted [--scope ambiente] --workspace .` — lista sessões cortadas e seladas.
 - Comandos inline na conversa (via `PreInvocation`, 0 tokens): `/corte [--final] [motivo]` e `/retomar`.

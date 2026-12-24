@@ -1,0 +1,89 @@
+{
+  "schemaVersion": "1.1",
+  "id": "single-repo-development",
+  "name": "Single Repository Development Laboratory",
+  "purpose": "Provide an isolated and persistent development environment for a single repository, supporting local state restoration, configurable agents, command launchers and independent validation.",
+  "backend": {
+    "type": "sbx",
+    "cloneMode": false
+  },
+  "agent": {
+    "type": "antigravity",
+    "autoInstall": true,
+    "inheritHostGlobals": false
+  },
+  "dependencies": [
+    "git",
+    "node>=24"
+  ],
+  "repositories": [
+    {
+      "id": "primary-core",
+      "role": "primary",
+      "source": "${PRIMARY_REPO_SOURCE}",
+      "ref": "${PRIMARY_BASE_REF}",
+      "destSubdir": "primary-core"
+    }
+  ],
+  "restoration": {
+    "mode": "context-package",
+    "includeLocalCommits": true,
+    "includeWorkingTree": true,
+    "includeUntrackedFiles": "selective",
+    "includeIgnoredFiles": "selective",
+    "verifyIntegrity": true
+  },
+  "contextFiles": {
+    "manifest": "laboratory.json",
+    "labGuide": "LAB.md",
+    "agentsGuide": "AGENTS.md",
+    "extra": []
+  },
+  "configuration": {
+    "mode": "isolated",
+    "profiles": "${CONFIGURATION_PROFILES}",
+    "inheritHostCredentials": false,
+    "inheritHostPermissions": false,
+    "inheritHostSessions": false
+  },
+  "commandLocals": {
+    "enabled": true,
+    "installationScope": "sandbox-user",
+    "installationMode": "generated",
+    "profiles": "${COMMANDLOCAL_PROFILES}",
+    "inheritHostCommands": false,
+    "validateAfterInstall": true
+  },
+  "selectedConfigs": [],
+  "transferPolicy": {
+    "mode": "selective-allowlist",
+    "allowlist": [],
+    "excludeSecrets": true,
+    "writableEnvFiles": false
+  },
+  "resources": {
+    "cpus": 2,
+    "memory": "4g"
+  },
+  "networkPolicy": {
+    "mode": "balanced",
+    "denyHosts": []
+  },
+  "openableProjects": [
+    "primary-core"
+  ],
+  "validationProfile": "${VALIDATION_PROFILE}",
+  "integrations": {
+    "dockerDesktopOptional": true,
+    "executionHistory": true,
+    "executionPipeline": "optional",
+    "architectureIntelligence": "optional"
+  },
+  "persistencePolicy": {
+    "ephemeral": false,
+    "reuseExisting": true,
+    "autoRemoveOnVerify": false,
+    "requireExplicitRemoval": true,
+    "requireResultExportBeforeRemoval": true
+  }
+}

@@ -86,15 +86,39 @@ function extractLastUserText(transcriptPath) {
 function parseCorteArgs(rawArgs) {
   const tokens = String(rawArgs || '').trim().split(/\s+/).filter(Boolean);
   let seal = false;
+  let mode = 'delta';
+  let lastTurns = null;
+  let since = null;
+  let until = null;
   const reasonParts = [];
-  for (const tok of tokens) {
+  for (let i = 0; i < tokens.length; i += 1) {
+    const tok = tokens[i];
     if (tok === '--final' || tok === '--seal') {
       seal = true;
+    } else if (tok === '--full') {
+      mode = 'full';
+    } else if (tok === '--delta') {
+      mode = 'delta';
+    } else if ((tok === '--last-turns' || tok === '--ultimos') && tokens[i + 1]) {
+      const n = Number.parseInt(tokens[i + 1], 10);
+      if (Number.isInteger(n) && n >= 1) lastTurns = n;
+      i += 1;
+    } else if (tok === '--since' && tokens[i + 1]) {
+      since = tokens[i + 1];
+      i += 1;
+    } else if (tok === '--until' && tokens[i + 1]) {
+      until = tokens[i + 1];
+      i += 1;
     } else {
       reasonParts.push(tok);
     }
   }
-  return { seal, reason: reasonParts.join(' ').trim() || null };
+  const effectiveMode = lastTurns !== null ? 'last-turns' : (since || until ? 'range' : mode);
+  return {
+    seal,
+    reason: reasonParts.join(' ').trim() || null,
+    cutScope: { mode: effectiveMode, lastTurns, since, until },
+  };
 }
 
 function main() {
@@ -127,7 +151,7 @@ function main() {
     const retomarMatch = trimmed.match(/^(?:\/|!)retomar$/i);
 
     if ((corteMatch || isCorteMarker) && payload?.conversationId) {
-      const { seal, reason } = parseCorteArgs(corteMatch ? corteMatch[1] : '');
+      const { seal, reason, cutScope } = parseCorteArgs(corteMatch ? corteMatch[1] : '');
       let cutSnapshot = null;
       if (payload.transcriptPath) {
         const cutRes = runBootstrapPipeline({
@@ -135,6 +159,7 @@ function main() {
           config,
           saveCutSnapshot: true,
           ignoreMute: true,
+          cutScope,
           requireTranscriptPath: true,
           triggerReason: 'hook-pre-invocation-cut',
         });
@@ -151,9 +176,11 @@ function main() {
 
       if (muteRes.ok) {
         const loc = cutSnapshot?.relativePath ? `\n- Snapshot salvo em: \`${cutSnapshot.relativePath}\`` : '';
+        const scopeMode = cutSnapshot?.scope?.mode || cutScope?.mode || 'delta';
+        const scopeInfo = `\n- Escopo do snapshot: \`${scopeMode}\``;
         const modeLabel = seal ? 'Corte **final (selado)**' : `Corte #${muteRes.session.cutCount}`;
         out = userNoticeResult(
-          `${modeLabel} aplicado para a sessão \`${payload.conversationId}\`.${loc}\n- Novos turnos não serão gravados no Markdown até \`/retomar\`.`,
+          `${modeLabel} aplicado para a sessão \`${payload.conversationId}\`.${loc}${scopeInfo}\n- Novos turnos não serão gravados no Markdown até \`/retomar\`.`,
         );
       } else {
         out = userNoticeResult(`Não foi possível aplicar \`/corte\`: \`${muteRes.reason}\`.`);

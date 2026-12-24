@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "1.0",
+  "id": "execution-investigation",
+  "description": "Full quality gates and test suite for ExecutionInvestigation inside the sandbox.",
+  "validationCommands": [
+    {
+      "id": "build-starter-kit",
+      "workdir": "primary-core",
+      "argv": ["node", "scripts/build-starter-kit.mjs"]
+    },
+    {
+      "id": "verify-full",
+      "workdir": "primary-core",
+      "argv": ["node", "scripts/verify-all.mjs", "--target", ".", "--profile", "full"]
+    },
+    {
+      "id": "unit-tests",
+      "workdir": "primary-core",
+      "argv": ["node", "--test", "tests/*/*.test.mjs"]
+    },
+    {
+      "id": "verify-versioning",
+      "workdir": "primary-core",
+      "argv": ["node", "scripts/verify-versioning.mjs", "--target", "."]
+    }
+  ]
+}

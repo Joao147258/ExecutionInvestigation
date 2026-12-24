@@ -24,6 +24,7 @@ export { reorganizeLegacyLayout } from './reorganize.mjs';
 export { readJsonIfExists } from './storage/atomic.mjs';
 export {
   filterEventsByMutedRanges,
+  filterEventsForCutSection,
   getSessionCutState,
   isConversationMutedOrSealed,
   muteConversation,

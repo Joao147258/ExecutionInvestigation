@@ -1,0 +1,62 @@
+{
+  "schemaVersion": "1.0",
+  "id": "consumer-lab-example",
+  "name": "Laboratório Neutro de Exemplo",
+  "purpose": "Scaffold portátil para projetos consumidores validarem alterações em sandbox isolada.",
+  "backend": {
+    "type": "sbx",
+    "cloneMode": true
+  },
+  "agent": {
+    "type": "shell",
+    "autoInstall": false,
+    "inheritHostGlobals": false
+  },
+  "dependencies": ["git", "node>=24"],
+  "repositories": [
+    {
+      "id": "app-main",
+      "role": "primary",
+      "source": "${REPO_SOURCE}",
+      "ref": "main",
+      "destSubdir": "app-main"
+    }
+  ],
+  "merges": [],
+  "contextFiles": {
+    "manifest": "laboratory.json",
+    "labGuide": "LAB.md",
+    "agentsGuide": "AGENTS.md",
+    "extra": []
+  },
+  "transferPolicy": {
+    "mode": "selective-allowlist",
+    "allowlist": [],
+    "excludeSecrets": true,
+    "writableEnvFiles": false
+  },
+  "resources": {
+    "cpus": 2,
+    "memory": "2g"
+  },
+  "networkPolicy": {
+    "mode": "balanced",
+    "denyHosts": []
+  },
+  "openableProjects": ["app-main"],
+  "validationCommands": [
+    {
+      "id": "unit-tests",
+      "workdir": "app-main",
+      "argv": ["node", "--test"]
+    }
+  ],
+  "integrations": {
+    "dockerDesktopOptional": false,
+    "executionHistory": true
+  },
+  "persistencePolicy": {
+    "ephemeral": true,
+    "autoRemoveOnVerify": false
+  }
+}

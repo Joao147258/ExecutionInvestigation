@@ -1,0 +1,6 @@
+{
+  "schemaVersion": "1.0",
+  "id": "antigravity",
+  "description": "Isolated Antigravity CLI expectations without inheriting host globals.",
+  "commands": []
+}

@@ -70,6 +70,10 @@ async function runOptionalLocalVerifier(filename, fnName, args, missingStatus = 
   else if (filename === 'verify-distributions.mjs') mod = await import('./verify-distributions.mjs');
   else if (filename === 'verify-template.mjs') mod = await import('./verify-template.mjs');
   else if (filename === 'verify-publication.mjs') mod = await import('./verify-publication.mjs');
+  else if (filename === 'verify-inline-docs.mjs') mod = await import('./verify-inline-docs.mjs');
+  else if (filename === 'verify-skills.mjs') mod = await import('./verify-skills.mjs');
+  else if (filename === 'verify-scripts.mjs') mod = await import('./verify-scripts.mjs');
+  else if (filename === 'verify-meta.mjs') mod = await import('./verify-meta.mjs');
   else return { status: 'NOT_RUN', ok: false, reason: `UNKNOWN_VERIFIER:${filename}` };
   return mod[fnName](args);
 }
@@ -212,6 +216,14 @@ async function main() {
         checkHistory: effectiveProfile === 'release',
       });
       runDocs();
+      checks.inlineDocs = await runOptionalLocalVerifier('verify-inline-docs.mjs', 'verifyInlineDocs', { target }, 'NOT_APPLICABLE');
+      gates['QG-INLINE'] = checks.inlineDocs;
+      checks.skills = await runOptionalLocalVerifier('verify-skills.mjs', 'verifySkills', { target }, 'NOT_APPLICABLE');
+      gates['QG-SKILL'] = checks.skills;
+      checks.scripts = await runOptionalLocalVerifier('verify-scripts.mjs', 'verifyScripts', { target }, 'NOT_APPLICABLE');
+      gates['QG-SCRIPT'] = checks.scripts;
+      checks.meta = await runOptionalLocalVerifier('verify-meta.mjs', 'verifyMeta', {}, 'NOT_APPLICABLE');
+      gates['QG-META'] = checks.meta;
       runCont();
       runHarn();
       if (fs.existsSync(path.join(target, 'execution-history.config.json'))) {

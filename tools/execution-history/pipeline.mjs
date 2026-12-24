@@ -39,6 +39,7 @@ import { canonicalStringify, sha256Hex, atomicWriteFile } from './storage/atomic
 import { withLock } from './storage/locks.mjs';
 import {
   filterEventsByMutedRanges,
+  filterEventsForCutSection,
   getSessionCutState,
   isConversationMutedOrSealed,
   registerActiveSession,
@@ -131,6 +132,7 @@ export function runBootstrapPipeline({
   ignoreMute = false,
   saveCutSnapshot = false,
   cutNumber = null,
+  cutScope = null,
   limits = {},
   externalVerification,
   externalGovernance,
@@ -397,6 +399,27 @@ export function runBootstrapPipeline({
     }
   }
 
+  let cutSectionMeta = null;
+  if (saveCutSnapshot) {
+    const sectionRes = filterEventsForCutSection(consolidated.events, {
+      cutMode: cutScope?.mode || 'delta',
+      cutState,
+      since: cutScope?.since || null,
+      until: cutScope?.until || null,
+      lastTurns: cutScope?.lastTurns ?? null,
+    });
+    consolidated.events = sectionRes.events;
+    if (sectionRes.omittedBeforeCount > 0) {
+      allLimitations.push(`CUT_SECTION_SCOPED:${sectionRes.effectiveMode}:${sectionRes.omittedBeforeCount}`);
+    }
+    cutSectionMeta = {
+      mode: sectionRes.effectiveMode,
+      omittedBeforeCount: sectionRes.omittedBeforeCount,
+      anchorAt: sectionRes.anchorAt,
+      appliedLastTurns: sectionRes.appliedLastTurns,
+    };
+  }
+
   const taskGraph = buildTaskGraph({
     conversationId: rootConversationId,
     events: consolidated.events,
@@ -636,6 +659,7 @@ export function runBootstrapPipeline({
         relativePath: cutRel.relativePath,
         centralPath,
         mirrorPath,
+        scope: cutSectionMeta,
       },
       identity: record.identity,
       contentHash,

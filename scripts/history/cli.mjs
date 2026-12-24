@@ -292,12 +292,22 @@ function main() {
   if (args.includes('--mute')) {
     const id = getArgValue(args, '--mute');
     if (!id) {
-      process.stderr.write('Usage: node scripts/history/cli.mjs --mute <conversationId> [--reason "<text>"] [--seal] [--scope ambiente]\n');
+      process.stderr.write(
+        'Usage: node scripts/history/cli.mjs --mute <conversationId> [--reason "<text>"] [--seal] [--full|--delta] [--last-turns <N>] [--since <ISO>] [--until <ISO>] [--scope ambiente]\n',
+      );
       process.exitCode = 1;
       return;
     }
     const reason = getArgValue(args, '--reason');
     const seal = args.includes('--seal');
+    const rawLastTurns = getArgValue(args, '--last-turns');
+    const parsedLastTurns = rawLastTurns ? Number.parseInt(rawLastTurns, 10) : null;
+    const cutScope = {
+      mode: args.includes('--full') ? 'full' : 'delta',
+      lastTurns: Number.isInteger(parsedLastTurns) && parsedLastTurns >= 1 ? parsedLastTurns : null,
+      since: getArgValue(args, '--since'),
+      until: getArgValue(args, '--until'),
+    };
     const cutRes = runBootstrapPipeline({
       payload: {
         conversationId: id,
@@ -307,6 +317,7 @@ function main() {
       config,
       saveCutSnapshot: true,
       ignoreMute: true,
+      cutScope,
       requireTranscriptPath: false,
       triggerReason: 'cli-mute-cut',
     });

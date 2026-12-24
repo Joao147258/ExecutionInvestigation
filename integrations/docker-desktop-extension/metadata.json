@@ -1,0 +1,21 @@
+{
+  "icon": "icon.svg",
+  "ui": {
+    "dashboard-tab": {
+      "title": "ExecutionInvestigation",
+      "src": "docker-desktop-extension/ui/index.html",
+      "root": "ui"
+    }
+  },
+  "host": {
+    "binaries": [
+      {
+        "linux": [
+          {
+            "path": "/linux/ie-labs-bridge.sh"
+          }
+        ]
+      }
+    ]
+  }
+}

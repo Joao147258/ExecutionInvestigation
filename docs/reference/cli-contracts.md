@@ -23,7 +23,8 @@ Schema JSON padrão: `{ ok: boolean, status: "PASS"|"FAIL"|"BLOCKED", command: s
 | `projects list` | — | `[--catalog <file>] [--json]` | — |
 | `projects doctor` | — | `[--target <dir>]` (`cwd`), `[--catalog <file>] [--json]` | `TARGET_NOT_FOUND` |
 | `investigate collect` | `--workspace <dir>`, `--output-dir <dir>` | `[--topic <slug>]` (`general`), `[--provider-source-root <dir>] [--json]` | `WORKSPACE_AND_OUTPUT_DIR_REQUIRED`, `OUTPUT_DIR_INSIDE_WORKSPACE`, `PATH_TRAVERSAL_BLOCKED` |
-| `sandbox diagnose\|profiles\|plan\|verify` | — | `[--target <dir>]` (`cwd`), `[--profile essential\|full]` (`essential`), `[--clone] [--json]` | `SBX_CLI_NOT_INSTALLED`, `SANDBOX_PROFILE_OR_BASE_MISSING` |
+| `sandbox diagnose\|doctor\|status\|logs\|profiles\|plan\|verify` | — | `[--target <dir>]` (`cwd`), `[--profile essential\|full]` (`essential`), `[--clone] [--human] [--tail <n>] [--json]` | `SBX_CLI_NOT_INSTALLED`, `AUTH_REQUIRED`, `DAEMON_STOPPED`, `SANDBOX_PROFILE_OR_BASE_MISSING` |
+| `lab list\|templates\|plan\|create\|inspect\|open\|exec\|start\|stop\|logs\|processes\|containers\|verify\|rm\|doctor\|requirements\|compare\|executions\|experiments` | — | `[--target <dir>]`, `[--template <id>]`, `[--name <id>]`, `[--project <subdir>]`, `[--agent antigravity\|shell]`, `[--param K=V]`, `[--confirm]`, `[--action list\|validate\|compare]` | `EXPLICIT_CONFIRMATION_REQUIRED`, `UNRESOLVED_PLACEHOLDER`, `MERGE_CONFLICT`, `EXPLICIT_PROJECT_ID_MISMATCH` |
 | `starter-kit` | — | `[--target <dir>]` (`cwd`), `[--modules ...]` (`base,validation`), `[--plan\|--apply\|--update\|--rollback <id>\|--remove] [--git-init] [--force]` | `LOCAL_MODIFICATION_DETECTED`, `INVALID_IDENTIFIER` |
 
 ## 3. `bin/eh-inspect.mjs`

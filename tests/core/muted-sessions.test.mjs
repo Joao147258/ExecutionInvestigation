@@ -7,6 +7,7 @@ import test from 'node:test';
 import {
   discoverProjectConversations,
   filterEventsByMutedRanges,
+  filterEventsForCutSection,
   getSessionCutState,
   isConversationMutedOrSealed,
   muteConversation,
@@ -415,6 +416,159 @@ test('cli.mjs --mute, --list-muted, and --unmute work with --scope ambiente', ()
     const unmuteJson = JSON.parse(unmuteOut);
     assert.equal(unmuteJson.ok, true);
     assert.equal(unmuteJson.session.status, 'ACTIVE');
+  } finally {
+    fs.rmSync(env.root, { recursive: true, force: true });
+  }
+});
+
+test('filterEventsForCutSection supports delta, lastTurns, since/until, and full modes', () => {
+  const events = [
+    { type: 'USER_MESSAGE', timestamp: '2026-12-24T10:00:00.000Z', content: 'Turno 1' },
+    { type: 'AGENT_RESPONSE', timestamp: '2026-12-24T10:00:05.000Z', content: 'Resp 1' },
+    { type: 'USER_MESSAGE', timestamp: '2026-12-24T10:05:00.000Z', content: 'Turno 2' },
+    { type: 'AGENT_RESPONSE', timestamp: '2026-12-24T10:05:05.000Z', content: 'Resp 2' },
+    { type: 'USER_MESSAGE', timestamp: '2026-12-24T10:10:00.000Z', content: 'Turno 3' },
+    { type: 'AGENT_RESPONSE', timestamp: '2026-12-24T10:10:05.000Z', content: 'Resp 3' },
+  ];
+
+  const lastOne = filterEventsForCutSection(events, { lastTurns: 1 });
+  assert.equal(lastOne.effectiveMode, 'last-turns');
+  assert.equal(lastOne.events.length, 2);
+  assert.equal(lastOne.events[0].content, 'Turno 3');
+  assert.equal(lastOne.omittedBeforeCount, 4);
+
+  const ranged = filterEventsForCutSection(events, {
+    since: '2026-12-24T10:05:00.000Z',
+    until: '2026-12-24T10:06:00.000Z',
+  });
+  assert.equal(ranged.effectiveMode, 'range');
+  assert.equal(ranged.events.length, 2);
+  assert.equal(ranged.events[0].content, 'Turno 2');
+
+  const delta = filterEventsForCutSection(events, {
+    cutMode: 'delta',
+    cutState: {
+      cuts: [{ createdAt: '2026-12-24T10:02:00.000Z' }],
+      ranges: [{ startAt: '2026-12-24T10:02:00.000Z', endAt: '2026-12-24T10:08:00.000Z' }],
+    },
+  });
+  assert.equal(delta.effectiveMode, 'delta');
+  assert.equal(delta.events.length, 2);
+  assert.equal(delta.events[0].content, 'Turno 3');
+
+  const full = filterEventsForCutSection(events, {
+    cutMode: 'full',
+    cutState: { cuts: [{ createdAt: '2026-12-24T10:08:00.000Z' }] },
+  });
+  assert.equal(full.effectiveMode, 'full');
+  assert.equal(full.events.length, 6);
+});
+
+test('runBootstrapPipeline saveCutSnapshot scopes by lastTurns and delta without leaking prior turns', () => {
+  const env = makeTempEnv();
+  try {
+    const sid = 'conv-section-1111';
+    const transcriptPath = writeTranscript(env.sourceRoot, sid, [
+      { type: 'USER_INPUT', content: 'Assunto antigo templates', created_at: '2026-12-24T10:00:00.000Z' },
+      { type: 'PLANNER_RESPONSE', content: 'Resposta antiga templates', created_at: '2026-12-24T10:00:10.000Z' },
+      { type: 'USER_INPUT', content: 'Investigacao profunda extensao', created_at: '2026-12-24T10:10:00.000Z' },
+      { type: 'PLANNER_RESPONSE', content: 'Resultado investigacao extensao', created_at: '2026-12-24T10:10:10.000Z' },
+    ]);
+    appendHistoryEntry(env.sourceRoot, env.workspace, sid, Date.parse('2026-12-24T10:00:00.000Z'));
+
+    // 1) --last-turns 1 captura apenas a secao da investigacao
+    const cutLast = runBootstrapPipeline({
+      payload: { conversationId: sid, workspacePaths: [env.workspace], transcriptPath, fullyIdle: true },
+      config: env.config,
+      saveCutSnapshot: true,
+      ignoreMute: true,
+      cutScope: { mode: 'delta', lastTurns: 1 },
+      now: () => new Date('2026-12-24T10:11:00.000Z'),
+    });
+    assert.equal(cutLast.ok, true);
+    assert.equal(cutLast.cut.scope.mode, 'last-turns');
+    assert.ok(cutLast.cut.scope.omittedBeforeCount >= 1);
+    const mdLast = fs.readFileSync(cutLast.cut.centralPath, 'utf8');
+    assert.ok(mdLast.includes('Investigacao profunda extensao'));
+    assert.ok(!mdLast.includes('Assunto antigo templates'));
+
+    // 2) Registra corte e retoma; proximo corte em modo delta padrao captura apenas novos turnos
+    muteConversation(env.stateDir, sid, {
+      cutRelativePath: cutLast.cut.relativePath,
+      now: () => new Date('2026-12-24T10:11:00.000Z'),
+    });
+    unmuteConversation(env.stateDir, sid, { now: () => new Date('2026-12-24T10:12:00.000Z') });
+
+    writeTranscript(env.sourceRoot, sid, [
+      { type: 'USER_INPUT', content: 'Assunto antigo templates', created_at: '2026-12-24T10:00:00.000Z' },
+      { type: 'PLANNER_RESPONSE', content: 'Resposta antiga templates', created_at: '2026-12-24T10:00:10.000Z' },
+      { type: 'USER_INPUT', content: 'Investigacao profunda extensao', created_at: '2026-12-24T10:10:00.000Z' },
+      { type: 'PLANNER_RESPONSE', content: 'Resultado investigacao extensao', created_at: '2026-12-24T10:10:10.000Z' },
+      { type: 'USER_INPUT', content: 'Nova secao pos retomada', created_at: '2026-12-24T10:15:00.000Z' },
+      { type: 'PLANNER_RESPONSE', content: 'Resposta pos retomada', created_at: '2026-12-24T10:15:10.000Z' },
+    ]);
+
+    const cutDelta = runBootstrapPipeline({
+      payload: { conversationId: sid, workspacePaths: [env.workspace], transcriptPath, fullyIdle: true },
+      config: env.config,
+      saveCutSnapshot: true,
+      ignoreMute: true,
+      now: () => new Date('2026-12-24T10:16:00.000Z'),
+    });
+    assert.equal(cutDelta.ok, true);
+    assert.equal(cutDelta.cut.scope.mode, 'delta');
+    const mdDelta = fs.readFileSync(cutDelta.cut.centralPath, 'utf8');
+    assert.ok(mdDelta.includes('Nova secao pos retomada'));
+    assert.ok(!mdDelta.includes('Assunto antigo templates'));
+    assert.ok(!mdDelta.includes('Investigacao profunda extensao'));
+  } finally {
+    fs.rmSync(env.root, { recursive: true, force: true });
+  }
+});
+
+test('on-pre-invocation.mjs parses /corte --last-turns 1 and scopes snapshot', () => {
+  const env = makeTempEnv();
+  try {
+    const hookPath = path.join(REPO_ROOT, 'scripts', 'history', 'on-pre-invocation.mjs');
+    const sid = 'conv-hook-sec-1';
+    const transcriptPath = writeTranscript(env.sourceRoot, sid, [
+      { type: 'USER_INPUT', content: 'Assunto inicial', created_at: '2026-12-24T10:00:00.000Z' },
+      { type: 'PLANNER_RESPONSE', content: 'Resp inicial', created_at: '2026-12-24T10:00:05.000Z' },
+      { type: 'USER_INPUT', content: 'Secao alvo corte', created_at: '2026-12-24T10:05:00.000Z' },
+      { type: 'PLANNER_RESPONSE', content: 'Resp secao alvo', created_at: '2026-12-24T10:05:05.000Z' },
+    ]);
+    appendHistoryEntry(env.sourceRoot, REPO_ROOT, sid, Date.parse('2026-12-24T10:00:00.000Z'));
+
+    const res = execFileSync(
+      process.execPath,
+      [hookPath],
+      {
+        input: JSON.stringify({
+          invocationNum: 0,
+          conversationId: sid,
+          transcriptPath,
+          lastUserInput: '/corte --last-turns 1 secao investigacao',
+          workspacePaths: [REPO_ROOT],
+        }),
+        env: {
+          ...process.env,
+          EH_STATE_DIR: env.stateDir,
+          EH_CENTRAL_DIR: env.centralDir,
+          EH_PROVIDER_SOURCE_ROOT: env.sourceRoot,
+          EH_EXPECTED_WORKSPACE_ROOT: env.workspace,
+        },
+        encoding: 'utf8',
+      },
+    );
+    const out = JSON.parse(res);
+    assert.equal(out.terminationBehavior, 'terminate');
+    assert.ok(out.injectSteps[0].systemMessage.metadata.user_markdown.includes('Escopo do snapshot: `last-turns`'));
+
+    const state = getSessionCutState(env.stateDir, sid);
+    const cutFile = path.join(env.centralDir, state.cuts[0].relativePath);
+    const cutMd = fs.readFileSync(cutFile, 'utf8');
+    assert.ok(cutMd.includes('Secao alvo corte'));
+    assert.ok(!cutMd.includes('Assunto inicial'));
   } finally {
     fs.rmSync(env.root, { recursive: true, force: true });
   }
