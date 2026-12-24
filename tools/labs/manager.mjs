@@ -376,7 +376,7 @@ export function createLab(options) {
     const wsBoot = backend.exec(plan.labId, [
       'sh',
       '-c',
-      'if [ ! -d /workspace ]; then (mkdir -p /workspace 2>/dev/null || (sudo -n mkdir -p /workspace && sudo -n chown "$(id -u):$(id -g)" /workspace)); fi && git config --global --add safe.directory "*"',
+      'if [ ! -d /workspace ]; then (mkdir -p /workspace 2>/dev/null || (sudo -n mkdir -p /workspace && sudo -n chown "$(id -u):$(id -g)" /workspace)); fi && mkdir -p /workspace/repos && git config --global --add safe.directory "*"',
     ]);
     if (!wsBoot.ok) {
       return {
