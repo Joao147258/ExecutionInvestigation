@@ -12,8 +12,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   discoverProjectConversations,
+  getSessionCutState,
+  muteConversation,
   planFormatAndNamingMigration,
   readJsonIfExists,
+  readMutedSessions,
   readRegistryReadOnly,
   reconcileStorage,
   recoverConversations,
@@ -21,6 +24,7 @@ import {
   reorganizeLegacyLayout,
   resolveBootstrapConfig,
   runBootstrapPipeline,
+  unmuteConversation,
   validateBootstrapConfig,
   verifyBootstrapStorage,
 } from '../../tools/execution-history/index.mjs';
@@ -55,7 +59,19 @@ function buildConfigFromArgs(args) {
   if (args.includes('--no-mirror')) opts.noMirror = true;
   if (stateDir) opts.stateDir = stateDir;
   if (sourceRoot) opts.allowedSourceRoots = [sourceRoot];
-  return resolveBootstrapConfig(opts);
+  const baseConfig = resolveBootstrapConfig(opts);
+  const scope = getArgValue(args, '--scope');
+  if (scope === 'ambiente') {
+    return resolveBootstrapConfig({
+      ...opts,
+      expectedWorkspaceRoot: baseConfig.expectedWorkspaceRoot,
+      projectName: opts.projectName || `${baseConfig.projectName} (Ambiente)`,
+      projectIdentifier: opts.projectIdentifier || `${baseConfig.projectIdentifier}-ambiente`,
+      directoryKey: opts.directoryKey || `${baseConfig.directoryKey}-ambiente`,
+      mirrorDir: opts.noMirror ? undefined : (opts.mirrorDir || path.join(baseConfig.expectedWorkspaceRoot, 'records', 'ambiente')),
+    });
+  }
+  return baseConfig;
 }
 
 function inspectStopHook(workspaceRoot) {
@@ -127,6 +143,7 @@ function runDoctor(config) {
     hookError: hookCheck.error,
     registryPresent: Boolean(registry),
     pendingQueueCount: pendingQueue.items.length,
+    mutedSessionsCount: Object.keys(readMutedSessions(config.stateDir).sessions || {}).length,
     diagnosticsCount: diagCount,
   };
 }
@@ -163,8 +180,9 @@ function main() {
     const discovery = discoverProjectConversations({ config, registry });
     const discovered = discovery.conversations.find((c) => c.conversationId === id) || null;
     const regEntry = registry?.conversations?.[id] || null;
-    const ok = Boolean(discovered || regEntry);
-    process.stdout.write(`${JSON.stringify({ ok, conversationId: id, discovered, registryEntry: regEntry }, null, 2)}\n`);
+    const cutState = getSessionCutState(config.stateDir, id);
+    const ok = Boolean(discovered || regEntry || cutState);
+    process.stdout.write(`${JSON.stringify({ ok, conversationId: id, discovered, registryEntry: regEntry, cutState }, null, 2)}\n`);
     process.exitCode = ok ? 0 : 1;
     return;
   }
@@ -271,8 +289,71 @@ function main() {
     return;
   }
 
+  if (args.includes('--mute')) {
+    const id = getArgValue(args, '--mute');
+    if (!id) {
+      process.stderr.write(
+        'Usage: node scripts/history/cli.mjs --mute <conversationId> [--reason "<text>"] [--seal] [--full|--delta] [--last-turns <N>] [--since <ISO>] [--until <ISO>] [--scope ambiente]\n',
+      );
+      process.exitCode = 1;
+      return;
+    }
+    const reason = getArgValue(args, '--reason');
+    const seal = args.includes('--seal');
+    const rawLastTurns = getArgValue(args, '--last-turns');
+    const parsedLastTurns = rawLastTurns ? Number.parseInt(rawLastTurns, 10) : null;
+    const cutScope = {
+      mode: args.includes('--full') ? 'full' : 'delta',
+      lastTurns: Number.isInteger(parsedLastTurns) && parsedLastTurns >= 1 ? parsedLastTurns : null,
+      since: getArgValue(args, '--since'),
+      until: getArgValue(args, '--until'),
+    };
+    const cutRes = runBootstrapPipeline({
+      payload: {
+        conversationId: id,
+        workspacePaths: [config.expectedWorkspaceRoot],
+        fullyIdle: true,
+      },
+      config,
+      saveCutSnapshot: true,
+      ignoreMute: true,
+      cutScope,
+      requireTranscriptPath: false,
+      triggerReason: 'cli-mute-cut',
+    });
+    const muteRes = muteConversation(config.stateDir, id, {
+      reason,
+      seal,
+      cutRelativePath: cutRes.ok ? cutRes.cut?.relativePath || null : null,
+    });
+    process.stdout.write(`${JSON.stringify({ ...muteRes, cutSnapshot: cutRes.ok ? cutRes.cut : null }, null, 2)}\n`);
+    process.exitCode = muteRes.ok ? 0 : 1;
+    return;
+  }
+
+  if (args.includes('--unmute')) {
+    const id = getArgValue(args, '--unmute');
+    if (!id) {
+      process.stderr.write('Usage: node scripts/history/cli.mjs --unmute <conversationId> [--force-sealed] [--scope ambiente]\n');
+      process.exitCode = 1;
+      return;
+    }
+    const forceSealed = args.includes('--force-sealed');
+    const res = unmuteConversation(config.stateDir, id, { forceSealed });
+    process.stdout.write(`${JSON.stringify(res, null, 2)}\n`);
+    process.exitCode = res.ok ? 0 : 1;
+    return;
+  }
+
+  if (args.includes('--list-muted')) {
+    const data = readMutedSessions(config.stateDir);
+    process.stdout.write(`${JSON.stringify(data, null, 2)}\n`);
+    process.exitCode = 0;
+    return;
+  }
+
   process.stderr.write(
-    'Usage: node scripts/history/cli.mjs [--doctor | --list | --inspect <id> | --status | --verify | --export <id|file> [--dry-run] | --reconcile [--apply] | --recover [--id <id>] [--apply] | --reorganize [--apply] | --migrate-plan | --rename <id> --title "<title>" [--apply]] [--workspace <dir>] [--no-mirror]\n',
+    'Usage: node scripts/history/cli.mjs [--doctor | --list | --inspect <id> | --status | --verify | --export <id|file> [--dry-run] | --reconcile [--apply] | --recover [--id <id>] [--apply] | --reorganize [--apply] | --migrate-plan | --rename <id> --title "<title>" [--apply] | --mute <id> [--reason "<text>"] [--seal] | --unmute <id> [--force-sealed] | --list-muted] [--workspace <dir>] [--scope ambiente] [--no-mirror]\n',
   );
   process.exitCode = 1;
 }

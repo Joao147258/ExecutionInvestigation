@@ -47,6 +47,21 @@ export function recoverConversations({ config, conversationId = null, apply = fa
         results: [],
       };
     }
+    if (match.status === 'MUTED' || match.status === 'SEALED') {
+      return {
+        mode: apply ? 'apply' : 'dry-run',
+        ok: false,
+        reason: match.status === 'SEALED' ? 'CONVERSATION_SEALED' : 'CONVERSATION_MUTED',
+        plan: [
+          {
+            conversationId: match.conversationId,
+            currentStatus: match.status,
+            action: match.status === 'SEALED' ? 'SKIP_SEALED' : 'SKIP_MUTED',
+          },
+        ],
+        results: [],
+      };
+    }
     targets = [match];
   }
 

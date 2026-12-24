@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "id": "execution-investigation",
+  "description": "Local command launchers for the ExecutionInvestigation development environment.",
+  "commands": [
+    {
+      "name": "ambiente",
+      "type": "repository-entrypoint",
+      "repositoryId": "primary-core",
+      "entrypoint": "bin/ambiente-launcher.mjs",
+      "runtime": "node"
+    },
+    {
+      "name": "dev-base",
+      "type": "repository-entrypoint",
+      "repositoryId": "primary-core",
+      "entrypoint": "bin/dev-base.mjs",
+      "runtime": "node"
+    },
+    {
+      "name": "eh-inspect",
+      "type": "repository-entrypoint",
+      "repositoryId": "primary-core",
+      "entrypoint": "bin/eh-inspect.mjs",
+      "runtime": "node"
+    }
+  ]
+}

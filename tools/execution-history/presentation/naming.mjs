@@ -184,11 +184,41 @@ function extractFirstMeaningfulLine(text) {
   return '';
 }
 
+const DEFAULT_DISPLAY_TITLE_MAX_LEN = 80;
+
+function isBootstrapOrControlPrompt(message) {
+  const text = String(message ?? '').trim();
+  if (!text) return true;
+  if (
+    /^voc[eê]\s+est[aá]\s+em\s+uma\s+sess[aã]o\b/i.test(text) ||
+    /Diretrizes operacionais obrigat[oó]rias:/i.test(text) ||
+    text.includes('<!-- SESSION_BOOTSTRAP -->')
+  ) {
+    return true;
+  }
+  if (/^(?:\/|!)(?:corte|retomar|compact|help|usage)(?:\s.*)?$/i.test(text) || text.includes('<!-- EH_CMD:')) {
+    return true;
+  }
+  return false;
+}
+
 function sanitizeDisplayTitle(rawTitle) {
-  const compact = String(rawTitle ?? '').replace(/\s+/g, ' ').trim();
-  if (!compact) return { text: '', hadRedaction: false };
-  const san = sanitizeString(compact, { profile: 'external' });
-  const text = san.sanitized.slice(0, 120).trim();
+  const withoutBackticks = String(rawTitle ?? '')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/`/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!withoutBackticks) return { text: '', hadRedaction: false };
+  const san = sanitizeString(withoutBackticks, { profile: 'external' });
+  let text = san.sanitized.trim();
+  if (text.length > DEFAULT_DISPLAY_TITLE_MAX_LEN) {
+    const sliced = text.slice(0, DEFAULT_DISPLAY_TITLE_MAX_LEN - 1);
+    const lastSpace = sliced.lastIndexOf(' ');
+    const cut = lastSpace >= Math.floor(DEFAULT_DISPLAY_TITLE_MAX_LEN * 0.5)
+      ? sliced.slice(0, lastSpace)
+      : sliced;
+    text = `${cut.trimEnd()}…`;
+  }
   return { text, hadRedaction: san.redactionCount > 0 };
 }
 
@@ -242,14 +272,18 @@ export function resolveConversationTitle({
     if (res) return res;
   }
 
-  const firstHumanEvent = events.find(
+  const rootHumanEvents = events.filter(
     (ev) =>
       (ev.canonicalType === 'USER_INPUT' || ev.category === 'USER_REQUEST') &&
       (!rootSessionId || !ev.sessionId || ev.sessionId === rootSessionId),
-  ) || events.find((ev) => ev.canonicalType === 'USER_INPUT' || ev.category === 'USER_REQUEST');
+  );
+  const candidateEvents = rootHumanEvents.length > 0
+    ? rootHumanEvents
+    : events.filter((ev) => ev.canonicalType === 'USER_INPUT' || ev.category === 'USER_REQUEST');
 
-  if (firstHumanEvent) {
-    const extracted = extractHumanMessageText(firstHumanEvent.payload?.content ?? '');
+  for (const humanEvent of candidateEvents) {
+    const extracted = extractHumanMessageText(humanEvent.payload?.content ?? '');
+    if (isBootstrapOrControlPrompt(extracted.message)) continue;
     const firstLine = extractFirstMeaningfulLine(extracted.message);
     const res = tryCandidate(firstLine, TITLE_SOURCES.FIRST_USER_REQUEST);
     if (res) return res;

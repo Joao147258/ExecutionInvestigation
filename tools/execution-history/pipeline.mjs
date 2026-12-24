@@ -37,7 +37,15 @@ import { normalizeSessionEvents } from './processing/normalizer.mjs';
 import { sanitizeDiagnostic, sanitizeValue } from './processing/sanitizer.mjs';
 import { canonicalStringify, sha256Hex, atomicWriteFile } from './storage/atomic.mjs';
 import { withLock } from './storage/locks.mjs';
+import {
+  filterEventsByMutedRanges,
+  filterEventsForCutSection,
+  getSessionCutState,
+  isConversationMutedOrSealed,
+  registerActiveSession,
+} from './storage/muted-sessions.mjs';
 import { persistCanonicalHistory, readRegistryReadOnly } from './storage/registry.mjs';
+import { resolveCanonicalCutRelPath, resolveConfinedPath } from './storage/structure.mjs';
 
 /**
  * Registra diagnóstico sanitizado em `stateDir/diagnostics.jsonl` (apenas em execução real).
@@ -121,6 +129,10 @@ export function runBootstrapPipeline({
   providerVersion = '1.5.32',
   triggerReason = 'hook-stop',
   excludeFromLatest = false,
+  ignoreMute = false,
+  saveCutSnapshot = false,
+  cutNumber = null,
+  cutScope = null,
   limits = {},
   externalVerification,
   externalGovernance,
@@ -212,6 +224,33 @@ export function runBootstrapPipeline({
     effectiveParentIndex,
   );
   const rootConversationId = rootInfo.rootId;
+
+  if (!dryRun && !saveCutSnapshot) {
+    registerActiveSession(config.stateDir, rootConversationId, { now: nowFn });
+  }
+
+  if (!ignoreMute && !saveCutSnapshot) {
+    const muteStatus = isConversationMutedOrSealed(config.stateDir, rootConversationId);
+    if (muteStatus.muted || muteStatus.sealed) {
+      if (!dryRun) {
+        appendDiagnostic(config.stateDir, {
+          event: 'PIPELINE_SKIPPED_MUTED',
+          conversationId: rootConversationId,
+          status: muteStatus.status,
+        });
+      }
+      return {
+        ok: true,
+        skipped: true,
+        blocked: false,
+        dryRun,
+        reason: muteStatus.sealed ? 'CONVERSATION_SEALED' : 'CONVERSATION_MUTED',
+        identity,
+        cutState: muteStatus.state,
+      };
+    }
+  }
+
   const sourceRoot = config.allowedSourceRoots?.[0];
 
   const allUsedSources = [];
@@ -350,6 +389,36 @@ export function runBootstrapPipeline({
     rootSessionId: rootConversationId,
     sessions: hierarchy.sessions,
   });
+
+  const cutState = getSessionCutState(config.stateDir, rootConversationId);
+  if (cutState?.ranges?.length > 0) {
+    const filtered = filterEventsByMutedRanges(consolidated.events, cutState.ranges);
+    consolidated.events = filtered.events;
+    if (filtered.omittedCount > 0) {
+      allLimitations.push(`MUTED_RANGES_OMITTED:${filtered.omittedCount}`);
+    }
+  }
+
+  let cutSectionMeta = null;
+  if (saveCutSnapshot) {
+    const sectionRes = filterEventsForCutSection(consolidated.events, {
+      cutMode: cutScope?.mode || 'delta',
+      cutState,
+      since: cutScope?.since || null,
+      until: cutScope?.until || null,
+      lastTurns: cutScope?.lastTurns ?? null,
+    });
+    consolidated.events = sectionRes.events;
+    if (sectionRes.omittedBeforeCount > 0) {
+      allLimitations.push(`CUT_SECTION_SCOPED:${sectionRes.effectiveMode}:${sectionRes.omittedBeforeCount}`);
+    }
+    cutSectionMeta = {
+      mode: sectionRes.effectiveMode,
+      omittedBeforeCount: sectionRes.omittedBeforeCount,
+      anchorAt: sectionRes.anchorAt,
+      appliedLastTurns: sectionRes.appliedLastTurns,
+    };
+  }
 
   const taskGraph = buildTaskGraph({
     conversationId: rootConversationId,
@@ -558,6 +627,42 @@ export function runBootstrapPipeline({
       limitations: record.limitations,
       contentHash,
       markdownPreview: markdownContent,
+    };
+  }
+
+  if (saveCutSnapshot) {
+    const existingCutPaths = (cutState?.cuts || []).map((c) => c.relativePath).filter(Boolean);
+    const effectiveCutNumber = cutNumber || ((cutState?.cutCount || 0) + 1);
+    const cutRel = resolveCanonicalCutRelPath({
+      directoryKey: config.directoryKey,
+      projectIdentifier: config.projectIdentifier,
+      conversationId: rootConversationId,
+      cutAt: nowFn().toISOString(),
+      timezone: config.timezone,
+      titleSlug: titleMeta.slug,
+      cutNumber: effectiveCutNumber,
+      existingCutPaths,
+    });
+    const centralPath = resolveConfinedPath(config.centralDir, cutRel.relativePath);
+    atomicWriteFile(centralPath, markdownContent, 0o600);
+    let mirrorPath = null;
+    if (config.mirrorEnabled && config.mirrorDir) {
+      mirrorPath = resolveConfinedPath(config.mirrorDir, cutRel.relativePath);
+      atomicWriteFile(mirrorPath, markdownContent, 0o600);
+    }
+    return {
+      ok: true,
+      blocked: false,
+      dryRun: false,
+      cut: {
+        cutNumber: cutRel.cutNumber,
+        relativePath: cutRel.relativePath,
+        centralPath,
+        mirrorPath,
+        scope: cutSectionMeta,
+      },
+      identity: record.identity,
+      contentHash,
     };
   }
 

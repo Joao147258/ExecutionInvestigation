@@ -1,0 +1,6 @@
+{
+  "schemaVersion": "1.0",
+  "id": "core",
+  "description": "Core baseline runtime checks inside an isolated development sandbox.",
+  "commands": []
+}

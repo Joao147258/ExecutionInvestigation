@@ -94,6 +94,15 @@ export function buildStarterKit() {
       ownership: 'managed',
     });
   }
+  const labSchema = 'templates/labs/schemas/lab-template.schema.json';
+  if (fs.existsSync(path.join(REPO_ROOT, labSchema))) {
+    mappings.push({
+      sourceRel: labSchema,
+      distRel: labSchema,
+      module: 'sandbox',
+      ownership: 'managed',
+    });
+  }
 
   // 3. Scripts do consumidor (history + starter-kit)
   for (const name of ['cli.mjs', 'on-stop.mjs', 'init.mjs']) {
@@ -163,7 +172,7 @@ export function buildStarterKit() {
     { name: 'docker-environment-management', module: 'containers' },
   ];
   for (const sk of skillSpecs) {
-    const srcRel = `templates/skills/${sk.name}/SKILL.md`;
+    const srcRel = `templates/starter-kit/skills/${sk.name}/SKILL.md`;
     if (fs.existsSync(path.join(REPO_ROOT, srcRel))) {
       mappings.push({
         sourceRel: srcRel,
@@ -176,6 +185,7 @@ export function buildStarterKit() {
 
   // 6. Templates do Starter Kit (raiz legada + módulos composáveis)
   for (const f of collectFiles(path.join(REPO_ROOT, 'templates', 'starter-kit'))) {
+    if (f.rel.startsWith('skills/')) continue;
     const modMatch = f.rel.match(/^modules\/([^/]+)\/(.+)$/);
     if (modMatch) {
       mappings.push({

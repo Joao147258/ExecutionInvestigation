@@ -15,7 +15,7 @@
 | `linux-investigator` | Workspace | Somente leitura + CLI | Inventário de runtimes e higiene sanitizada de `~/.local/bin` e `~/.gemini/`. |
 | `homologation-reviewer` | Workspace | Somente leitura + CLI | Revisão independente de evidências, cobertura de testes e coerência antes da publicação. |
 
-## 2. Skills Portáteis (`templates/skills/` — distribuídas ao Starter Kit)
+## 2. Skills Portáteis (`templates/starter-kit/skills/` — distribuídas ao Starter Kit)
 
 | Skill | Módulo no Starter Kit | Finalidade |
 | :--- | :--- | :--- |

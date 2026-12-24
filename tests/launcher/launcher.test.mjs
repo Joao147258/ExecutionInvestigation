@@ -324,13 +324,19 @@ test('ambiente-on-stop hook physically separates direct project records from amb
       return transcriptPath;
     };
 
-    const runOnStop = (payload, extraEnv = {}) =>
-      spawnSync(process.execPath, [path.join(fx.invRoot, 'scripts', 'ambiente-on-stop.mjs')], {
+    const runOnStop = (payload, extraEnv = {}) => {
+      const baseEnv = { ...process.env };
+      delete baseEnv.EH_SESSION_SCOPE;
+      delete baseEnv.EH_MIRROR_DIR;
+      delete baseEnv.EH_ALLOWED_ADDITIONAL_WORKSPACES;
+      delete baseEnv.AMBIENTE_SESSION;
+      delete baseEnv.AMBIENTE_ALLOWED_WORKSPACES;
+      return spawnSync(process.execPath, [path.join(fx.invRoot, 'scripts', 'ambiente-on-stop.mjs')], {
         cwd: fx.invRoot,
         input: JSON.stringify(payload),
         encoding: 'utf8',
         env: {
-          ...process.env,
+          ...baseEnv,
           EH_PROVIDER_SOURCE_ROOT: sourceRoot,
           EH_CENTRAL_DIR: path.join(centralRoot, payload.conversationId),
           EH_STATE_DIR: path.join(stateRoot, payload.conversationId),
@@ -338,6 +344,7 @@ test('ambiente-on-stop hook physically separates direct project records from amb
           ...extraEnv,
         },
       });
+    };
 
     // 1. Direct project session -> records/execution-history/
     const directId = '11111111-1111-4111-8111-111111111111';

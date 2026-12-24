@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Configurable Laboratory Template",
+  "type": "object",
+  "required": ["schemaVersion", "id", "name", "backend", "agent", "repositories", "persistencePolicy"],
+  "properties": {
+    "schemaVersion": { "type": "string", "enum": ["1.0", "1.1"] },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,48}$" },
+    "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+    "purpose": { "type": "string", "maxLength": 400 },
+    "backend": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "type": "string", "enum": ["sbx", "mock"] },
+        "template": { "type": "string" },
+        "cloneMode": { "type": "boolean" }
+      }
+    },
+    "agent": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "type": "string", "enum": ["antigravity", "shell"] },
+        "autoInstall": { "type": "boolean" },
+        "inheritHostGlobals": { "type": "boolean", "const": false }
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "repositories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "role", "source", "destSubdir"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,48}$" },
+          "role": { "type": "string", "enum": ["primary", "consumer", "reference"] },
+          "source": { "type": "string" },
+          "ref": { "type": "string" },
+          "destSubdir": { "type": "string" }
+        }
+      }
+    },
+    "merges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["targetRepoId", "sourceRef"],
+        "properties": {
+          "targetRepoId": { "type": "string" },
+          "sourceRef": { "type": "string" },
+          "strategy": { "type": "string", "enum": ["no-ff", "ff-only", "experimental"] }
+        }
+      }
+    },
+    "contextFiles": {
+      "type": "object",
+      "properties": {
+        "manifest": { "type": "string" },
+        "labGuide": { "type": "string" },
+        "agentsGuide": { "type": "string" },
+        "sbxenv": { "type": "string" },
+        "extra": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "selectedConfigs": { "type": "array", "items": { "type": "string" } },
+    "transferPolicy": {
+      "type": "object",
+      "properties": {
+        "mode": { "type": "string", "enum": ["selective-allowlist", "none"] },
+        "allowlist": { "type": "array", "items": { "type": "string" } },
+        "excludeSecrets": { "type": "boolean", "const": true },
+        "writableEnvFiles": { "type": "boolean", "const": false }
+      }
+    },
+    "resources": {
+      "type": "object",
+      "properties": {
+        "cpus": { "type": "integer", "minimum": 1, "maximum": 64 },
+        "memory": { "type": "string", "pattern": "^[0-9]+[mgMG]$" }
+      }
+    },
+    "networkPolicy": {
+      "type": "object",
+      "properties": {
+        "mode": { "type": "string", "enum": ["deny-all", "balanced", "allow-all"] },
+        "denyHosts": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "openableProjects": { "type": "array", "items": { "type": "string" } },
+    "validationCommands": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "argv"],
+        "properties": {
+          "id": { "type": "string" },
+          "workdir": { "type": "string" },
+          "argv": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "integrations": {
+      "type": "object",
+      "properties": {
+        "dockerDesktopOptional": { "type": "boolean" },
+        "executionHistory": { "type": "boolean" },
+        "executionPipeline": { "type": ["boolean", "string"], "enum": [true, false, "optional", "required"] },
+        "architectureIntelligence": { "type": ["boolean", "string"], "enum": [true, false, "optional", "required"] }
+      }
+    },
+    "restoration": {
+      "type": "object",
+      "properties": {
+        "mode": { "type": "string", "enum": ["clone", "context-package"] },
+        "includeLocalCommits": { "type": "boolean" },
+        "includeWorkingTree": { "type": "boolean" },
+        "includeUntrackedFiles": { "type": "string", "enum": ["none", "selective", "all"] },
+        "includeIgnoredFiles": { "type": "string", "enum": ["none", "selective"] },
+        "verifyIntegrity": { "type": "boolean" }
+      }
+    },
+    "configuration": {
+      "type": "object",
+      "properties": {
+        "mode": { "type": "string", "enum": ["isolated"] },
+        "profiles": {
+          "oneOf": [
+            { "type": "string" },
+            { "type": "array", "items": { "type": "string" } }
+          ]
+        },
+        "inheritHostCredentials": { "type": "boolean", "const": false },
+        "inheritHostPermissions": { "type": "boolean", "const": false },
+        "inheritHostSessions": { "type": "boolean", "const": false }
+      }
+    },
+    "commandLocals": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "installationScope": { "type": "string", "enum": ["sandbox-user"] },
+        "installationMode": { "type": "string", "enum": ["generated"] },
+        "profiles": {
+          "oneOf": [
+            { "type": "string" },
+            { "type": "array", "items": { "type": "string" } }
+          ]
+        },
+        "inheritHostCommands": { "type": "boolean", "const": false },
+        "validateAfterInstall": { "type": "boolean" }
+      }
+    },
+    "validationProfile": { "type": "string" },
+    "persistencePolicy": {
+      "type": "object",
+      "required": ["ephemeral"],
+      "properties": {
+        "ephemeral": { "type": "boolean" },
+        "reuseExisting": { "type": "boolean" },
+        "autoRemoveOnVerify": { "type": "boolean" },
+        "requireExplicitRemoval": { "type": "boolean" },
+        "requireResultExportBeforeRemoval": { "type": "boolean" }
+      }
+    }
+  }
+}

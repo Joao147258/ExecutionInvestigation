@@ -8,7 +8,7 @@ O `ExecutionInvestigation` é uma ferramenta CLI determinística e uma base de d
 | :--- | :--- | :--- | :--- |
 | **App (Composition Roots)** | `bin/`, `scripts/` | Parsing de CLI, orquestração de quality gates, build e instalação do Starter Kit. | Importa `platform` e features exclusivamente via `index.mjs`. |
 | **Platform (Transversal)** | `tools/platform/` | Utilitários técnicos sem regra de domínio: `fs-safe`, `cli-args`, `fma-verifier`, `config-verifier`, `quality-checks`, `git-exclude`, `versioning-policy`. | **Nunca** importa de `tools/<feature>`, `scripts/` ou `bin/`. |
-| **Features (Capacidades)** | `tools/execution-history/`, `tools/machine/`, `tools/projects/`, `tools/investigation/`, `tools/sandbox/`, `tools/launcher/` | Capacidades funcionais coesas com interface pública em `index.mjs`. | Podem importar `platform` e outras features **apenas** via `index.mjs`; nunca importam `app`. |
+| **Features (Capacidades)** | `tools/execution-history/`, `tools/machine/`, `tools/projects/`, `tools/investigation/`, `tools/sandbox/`, `tools/labs/`, `tools/launcher/` | Capacidades funcionais coesas com interface pública em `index.mjs`. | Podem importar `platform` e outras features **apenas** via `index.mjs`; nunca importam `app`. |
 
 ## 2. Aprofundamento Arquitetural
 

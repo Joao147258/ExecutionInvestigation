@@ -1,0 +1,6 @@
+*.md
+docker-desktop-extension/host-bridge.mjs
+docker-desktop-extension/tests/
+engineering-ui/preview/serve.mjs
+engineering-ui/tests/
+.local/

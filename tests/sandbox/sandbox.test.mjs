@@ -10,9 +10,17 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
+  checkDaemonStatus,
+  classifySbxError,
+  createMockSbxBackend,
+  diagnoseSandboxHost,
+  formatSandboxDoctorHuman,
   listSandboxProfiles,
   planSandbox,
   probeSandboxHost,
+  resolveSbxExecutable,
+  startDaemonDetached,
+  stopDaemonIfOwned,
   verifySandboxConfigs,
 } from '../../tools/sandbox/index.mjs';
 
@@ -101,4 +109,136 @@ test('dev-base.mjs sandbox verify and shellcheck on sandbox/scripts/*.sh pass', 
     path.join(REPO_ROOT, 'sandbox/scripts/provision-full.sh'),
   ], { encoding: 'utf8' });
   assert.equal(shRes.status, 0, shRes.stdout + shRes.stderr);
+});
+
+test('resolveSbxExecutable follows precedence and detects root context mismatch without reinstalling', () => {
+  const missingRes = resolveSbxExecutable({
+    env: {},
+    pathEnv: '/usr/bin',
+    homeDir: '/tmp/no-sbx-home',
+    uid: 1000,
+    existsSync: () => false,
+    isExecutable: () => false,
+  });
+  assert.equal(missingRes.ok, false);
+  assert.equal(missingRes.status, 'NOT_INSTALLED');
+
+  const rootMismatch = resolveSbxExecutable({
+    env: { SUDO_USER: 'devuser' },
+    pathEnv: '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin',
+    homeDir: '/root',
+    uid: 0,
+    existsSync: () => false,
+    isExecutable: () => false,
+  });
+  assert.equal(rootMismatch.ok, false);
+  assert.equal(rootMismatch.status, 'ROOT_CONTEXT_MISMATCH');
+  assert.match(rootMismatch.recommendation, /Não reinstale o SBX como root/i);
+
+  const outsidePath = resolveSbxExecutable({
+    env: {},
+    pathEnv: '/usr/bin',
+    homeDir: '/tmp/user-home',
+    uid: 1000,
+    existsSync: (p) => p === '/tmp/user-home/.local/bin/sbx',
+    isExecutable: (p) => p === '/tmp/user-home/.local/bin/sbx',
+    statSync: () => ({ uid: 1000 }),
+  });
+  assert.equal(outsidePath.ok, true);
+  assert.equal(outsidePath.status, 'FOUND_OUTSIDE_PATH');
+  assert.equal(outsidePath.executablePath, '/tmp/user-home/.local/bin/sbx');
+});
+
+test('classifySbxError and diagnoseSandboxHost differentiate auth, daemon, permission, and version errors', () => {
+  const authErr = classifySbxError(
+    'authentication unavailable: user is not authenticated to Docker: no default account profile set: secret not found',
+  );
+  assert.equal(authErr.state, 'AUTH_REQUIRED');
+  assert.match(authErr.guidance, /sbx login/);
+
+  assert.equal(classifySbxError('Status: stopped (not connected)').state, 'DAEMON_STOPPED');
+  assert.equal(classifySbxError('keychain / secret service unavailable').state, 'CREDENTIAL_STORE_UNAVAILABLE');
+  assert.equal(classifySbxError('permission denied on /dev/kvm').state, 'PERMISSION_DENIED');
+  assert.equal(classifySbxError('dial tcp: connection refused').state, 'NETWORK_UNAVAILABLE');
+  assert.equal(classifySbxError('unsupported version protocol mismatch').state, 'UNSUPPORTED_VERSION');
+
+  const authDiag = diagnoseSandboxHost({
+    sbxBin: '/usr/local/bin/sbx',
+    existsSync: () => true,
+    isExecutable: () => true,
+    statSync: () => ({ uid: 1000 }),
+    uid: 1000,
+    checkKvm: () => ({ present: true, readable: true, writable: true }),
+    runCmd: (_cmd, args) => {
+      if (args[0] === 'daemon' && args[1] === 'status') {
+        return { status: 0, stdout: 'Status: running\n', stderr: '' };
+      }
+      if (args[0] === 'diagnose') {
+        return {
+          status: 1,
+          stdout: JSON.stringify({
+            checks: [{ id: 'authentication', status: 'fail', message: 'authentication unavailable: secret not found' }],
+          }),
+          stderr: '',
+        };
+      }
+      return { status: 0, stdout: 'v0.57.0\n', stderr: '' };
+    },
+  });
+  assert.equal(authDiag.ok, false);
+  assert.equal(authDiag.operationalState, 'AUTH_REQUIRED');
+  assert.match(formatSandboxDoctorHuman(authDiag), /AUTH_REQUIRED/);
+});
+
+test('startDaemonDetached uses --detach non-blocking, respects maxRetries, and stopDaemonIfOwned only stops owned daemons', () => {
+  const already = startDaemonDetached({
+    runCmd: () => ({ status: 0, stdout: 'Status: running\n', stderr: '' }),
+  });
+  assert.equal(already.ok, true);
+  assert.equal(already.alreadyRunning, true);
+  assert.equal(already.startedByTool, false);
+  assert.equal(stopDaemonIfOwned({ startedByTool: already.startedByTool }).stopped, false);
+
+  let statusCalls = 0;
+  const started = startDaemonDetached({
+    maxRetries: 2,
+    runCmd: (_cmd, args) => {
+      if (args[1] === 'status') {
+        statusCalls += 1;
+        return { status: statusCalls > 1 ? 0 : 1, stdout: statusCalls > 1 ? 'Status: running' : 'Status: stopped', stderr: '' };
+      }
+      if (args[1] === 'start' && args[2] === '--help') {
+        return { status: 0, stdout: '  -d, --detach   Run daemon in background', stderr: '' };
+      }
+      if (args[1] === 'start' && args[2] === '--detach') {
+        return { status: 0, stdout: 'started', stderr: '' };
+      }
+      if (args[1] === 'stop') {
+        return { status: 0, stdout: 'stopped', stderr: '' };
+      }
+      return { status: 1, stdout: '', stderr: '' };
+    },
+  });
+  assert.equal(started.ok, true);
+  assert.equal(started.startedByTool, true);
+  const stopOwned = stopDaemonIfOwned({
+    startedByTool: true,
+    runCmd: () => ({ status: 0, stdout: 'stopped', stderr: '' }),
+  });
+  assert.equal(stopOwned.stopped, true);
+
+  const mock = createMockSbxBackend({ sandboxes: [{ name: 'sbx-1', status: 'running' }] });
+  assert.equal(mock.list().sandboxes.length, 1);
+  assert.equal(checkDaemonStatus({ runCmd: () => ({ status: 0, stdout: 'Status: stopped', stderr: '' }) }).stopped, true);
+});
+
+test('non-destructive read-only host probe executes cleanly via dev-base sandbox doctor', () => {
+  const res = spawnSync(
+    process.execPath,
+    ['bin/dev-base.mjs', 'sandbox', 'doctor', '--json'],
+    { cwd: REPO_ROOT, encoding: 'utf8', timeout: 15000 },
+  );
+  const parsed = JSON.parse(res.stdout || '{}');
+  assert.equal(parsed.command, 'sandbox doctor');
+  assert.ok(typeof parsed.operationalState === 'string' && parsed.operationalState.length > 0);
 });

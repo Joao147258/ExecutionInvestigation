@@ -27,7 +27,7 @@
 - **Dependências:** Orquestração e Capacidades funcionais (via `index.mjs`).
 - **Relação com outras camadas:** consome Orquestração/Features e obedece às regras da Governança.
 - **Participação da IA:** agentes selecionam comandos e interpretam JSONs; prompts nunca substituem validação.
-- **Materialização:** `bin/dev-base.mjs`, `bin/eh-inspect.mjs`, `.agents/agents/*.md`, `.agents/skills/*/SKILL.md`, `templates/skills/*/SKILL.md`.
+- **Materialização:** `bin/dev-base.mjs`, `bin/eh-inspect.mjs`, `.agents/agents/*.md`, `.agents/skills/*/SKILL.md`, `templates/starter-kit/skills/*/SKILL.md`.
 - **Validação:** `QG-HARN` (`verify-harness.mjs`) e testes em `tests/inspector/`, `tests/machine/`, `tests/projects/`, `tests/investigation/`.
 - **Exemplo concreto:** `node bin/dev-base.mjs machine doctor --json`.
 - **Limitações:** arquivos Markdown de agentes orientam o comportamento do harness, mas não impõem bloqueio de sistema operacional.

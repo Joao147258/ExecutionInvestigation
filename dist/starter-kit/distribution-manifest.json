@@ -2,7 +2,7 @@
   "schemaVersion": "2.0",
   "packageVersion": "0.4.0",
   "coreVersion": "0.3.0-native",
-  "fileCount": 89,
+  "fileCount": 96,
   "files": [
     {
       "path": ".agents/hooks.example.json",
@@ -13,56 +13,56 @@
     },
     {
       "path": ".agents/skills/docker-environment-management/SKILL.md",
-      "source": "templates/skills/docker-environment-management/SKILL.md",
+      "source": "templates/starter-kit/skills/docker-environment-management/SKILL.md",
       "module": "containers",
       "ownership": "managed",
       "sha256": "2aad0e259f94ca871a5343bc55f0e6a50a8058d5ea7a6f90c2c4ade2ebf267de"
     },
     {
       "path": ".agents/skills/execution-history-integration/SKILL.md",
-      "source": "templates/skills/execution-history-integration/SKILL.md",
+      "source": "templates/starter-kit/skills/execution-history-integration/SKILL.md",
       "module": "execution-history",
       "ownership": "managed",
       "sha256": "a34219882fefe49a524b171ad01163d29dd61c3bcadbd20912252dfaefa6c304"
     },
     {
       "path": ".agents/skills/fma-architecture/SKILL.md",
-      "source": "templates/skills/fma-architecture/SKILL.md",
+      "source": "templates/starter-kit/skills/fma-architecture/SKILL.md",
       "module": "fma",
       "ownership": "managed",
       "sha256": "c8cdf802b43aedf2244ece91893be0bc058ef5c9c2aabe79678626643e7301eb"
     },
     {
       "path": ".agents/skills/fma-validation/SKILL.md",
-      "source": "templates/skills/fma-validation/SKILL.md",
+      "source": "templates/starter-kit/skills/fma-validation/SKILL.md",
       "module": "fma",
       "ownership": "managed",
       "sha256": "882f375d83d71e7b24c68c90fc9b6a6b6253cf9ce618695d5436c6d3bae0ec3c"
     },
     {
       "path": ".agents/skills/project-bootstrap/SKILL.md",
-      "source": "templates/skills/project-bootstrap/SKILL.md",
+      "source": "templates/starter-kit/skills/project-bootstrap/SKILL.md",
       "module": "base",
       "ownership": "managed",
       "sha256": "b2e65d5fd7421ff1e0b9b3310dcd8c26cac616a759b48a88eb809baed9a9c271"
     },
     {
       "path": ".agents/skills/quality-gates/SKILL.md",
-      "source": "templates/skills/quality-gates/SKILL.md",
+      "source": "templates/starter-kit/skills/quality-gates/SKILL.md",
       "module": "validation",
       "ownership": "managed",
       "sha256": "dce371c987c82d1af1b0ce805aa8c953e3e1c822c9d3cce8bfe0a11966b93f5f"
     },
     {
       "path": ".agents/skills/repository-investigation/SKILL.md",
-      "source": "templates/skills/repository-investigation/SKILL.md",
+      "source": "templates/starter-kit/skills/repository-investigation/SKILL.md",
       "module": "execution-history",
       "ownership": "managed",
       "sha256": "b4519872329aa74a6980e058f6991deab4f6a31a61b3703e0529907075152e64"
     },
     {
       "path": ".agents/skills/test-engineering/SKILL.md",
-      "source": "templates/skills/test-engineering/SKILL.md",
+      "source": "templates/starter-kit/skills/test-engineering/SKILL.md",
       "module": "validation",
       "ownership": "managed",
       "sha256": "17f883f5591918a6f4cc05e2bfda28e512b7c7bc90093c368e30627203b80016"
@@ -195,6 +195,22 @@
       "targetPath": "fma.config.json"
     },
     {
+      "path": "modules/sandbox/labs/example.lab.json",
+      "source": "templates/starter-kit/modules/sandbox/labs/example.lab.json",
+      "module": "sandbox",
+      "ownership": "scaffold",
+      "sha256": "ca5624e1a2b54e9928f6a3e650e64c3e7de52ff94de8c0637153788998e02ef2",
+      "targetPath": "labs/example.lab.json"
+    },
+    {
+      "path": "modules/sandbox/labs/README.md",
+      "source": "templates/starter-kit/modules/sandbox/labs/README.md",
+      "module": "sandbox",
+      "ownership": "scaffold",
+      "sha256": "9205f8b4e2d6e9cab654964d80bb8b38f4e82afb57b4beb5845ebc0d7373bf65",
+      "targetPath": "labs/README.md"
+    },
+    {
       "path": "modules/sandbox/sandbox/local.sbxenv.yaml.example",
       "source": "templates/starter-kit/modules/sandbox/sandbox/local.sbxenv.yaml.example",
       "module": "sandbox",
@@ -231,7 +247,7 @@
       "source": "scripts/history/cli.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "ab4446e1ae4583ee28f3236de6007d1a559bd16dd8ad03688507b0aff56bea90"
+      "sha256": "01096c2ddb284b043b47eec1177b82da7970e1517ed5a67544f047beecfbc8ac"
     },
     {
       "path": "scripts/history/init.mjs",
@@ -273,7 +289,7 @@
       "source": "scripts/verify-all.mjs",
       "module": "validation",
       "ownership": "managed",
-      "sha256": "cc469cd7d81cc4f9aa5de63dc3455dba5ad2f9decd2b7e7e3297984205b9d460"
+      "sha256": "5bf9ae54727753dc12c85d7991b321c4d4716cc2a14102757e6998835388e4d2"
     },
     {
       "path": "scripts/verify-boundaries.mjs",
@@ -353,11 +369,18 @@
       "sha256": "5454ddd72cceda9ae0b3fdfc82928dc775e7bb80960bebae2c395f182d3e2284"
     },
     {
+      "path": "templates/labs/schemas/lab-template.schema.json",
+      "source": "templates/labs/schemas/lab-template.schema.json",
+      "module": "sandbox",
+      "ownership": "managed",
+      "sha256": "7644c9c86175a48757cf8de9dc48e035ab383022f2d3109a64ba01bf038bc1e5"
+    },
+    {
       "path": "tools/execution-history/adapters/antigravity/discovery.mjs",
       "source": "tools/execution-history/adapters/antigravity/discovery.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "e531fdfb13eaf1788598e01a201d4a94ca7ba1a8e5e1281acf1ca46bf6d547a9"
+      "sha256": "b9cd4b1dbd1df5eed2dc845031bff309eed7ba03377ac7393fb319f8d0d143db"
     },
     {
       "path": "tools/execution-history/adapters/antigravity/index.mjs",
@@ -427,7 +450,7 @@
       "source": "tools/execution-history/index.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "f4d62dfa2d222734cc0b861ab9337bc4fb512eb1546e48e4f2c5c19cd3f0843d"
+      "sha256": "1b49995779c291f5e2831d599e7492fd851160f712e438ab9bcb9c06f8dbea78"
     },
     {
       "path": "tools/execution-history/migration.mjs",
@@ -441,7 +464,7 @@
       "source": "tools/execution-history/pipeline.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "18b7ec29b8e08d4184b7c7b698b9c726bbb0779775e5edf0c8a003653b69d888"
+      "sha256": "bf09cdbb501f2cb35635892a6bd38fd3d9c9199c8150cc3ff041fef18b0ffb55"
     },
     {
       "path": "tools/execution-history/presentation/content-store.mjs",
@@ -469,7 +492,7 @@
       "source": "tools/execution-history/presentation/naming.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "1105cc150f2a381cb7965787ff29d1ce5b860c1df1c0269a22731fbfbbae5814"
+      "sha256": "73fcbc6c14d7c396204e752dd4586da2ea0fa308ba960177413ff3606a349198"
     },
     {
       "path": "tools/execution-history/processing/consolidator.mjs",
@@ -504,14 +527,14 @@
       "source": "tools/execution-history/README.md",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "62dd7e031d44196ddd61acce2296574b7ee2b502fe08dd3896e877060a506f6f"
+      "sha256": "22a18bd7480ccb3920ab5e9799fcf881e8198eda4293706f4e564b451a369103"
     },
     {
       "path": "tools/execution-history/recovery.mjs",
       "source": "tools/execution-history/recovery.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "be3dbefa04f49f0a45046d6643010c77e4d942774ac5043ac7d712572ea4e41f"
+      "sha256": "5b94578f82c7853fa89e752a7626a9fbfbfb2bfc796061f33143e8a6af2d035d"
     },
     {
       "path": "tools/execution-history/reorganize.mjs",
@@ -542,6 +565,13 @@
       "sha256": "34b07dc02aca77451202e4783d6d25003fa00a770e7cf4f5fcedaca053e61261"
     },
     {
+      "path": "tools/execution-history/storage/muted-sessions.mjs",
+      "source": "tools/execution-history/storage/muted-sessions.mjs",
+      "module": "execution-history",
+      "ownership": "managed",
+      "sha256": "a2c5b1abde44f5107fc8ecaa6a1e3201fc336299690a4d43359251ede8c986b2"
+    },
+    {
       "path": "tools/execution-history/storage/reconciler.mjs",
       "source": "tools/execution-history/storage/reconciler.mjs",
       "module": "execution-history",
@@ -560,14 +590,14 @@
       "source": "tools/execution-history/storage/structure.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "8bebdde74f65d9ae0b22a97141e093588646cb037bb6ce4158ad552f588b7f79"
+      "sha256": "ec300ad0ac2d7df6fd27af87bba1686043631dcb2c36a2e42259f8435cf86e2e"
     },
     {
       "path": "tools/execution-history/storage/verifier.mjs",
       "source": "tools/execution-history/storage/verifier.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "c58b5433683d9d5c9082d171455a156a6f0593974aa5c96433cf300de91a4dd0"
+      "sha256": "1138390c7543cd1f426794473bfbeefb1f594127258bcd8b4b74739b44ab0a59"
     },
     {
       "path": "tools/platform/cli-args.mjs",
@@ -616,7 +646,7 @@
       "source": "tools/platform/quality-checks.mjs",
       "module": "validation",
       "ownership": "managed",
-      "sha256": "f4f500697b252e666e132d3a36e44cd63b25f499be8eb8c7741bb6ec004f04b6"
+      "sha256": "e26c005cc59714ba75adffa294aa74402041d938db1dcd3fa50aecc3877adf55"
     },
     {
       "path": "tools/platform/versioning-policy.mjs",
@@ -626,11 +656,25 @@
       "sha256": "63d27b4f5537ba517896fb4c606b9da3b8e54cbbb28082b7d2eff373be8bc6d9"
     },
     {
+      "path": "tools/sandbox/backend.mjs",
+      "source": "tools/sandbox/backend.mjs",
+      "module": "sandbox",
+      "ownership": "managed",
+      "sha256": "4ccc2f730be22b4c146241f79e0e06e123f5e204db4be9df0c5b5aa5c108af35"
+    },
+    {
+      "path": "tools/sandbox/daemon.mjs",
+      "source": "tools/sandbox/daemon.mjs",
+      "module": "sandbox",
+      "ownership": "managed",
+      "sha256": "c0ad0dc8bf9b34e8dd2fa922e06ce96ac2b3266266c2c5301c51d15d9145ee75"
+    },
+    {
       "path": "tools/sandbox/index.mjs",
       "source": "tools/sandbox/index.mjs",
       "module": "sandbox",
       "ownership": "managed",
-      "sha256": "80d94800ab96e7f97fd5cd891e5792e337581482ceea81a38be0445309d0bdc0"
+      "sha256": "40df0fa2219f7e4ba57e18c4977d15a175997445b2af39035fecf878f2553d75"
     },
     {
       "path": "tools/sandbox/manager.mjs",
@@ -644,7 +688,14 @@
       "source": "tools/sandbox/probe.mjs",
       "module": "sandbox",
       "ownership": "managed",
-      "sha256": "d1c0f38b9ac1b804b99a6fba65a36d98830469e493caac51a7581795a6e24eaa"
+      "sha256": "17b670cfd8eb6a0b1eb7b70e27b38e54082930b4510c0e62497c3ad2ab416600"
+    },
+    {
+      "path": "tools/sandbox/resolver.mjs",
+      "source": "tools/sandbox/resolver.mjs",
+      "module": "sandbox",
+      "ownership": "managed",
+      "sha256": "41e396179bad8329b2ee8ce9963d3e1c0be081bc467a33f6f33abcbaad404513"
     }
   ]
 }

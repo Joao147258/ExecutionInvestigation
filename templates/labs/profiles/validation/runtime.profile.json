@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.0",
+  "id": "runtime",
+  "description": "Generic runtime validation checks inside the sandbox.",
+  "validationCommands": [
+    {
+      "id": "node-version",
+      "workdir": "primary-core",
+      "argv": ["node", "--version"]
+    },
+    {
+      "id": "git-status",
+      "workdir": "primary-core",
+      "argv": ["git", "status", "--short"]
+    }
+  ]
+}

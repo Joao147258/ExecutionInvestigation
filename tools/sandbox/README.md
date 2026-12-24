@@ -9,11 +9,14 @@ Fornece diagnóstico de pré-requisitos do host (`sbx`, KVM, Docker, Git, Node.j
 
 ## 3. Dependências e Contrato Público (`tools/sandbox/index.mjs`)
 - **Dependências:** `tools/platform/index.mjs` e built-ins do Node.js.
-- **Exports públicos:** `probeSandboxHost`, `listSandboxProfiles`, `planSandbox`, `verifySandboxConfigs`.
+- **Exports públicos:** `probeSandboxHost`, `diagnoseSandboxHost`, `classifySbxError`, `formatSandboxDoctorHuman`, `resolveSbxExecutable`, `checkDaemonStatus`, `startDaemonDetached`, `stopDaemonIfOwned`, `supportsDaemonDetach`, `getDaemonLogs`, `createSbxBackend`, `createMockSbxBackend`, `listSandboxProfiles`, `planSandbox`, `verifySandboxConfigs`.
 
 ## 4. Erros, Limitações e Validação
 - Quando `sbx` está ausente e o modo sandbox é solicitado explicitamente, retorna `status: "BLOCKED"` (`SBX_CLI_NOT_INSTALLED`).
 ```bash
+node bin/dev-base.mjs sandbox doctor --human
+node bin/dev-base.mjs sandbox status --json
+node bin/dev-base.mjs sandbox logs --tail 50 --json
 node bin/dev-base.mjs sandbox diagnose --json
 node bin/dev-base.mjs sandbox verify --target . --json
 node --test tests/sandbox/sandbox.test.mjs

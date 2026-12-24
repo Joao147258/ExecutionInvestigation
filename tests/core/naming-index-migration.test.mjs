@@ -81,6 +81,37 @@ test('title precedence and slug sanitization handle accents, reserved names, sec
   assert.equal(r4.titleSource, TITLE_SOURCES.FALLBACK);
   assert.equal(r4.slug, FALLBACK_SLUG);
 
+  // Ignora bootstrap do ambiente e comandos de controle (/corte, /retomar), remove crases e trunca em palavra
+  const rBootstrap = resolveConversationTitle({
+    events: [
+      {
+        canonicalType: 'USER_INPUT',
+        payload: {
+          content: '<USER_REQUEST>\nVocê está em uma sessão global de gerenciamento do ecossistema aberta pelo comando `ambiente` na raiz.\n</USER_REQUEST>',
+        },
+      },
+      { canonicalType: 'USER_INPUT', payload: { content: '/corte motivo' } },
+      { canonicalType: 'USER_INPUT', payload: { content: '<USER_REQUEST>\nquandos kde tem no meu pc?\n</USER_REQUEST>' } },
+    ],
+  });
+  assert.equal(rBootstrap.titleSource, TITLE_SOURCES.FIRST_USER_REQUEST);
+  assert.equal(rBootstrap.title, 'quandos kde tem no meu pc?');
+  assert.equal(rBootstrap.slug, 'quandos-kde-tem-no-meu-pc');
+
+  const rLongClean = resolveConversationTitle({
+    events: [
+      {
+        canonicalType: 'USER_INPUT',
+        payload: {
+          content: 'Investigar `kdeconnect` e `gsconnect` no ambiente local para remover pacotes orfaos sem quebrar o gnome',
+        },
+      },
+    ],
+  });
+  assert.ok(!rLongClean.title.includes('`'));
+  assert.ok(rLongClean.title.length <= 80);
+  assert.ok(rLongClean.title.endsWith('…'));
+
   // Nomes reservados, traversal e segredos
   assert.equal(sanitizeSlug('CON'), FALLBACK_SLUG);
   assert.equal(sanitizeSlug('../etc/passwd'), FALLBACK_SLUG);

@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "rulesVersion": "1.0",
   "profile": "cli-distribution-tooling",
-  "roots": ["bin", "scripts", "tools"],
+  "roots": ["bin", "scripts", "tools", "integrations"],
   "extensions": [".mjs", ".js", ".ts", ".mts"],
   "excludeDirs": [".git", "node_modules", "dist", "records", "target", "build", "coverage"],
   "entrypoints": ["index.mjs"],
@@ -11,7 +11,7 @@
   "allowCrossApp": false,
   "enforceAppUsesFeatureEntrypoint": true,
   "layers": {
-    "app": ["bin", "scripts"],
+    "app": ["bin", "scripts", "integrations/docker-desktop-extension"],
     "platform": ["tools/platform"],
     "features": [
       { "name": "execution-history", "root": "tools/execution-history", "entrypoints": ["index.mjs"] },
@@ -19,7 +19,10 @@
       { "name": "projects", "root": "tools/projects", "entrypoints": ["index.mjs"] },
       { "name": "investigation", "root": "tools/investigation", "entrypoints": ["index.mjs"] },
       { "name": "sandbox", "root": "tools/sandbox", "entrypoints": ["index.mjs"] },
-      { "name": "launcher", "root": "tools/launcher", "entrypoints": ["index.mjs"] }
+      { "name": "labs", "root": "tools/labs", "entrypoints": ["index.mjs"] },
+      { "name": "launcher", "root": "tools/launcher", "entrypoints": ["index.mjs"] },
+      { "name": "validation", "root": "tools/validation", "entrypoints": ["index.mjs"] },
+      { "name": "engineering-ui", "root": "integrations/engineering-ui", "entrypoints": ["index.mjs"] }
     ]
   },
   "exceptions": []

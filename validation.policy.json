@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "1.0",
+  "debtMode": "report-baseline",
+  "strictPaths": [
+    "tools/validation/"
+  ],
+  "documentation": {
+    "publicExports": "required",
+    "criticalOperations": "required",
+    "trivialInternalFunctions": "optional",
+    "forbiddenPlaceholders": [
+      "TODO",
+      "TBD",
+      "FIXME",
+      "{{",
+      "<!-- Preencher"
+    ]
+  },
+  "skills": {
+    "validateReferences": true,
+    "validateScripts": true,
+    "profiles": [
+      "operational",
+      "governance",
+      "template"
+    ],
+    "behavioralScenariosForCriticalSkills": true
+  },
+  "scripts": {
+    "requireContract": true,
+    "validateArguments": true,
+    "classifyEffects": true,
+    "classifications": [
+      "entrypoint",
+      "wrapper",
+      "hook",
+      "build",
+      "verifier",
+      "utility"
+    ]
+  },
+  "technologyCoverage": {
+    "supported": [
+      ".mjs",
+      ".js",
+      ".sh",
+      ".json",
+      ".md"
+    ],
+    "optionalTooling": [
+      ".ts",
+      ".mts"
+    ],
+    "limitations": [
+      "Análise estática de JSDoc cobre ESM/JS sem inferência completa de tipos TypeScript.",
+      "Scripts .ps1 não são analisados sintaticamente em ambiente Linux sem pwsh."
+    ]
+  }
+}

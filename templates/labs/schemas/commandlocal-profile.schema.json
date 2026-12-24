@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CommandLocal Profile",
+  "type": "object",
+  "required": ["schemaVersion", "id", "commands"],
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "1.0" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,48}$" },
+    "description": { "type": "string", "maxLength": 400 },
+    "commands": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "type"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,48}$" },
+          "type": { "type": "string", "enum": ["repository-entrypoint", "runtime-check"] },
+          "repositoryId": { "type": "string" },
+          "entrypoint": { "type": "string" },
+          "runtime": { "type": "string", "enum": ["node", "bash", "sh"] },
+          "args": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}

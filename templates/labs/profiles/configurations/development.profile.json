@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "1.0",
+  "id": "development",
+  "description": "Standard isolated Node.js and Git development configuration profile.",
+  "settings": {
+    "dependencies": ["git", "node>=24"],
+    "writableEnvFiles": false
+  }
+}

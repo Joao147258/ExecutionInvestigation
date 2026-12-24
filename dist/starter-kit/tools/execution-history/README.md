@@ -36,7 +36,8 @@ tools/execution-history/
 ├── storage/
 │   ├── atomic.mjs              # canonicalStringify, sha256Hex, atomicWriteFile (tmp+fsync+rename)
 │   ├── locks.mjs               # Lock exclusivo com verificação de PID vivo e token
-│   ├── structure.mjs           # Layout canônico sessions/YYYY/MM/DD/{data}_{horario}_{projeto}_{titulo}_{id}.md
+│   ├── muted-sessions.mjs      # Controle de cortes (/corte, --mute/--unmute), faixas de exclusão e Session Seal Guard
+│   ├── structure.mjs           # Layout canônico sessions/YYYY/MM/DD/ e cuts/YYYY/MM/DD/
 │   ├── index-doc.mjs           # Geração e verificação determinística de index.md a partir do registry
 │   ├── registry.mjs            # Registry v2 em stateDir, guarda de regressão, renomeação controlada e latest.md
 │   ├── verifier.mjs            # Verificação multidimensional (física, estrutural, round-trip, espelho, latest, index e cobertura)
@@ -53,6 +54,7 @@ tools/execution-history/
   - `index.md` (índice navegável determinístico gerado a partir do `registry.json`)
   - `latest.md` (conteúdo integral da conversa raiz com interação humana direta mais recente)
   - `sessions/YYYY/MM/DD/{data}_{horario}_{projeto}_{titulo}_{id}.md` (um arquivo por conversa raiz)
+  - `cuts/YYYY/MM/DD/{data}_{horario}_{projeto}_{titulo}_{id}_corte-NN.md` (snapshots imutáveis de cortes diários)
 - **Espelho local opcional:** `records/execution-history/` (`EH_MIRROR_DIR`, ignorado no `.gitignore`)
 - **Estado operacional:** `~/.local/share/execution-history/<projectIdentifier>/` (`EH_STATE_DIR`) — `registry.json`, `locks/`, `snapshots/`, `pending-queue.json`, `diagnostics.jsonl`, `legacy-archive/`.
 - **Fontes do provedor:** `~/.gemini/antigravity-cli/` (`EH_PROVIDER_SOURCE_ROOT`, estritamente somente leitura).
@@ -69,6 +71,10 @@ tools/execution-history/
 - `node scripts/history/cli.mjs --recover [--id <id>] [--apply] --workspace .` — planeja ou recupera conversas ausentes/desatualizadas.
 - `node scripts/history/cli.mjs --reorganize [--apply] --workspace .` — migra artefatos legados `projects/<hash>/` com arquivamento seguro.
 - `node scripts/history/cli.mjs --migrate-plan --workspace .` — gera plano determinístico em dry-run para migração v1.0 → v2.0.
+- `node scripts/history/cli.mjs --mute <id> [--reason "<texto>"] [--last-turns <N>] [--since <ISO>] [--until <ISO>] [--full] [--seal] [--scope ambiente] --workspace .` — salva snapshot da seção em `cuts/YYYY/MM/DD/` (padrão `delta` desde o corte/retomada anterior) e congela a sessão.
+- `node scripts/history/cli.mjs --unmute <id> [--force-sealed] [--scope ambiente] --workspace .` — retoma o registro (bloqueado automaticamente se a sessão foi selada por uma sessão nova).
+- `node scripts/history/cli.mjs --list-muted [--scope ambiente] --workspace .` — lista sessões cortadas e seladas.
+- Comandos inline na conversa (via `PreInvocation`, 0 tokens): `/corte [--final] [motivo]` e `/retomar`.
 - `node bin/eh-inspect.mjs --list-workspaces` — investigação multi-diretório somente leitura nos alvos.
 - `node --test tests/*/*.test.mjs` — executa toda a suíte de testes (`core`, `config`, `inspector`, `integration`, `distribution`).
 - `node scripts/verify-all.mjs --target .` — executa todas as verificações estruturais, portabilidade e suítes de testes.

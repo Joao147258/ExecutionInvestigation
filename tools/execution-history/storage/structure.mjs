@@ -135,6 +135,81 @@ export function resolveCanonicalSessionRelPath({
 }
 
 /**
+ * Calcula o caminho relativo imutável para um snapshot de corte diário:
+ * `cuts/YYYY/MM/DD/{data}_{horario}_{projeto}_{titulo}_{id}_corte-NN.md`
+ *
+ * @param {{
+ *   directoryKey: string,
+ *   projectIdentifier?: string,
+ *   conversationId: string,
+ *   cutAt?: string|number|null,
+ *   timezone: string,
+ *   titleSlug?: string,
+ *   cutNumber: number,
+ *   existingCutPaths?: string[]
+ * }} params
+ */
+export function resolveCanonicalCutRelPath({
+  directoryKey,
+  projectIdentifier,
+  conversationId,
+  cutAt,
+  timezone,
+  titleSlug = FALLBACK_SLUG,
+  cutNumber = 1,
+  existingCutPaths = [],
+}) {
+  const dateParts = resolveCanonicalDateParts(cutAt, timezone);
+  const projKey = projectIdentifier || directoryKey || 'project';
+  const cleanId = String(conversationId).replace(/[^a-zA-Z0-9._-]/g, '');
+  const used = new Set(existingCutPaths);
+  const paddedCut = String(Math.max(1, Number(cutNumber) || 1)).padStart(2, '0');
+
+  let prefixLen = Math.min(8, cleanId.length);
+  while (prefixLen <= cleanId.length) {
+    const shortId = cleanId.slice(0, prefixLen);
+    const baseName = buildCanonicalFileName({
+      dateParts,
+      projectIdentifier: projKey,
+      titleSlug,
+      shortId,
+    }).replace(/\.md$/i, '');
+    const candidate = path.posix.join(
+      'cuts',
+      dateParts.year,
+      dateParts.month,
+      dateParts.day,
+      `${baseName}_corte-${paddedCut}.md`,
+    );
+    if (!used.has(candidate)) {
+      return { relativePath: candidate, dateParts, cutNumber: Number(paddedCut) };
+    }
+    prefixLen += 4;
+  }
+
+  const baseName = buildCanonicalFileName({
+    dateParts,
+    projectIdentifier: projKey,
+    titleSlug,
+    shortId: cleanId,
+  }).replace(/\.md$/i, '');
+  let suffix = Number(paddedCut);
+  while (true) {
+    const candidate = path.posix.join(
+      'cuts',
+      dateParts.year,
+      dateParts.month,
+      dateParts.day,
+      `${baseName}_corte-${String(suffix).padStart(2, '0')}.md`,
+    );
+    if (!used.has(candidate)) {
+      return { relativePath: candidate, dateParts, cutNumber: suffix };
+    }
+    suffix += 1;
+  }
+}
+
+/**
  * Retorna os caminhos internos de snapshot JSON e registro de auditoria no `stateDir`.
  */
 export function getInternalSnapshotPath(stateDir, conversationId) {
