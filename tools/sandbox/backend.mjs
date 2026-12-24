@@ -67,7 +67,7 @@ export function createSbxBackend(options = {}) {
   const defaultTimeout = options.timeoutMs ?? 30000;
 
   const execSbx = (args, opts = {}) => {
-    const res = runCmd(sbxBin, [...args, '--no-input'], {
+    const res = runCmd(sbxBin, ['--no-input', ...args], {
       timeoutMs: opts.timeoutMs ?? defaultTimeout,
       input: opts.input,
     });
