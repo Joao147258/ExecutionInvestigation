@@ -107,7 +107,7 @@ export function createSbxBackend(options = {}) {
       return { ...res, name: id, detail: parseJsonSafe(res.stdout) };
     },
 
-    create: ({ agent, workspace, name, cpus, memory, clone, template } = {}) => {
+    create: ({ agent, workspace, readOnlyWorkspaces = [], name, cpus, memory, clone, template } = {}) => {
       if (!agent || !/^[a-zA-Z0-9._-]+$/.test(String(agent))) {
         throw new Error('INVALID_SANDBOX_AGENT');
       }
@@ -120,6 +120,11 @@ export function createSbxBackend(options = {}) {
       if (clone) args.push('--clone');
       args.push(sbxAgent);
       if (workspace) args.push(String(workspace));
+      for (const roPath of readOnlyWorkspaces || []) {
+        if (typeof roPath === 'string' && roPath.trim()) {
+          args.push(`${roPath.trim()}:ro`);
+        }
+      }
       return execSbx(args, { timeoutMs: 120000 });
     },
 

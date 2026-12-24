@@ -24,6 +24,7 @@ Todas as mudanças relevantes do `ExecutionInvestigation` são registradas neste
 - Alinhada a documentação arquitetural (`docs/ARCHITECTURE.md`, `AGENTS.md`, `docs/reference/cli-contracts.md`, `tools/launcher/README.md`) às 6 features declaradas em `fma.config.json` e removidas menções a proposta autoral.
 
 ### Corrigido
+- Adicionado suporte a `readOnlyWorkspaces` (`:ro`) em `tools/sandbox/backend.mjs` e bootstrap seguro de `/workspace` em `tools/labs/manager.mjs` (`createLab`) para provisionamento em microVMs SBX.
 - Mapeados agentes de laboratório não nativos do `sbx` (como `antigravity`) para o agente base `shell` em `tools/sandbox/backend.mjs` (`create`) mantendo os metadados do adaptador na camada `tools/labs/`.
 - Corrigida a derivação de títulos em `tools/execution-history/presentation/naming.mjs` para ignorar prompts de bootstrap de sessão (`ambiente`) e comandos de controle (`/corte`, `/retomar`), remover crases inline e truncar títulos longos em limite de palavra (`80` caracteres com `…`).
 - Corrigida a regra `KNOWN_TOKEN_PREFIX` em `tools/execution-history/processing/sanitizer.mjs` para exigir delimitadores de prefixo (`sk-`, `sk_`, `npm_`, `ghp_`, etc.), preservando flags e nomes como `--dangerously-skip-permissions`, `skill-creator`, `skills-directory` e `npm-shrinkwrap.json`, com testes de paridade contra `checkSecurity`.

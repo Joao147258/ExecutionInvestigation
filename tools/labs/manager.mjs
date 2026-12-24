@@ -347,9 +347,14 @@ export function createLab(options) {
     return { ok: false, status: 'BLOCKED', labId: plan.labId, errors: [`BACKEND_NOT_READY:${diag.operationalState || 'BLOCKED'}`] };
   }
 
+  const readOnlyWorkspaces = (eff.repositories || [])
+    .map((r) => String(r.source || '').trim())
+    .filter((src) => path.isAbsolute(src) && fs.existsSync(src));
+
   const createRes = backend.create({
     name: plan.labId,
     agent: eff.agent.type,
+    readOnlyWorkspaces,
     cpus: eff.resources?.cpus,
     memory: eff.resources?.memory,
     clone: Boolean(eff.backend.cloneMode),
@@ -357,6 +362,22 @@ export function createLab(options) {
   });
   if (!createRes.ok) {
     return { ok: false, status: 'FAIL', labId: plan.labId, errors: [`SANDBOX_CREATE_FAILED:${createRes.stderr || createRes.error || createRes.exitCode}`] };
+  }
+
+  if (typeof backend.exec === 'function') {
+    const wsBoot = backend.exec(plan.labId, [
+      'sh',
+      '-c',
+      'if [ ! -d /workspace ]; then (mkdir -p /workspace 2>/dev/null || (sudo -n mkdir -p /workspace && sudo -n chown "$(id -u):$(id -g)" /workspace)); fi',
+    ]);
+    if (!wsBoot.ok) {
+      return {
+        ok: false,
+        status: 'FAIL',
+        labId: plan.labId,
+        errors: [`SANDBOX_WORKSPACE_BOOTSTRAP_FAILED:${wsBoot.stderr || wsBoot.error || wsBoot.exitCode}`],
+      };
+    }
   }
 
   const transferExec = executeDirectTransfer(backend, plan.labId, [
