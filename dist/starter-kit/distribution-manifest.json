@@ -660,7 +660,7 @@
       "source": "tools/sandbox/backend.mjs",
       "module": "sandbox",
       "ownership": "managed",
-      "sha256": "809694e58f8134dcaac538a1aadc6d22f7f5c019d365623d38fbfc73d6dd8d0f"
+      "sha256": "6f590d0f977ad838740f1a3d0ea5365e2eb04e7a2bec6b3996609087448e0a1f"
     },
     {
       "path": "tools/sandbox/daemon.mjs",

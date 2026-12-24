@@ -11,6 +11,19 @@ import { validateSafeId } from '../platform/index.mjs';
 import { checkDaemonStatus, getDaemonLogs, startDaemonDetached, stopDaemonIfOwned } from './daemon.mjs';
 import { diagnoseSandboxHost } from './probe.mjs';
 
+const SBX_BUILTIN_AGENTS = new Set([
+  'claude',
+  'codex',
+  'copilot',
+  'cursor',
+  'devin',
+  'docker-agent',
+  'droid',
+  'kiro',
+  'opencode',
+  'shell',
+]);
+
 function defaultRunCmd(cmd, args, opts = {}) {
   const res = spawnSync(cmd, args, {
     encoding: 'utf8',
@@ -98,13 +111,14 @@ export function createSbxBackend(options = {}) {
       if (!agent || !/^[a-zA-Z0-9._-]+$/.test(String(agent))) {
         throw new Error('INVALID_SANDBOX_AGENT');
       }
+      const sbxAgent = SBX_BUILTIN_AGENTS.has(String(agent)) ? String(agent) : 'shell';
       const args = ['create'];
       if (name) args.push('--name', assertSandboxName(name));
       if (cpus && Number.isInteger(Number(cpus)) && Number(cpus) > 0) args.push('--cpus', String(cpus));
       if (memory && /^[0-9]+[mgMG]$/.test(String(memory))) args.push('--memory', String(memory));
       if (template && typeof template === 'string') args.push('--template', template);
       if (clone) args.push('--clone');
-      args.push(String(agent));
+      args.push(sbxAgent);
       if (workspace) args.push(String(workspace));
       return execSbx(args, { timeoutMs: 120000 });
     },
