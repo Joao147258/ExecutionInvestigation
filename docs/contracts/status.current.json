@@ -1,13 +1,15 @@
 {
-  "schemaVersion": "1.0",
+  "schemaVersion": "1.1",
   "statusId": "execution-investigation-current-status",
   "role": "current-project-status",
+  "namingAlignmentNote": "Preserves filename docs/contracts/status.current.json for compatibility with status.baseline.json while implementing the complete evolution.status.json observation model (CT-02).",
   "baselineRef": "docs/contracts/status.baseline.json",
   "contractRef": "docs/contracts/evolution.contract.json",
   "updatedAt": "2026-12-26",
   "git": {
-    "branch": "main",
-    "commit": "43df026"
+    "branch": "docs/evolution-contract-decoupling",
+    "baseCommit": "43df026",
+    "revision": "4632592"
   },
   "project": {
     "name": "execution-investigation",
@@ -23,16 +25,130 @@
   },
   "summary": {
     "implementedToolsFeatures": 8,
+    "plannedToolsFeatures": 4,
     "implementedIntegrations": 2,
+    "plannedIntegrations": 1,
     "cliEntrypoints": 3,
     "scriptsCount": 29,
     "starterKitFiles": 96,
     "activeQualityGates": 18,
-    "passingQualityGates": 17,
+    "passingQualityGates": 18,
     "testFilesCount": 34,
     "totalTests": 146,
-    "passingTests": 145,
-    "completedDeliveriesCount": 6
+    "passingTests": 146,
+    "completedDeliveriesCount": 7
+  },
+  "waves": [
+    {
+      "id": "wave-0",
+      "declaredStatus": "planned",
+      "observedStatus": "IN_PROGRESS",
+      "verifiedStatus": "NOT_VERIFIED",
+      "summary": "Labs v1.1 and SBX isolation delivered; TreeProject MVP (TP-00..TP-03) not started."
+    },
+    {
+      "id": "wave-1",
+      "declaredStatus": "planned",
+      "observedStatus": "NOT_STARTED",
+      "verifiedStatus": "NOT_VERIFIED",
+      "summary": "Sandbox/labs root consolidation and TP-04..TP-06 not started."
+    },
+    {
+      "id": "wave-2",
+      "declaredStatus": "planned",
+      "observedStatus": "NOT_STARTED",
+      "verifiedStatus": "NOT_VERIFIED",
+      "summary": "tools/starter-kit/ formalization and bin->scripts decoupling not started."
+    },
+    {
+      "id": "wave-3",
+      "declaredStatus": "planned",
+      "observedStatus": "NOT_STARTED",
+      "verifiedStatus": "NOT_VERIFIED",
+      "summary": "scripts/history/ extraction and colocated tests not started."
+    },
+    {
+      "id": "wave-4",
+      "declaredStatus": "planned",
+      "observedStatus": "IN_PROGRESS",
+      "verifiedStatus": "NOT_VERIFIED",
+      "summary": "tools/validation/ and QG-INLINE/SKILL/SCRIPT/META active; platform extraction and W4-D3 contract validator pending."
+    },
+    {
+      "id": "wave-5",
+      "declaredStatus": "planned",
+      "observedStatus": "NOT_STARTED",
+      "verifiedStatus": "NOT_VERIFIED",
+      "summary": "tools/architecture/ not started."
+    },
+    {
+      "id": "wave-6",
+      "declaredStatus": "planned",
+      "observedStatus": "NOT_STARTED",
+      "verifiedStatus": "NOT_VERIFIED",
+      "summary": "tools/execution-pipeline/ not started."
+    },
+    {
+      "id": "wave-7",
+      "declaredStatus": "planned",
+      "observedStatus": "NOT_STARTED",
+      "verifiedStatus": "NOT_VERIFIED",
+      "summary": "Full LCP/LRP context packages not started."
+    },
+    {
+      "id": "wave-8",
+      "declaredStatus": "planned",
+      "observedStatus": "NOT_STARTED",
+      "verifiedStatus": "NOT_VERIFIED",
+      "summary": "Reformulated for external consumers (W8-D1..W8-D7); contracts/ADR-006 revised, implementation not started."
+    },
+    {
+      "id": "wave-9",
+      "declaredStatus": "planned",
+      "observedStatus": "NOT_STARTED",
+      "verifiedStatus": "NOT_VERIFIED",
+      "summary": "Consumer packaging of new capabilities not started."
+    }
+  ],
+  "milestones": {
+    "treeProject": {
+      "total": 11,
+      "implemented": 0,
+      "inProgress": 0,
+      "notStarted": 11,
+      "mvpComplete": false
+    },
+    "governance": {
+      "total": 12,
+      "implemented": 8,
+      "inProgress": 2,
+      "planned": 2,
+      "implementedIds": [
+        "DV-00",
+        "DV-01",
+        "DV-02",
+        "DV-03",
+        "DV-04",
+        "DV-05",
+        "DV-06",
+        "DV-07"
+      ],
+      "inProgressIds": [
+        "DV-08",
+        "DV-10"
+      ],
+      "plannedIds": [
+        "DV-09",
+        "DV-11"
+      ]
+    },
+    "executionPipeline": {
+      "total": 8,
+      "implemented": 0,
+      "inProgress": 0,
+      "notStarted": 8,
+      "mvpComplete": false
+    }
   },
   "completedDeliveries": [
     {
@@ -80,149 +196,271 @@
       "area": "docs/contracts",
       "title": "Formal Contracts & Baseline",
       "summary": "Added docs/contracts/evolution.contract.json (target architecture contract), docs/contracts/status.baseline.json (initial baseline snapshot), and docs/contracts/status.current.json (current project status)."
+    },
+    {
+      "id": "DEL-07",
+      "area": "docs/contracts + docs/adr",
+      "title": "Evolution Contract Revision & External Consumer Decoupling (ADR-006)",
+      "summary": "Revised evolution.contract.json (schema 1.1) and status.current.json, reformulated Wave 8 (W8-D1..W8-D7), formalized integrations/development-client boundary and logical/transport protocol, added CT-01..CT-10 fixes, and documented ADR-006 without starting implementation."
     }
   ],
-  "activeCapabilities": {
-    "cliEntrypoints": [
-      {
-        "path": "bin/dev-base.mjs",
-        "command": "dev-base",
-        "role": "Unified engineering CLI (machine, projects, investigate, sandbox, lab, starter-kit)"
-      },
-      {
-        "path": "bin/eh-inspect.mjs",
-        "command": "eh-inspect",
-        "role": "Read-only Execution History inspector"
-      },
-      {
-        "path": "bin/ambiente-launcher.mjs",
-        "command": "ambiente-launcher",
-        "role": "Isolated session launcher with explicit profiles and forbiddenPaths"
-      }
-    ],
-    "platform": {
-      "root": "tools/platform",
-      "entrypoint": "tools/platform/index.mjs",
-      "modules": [
-        "cli-args.mjs",
-        "config-verifier.mjs",
-        "fma-verifier.mjs",
-        "fs-safe.mjs",
-        "git-exclude.mjs",
-        "index.mjs",
-        "quality-checks.mjs",
-        "versioning-policy.mjs"
-      ]
+  "migrations": [
+    {
+      "from": "sandbox/",
+      "to": "tools/sandbox/",
+      "wave": "wave-1",
+      "observedStatus": "NOT_STARTED"
     },
-    "implementedFeatures": [
-      {
-        "id": "execution-history",
-        "root": "tools/execution-history",
-        "entrypoint": "index.mjs",
-        "registeredInFmaConfig": true,
-        "implementedSummary": "Core v2.1 engine, adapters, hierarchy, processing, storage, export, session cuts (/corte, /retomar), Session Seal Guard, and sanitizer parity."
-      },
-      {
-        "id": "investigation",
-        "root": "tools/investigation",
-        "entrypoint": "index.mjs",
-        "registeredInFmaConfig": true,
-        "implementedSummary": "Technical collector, report generator, and external output directory confinement."
-      },
-      {
-        "id": "machine",
-        "root": "tools/machine",
-        "entrypoint": "index.mjs",
-        "registeredInFmaConfig": true,
-        "implementedSummary": "Deterministic machine doctor, runtime inventory, local-bin, and gemini hygiene diagnostics."
-      },
-      {
-        "id": "projects",
-        "root": "tools/projects",
-        "entrypoint": "index.mjs",
-        "registeredInFmaConfig": true,
-        "implementedSummary": "Project catalog, scanner, worktree detection, and non-destructive project doctor."
-      },
-      {
-        "id": "launcher",
-        "root": "tools/launcher",
-        "entrypoint": "index.mjs",
-        "registeredInFmaConfig": true,
-        "implementedSummary": "Profile configuration, dispatcher, forbiddenPaths checks, and ambiente-launcher isolation."
-      },
-      {
-        "id": "sandbox",
-        "root": "tools/sandbox",
-        "entrypoint": "index.mjs",
-        "registeredInFmaConfig": true,
-        "implementedSummary": "SBX backend, daemon management, host probe, doctor/status/logs, and :ro workspace mounts."
-      },
-      {
-        "id": "labs",
-        "root": "tools/labs",
-        "entrypoint": "index.mjs",
-        "registeredInFmaConfig": true,
-        "implementedSummary": "Lab manager, template validator, config/profile resolvers, command-locals, git-provisioner, lcp-minimal, requirements, comparison, and experiments."
-      },
-      {
-        "id": "validation",
-        "root": "tools/validation",
-        "entrypoint": "index.mjs",
-        "registeredInFmaConfig": true,
-        "implementedSummary": "Declarative policy, inline doc validator, consistency, skill, harness, script validators, and QG-META runner."
-      }
-    ],
-    "implementedIntegrations": [
-      {
-        "id": "engineering-ui",
-        "root": "integrations/engineering-ui",
-        "entrypoint": "index.mjs",
-        "fmaLayer": "features",
-        "contractVersion": "2.0",
-        "implementedSummary": "Shared UI library decoupled from Docker SDK with 28 operations, standalone mock preview, and governance/development views."
-      },
-      {
-        "id": "docker-desktop-extension",
-        "root": "integrations/docker-desktop-extension",
-        "fmaLayer": "app",
-        "contractVersion": "2.0",
-        "bridgeVersion": "0.3.0",
-        "implementedSummary": "Docker Desktop extension consuming engineering-ui/index.mjs through allowlisted host-bridge with dev:governance-report."
-      }
-    ],
-    "starterKit": {
-      "distRoot": "dist/starter-kit",
-      "packageVersion": "0.4.0",
-      "coreVersion": "0.3.0-native",
-      "fileCount": 96,
-      "integrity": "PASS"
+    {
+      "from": "lab/docker-sandbox/",
+      "to": "tools/sandbox/examples/docker-sandbox/",
+      "wave": "wave-1",
+      "observedStatus": "NOT_STARTED"
+    },
+    {
+      "from": "templates/labs/",
+      "to": "tools/labs/templates/",
+      "wave": "wave-1",
+      "observedStatus": "NOT_STARTED"
+    },
+    {
+      "from": "templates/starter-kit/",
+      "to": "tools/starter-kit/{scaffolds,skills}/",
+      "wave": "wave-2",
+      "observedStatus": "NOT_STARTED"
+    }
+  ],
+  "invariants": {
+    "platformNeverImportsFrom": {
+      "status": "PASS",
+      "evidenceId": "EV-HOST-VERIFY-FULL"
+    },
+    "entrypointsMustNotImportFrom": {
+      "status": "FAIL",
+      "detail": "bin/dev-base.mjs:15 still imports ../scripts/starter-kit/init.mjs (tracked for wave-2)",
+      "evidenceId": "EV-HOST-VERIFY-FULL"
+    },
+    "featurePublicBoundary": {
+      "status": "PASS",
+      "detail": "All 9 features declared in fma.config.json expose index.mjs",
+      "evidenceId": "EV-HOST-VERIFY-FULL"
+    },
+    "zeroCircularDependencies": {
+      "status": "PASS",
+      "evidenceId": "EV-HOST-VERIFY-FULL"
+    },
+    "zeroUiDependenciesInCentralRuntime": {
+      "status": "PASS",
+      "detail": "package.json has 0 external dependencies (no React/Ink/@inkjs/ui)",
+      "evidenceId": "EV-PKG-CHECK"
+    },
+    "privacyBoundary": {
+      "status": "PASS",
+      "evidenceId": "EV-HOST-VERIFY-FULL"
+    },
+    "preservedPublicContracts": {
+      "status": "PASS",
+      "evidenceId": "EV-HOST-VERIFY-FULL"
     }
   },
-  "verificationState": {
-    "verifyAllFull": {
+  "acceptanceCriteria": [
+    {
+      "id": "AC-01",
+      "validator": "QG-ARCH",
+      "validatorStatus": "existing",
       "status": "FAIL",
-      "passedGates": 17,
-      "failedGates": 1,
-      "totalGates": 18,
-      "failingGate": "QG-BEH",
-      "failingSubcheck": "test_sandbox",
-      "cause": "shellcheck binary missing in PATH"
+      "detail": "8/12 tools features implemented; 4 planned tools features and integrations/development-client not created yet."
     },
-    "nodeTestSuite": {
-      "total": 146,
-      "passed": 145,
-      "failed": 1,
-      "failingTest": "tests/sandbox/sandbox.test.mjs:96"
+    {
+      "id": "AC-02",
+      "validator": "QG-ARCH",
+      "validatorStatus": "existing",
+      "status": "PASS",
+      "detail": "QG-ARCH PASS with 0 violations and 0 cycles on declared layers."
     },
-    "optionalToolsNotRun": [
-      "shellcheck",
-      "tsc",
-      "gitleaks",
-      "sbx"
+    {
+      "id": "AC-03",
+      "validator": "QG-CODE + package-dependency-check",
+      "validatorStatus": "planned",
+      "status": "PASS",
+      "detail": "Zero external dependencies in package.json."
+    },
+    {
+      "id": "AC-04",
+      "validator": "contract-compatibility-tests (W8-D6)",
+      "validatorStatus": "planned",
+      "status": "NOT_RUN",
+      "detail": "development-client contract compatibility tests planned for W8-D6."
+    },
+    {
+      "id": "AC-05",
+      "validator": "QG-ARCH + QG-CONS + QG-INT",
+      "validatorStatus": "existing",
+      "status": "FAIL",
+      "detail": "CLIs run independently, but bin/dev-base.mjs still imports scripts/starter-kit/init.mjs until wave-2."
+    },
+    {
+      "id": "AC-06",
+      "validator": "capability-catalog-tests (W8-D3)",
+      "validatorStatus": "planned",
+      "status": "NOT_RUN",
+      "detail": "development-client capability catalog planned for W8-D3."
+    },
+    {
+      "id": "AC-07",
+      "validator": "QG-SEC + bridge-security-tests",
+      "validatorStatus": "existing",
+      "status": "PASS",
+      "detail": "Host-bridge allowlist and security tests pass; development-client validation planned for W8-D3/W8-D6."
+    },
+    {
+      "id": "AC-08",
+      "validator": "QG-VER + QG-PORT + QG-SEC",
+      "validatorStatus": "existing",
+      "status": "PASS",
+      "detail": "QG-VER, QG-PORT, and QG-SEC all PASS."
+    },
+    {
+      "id": "AC-09",
+      "validator": "protocol-adapter-tests (W8-D4)",
+      "validatorStatus": "planned",
+      "status": "NOT_RUN",
+      "detail": "JSON/NDJSON adapter traceability planned for W8-D4."
+    },
+    {
+      "id": "AC-10",
+      "validator": "QG-ARCH + extended-fma-verifier",
+      "validatorStatus": "planned",
+      "status": "NOT_RUN",
+      "detail": "Extended FMA verifier planned for W4-D2."
+    },
+    {
+      "id": "AC-11",
+      "validator": "simulated-consumer-tests (W8-D6)",
+      "validatorStatus": "planned",
+      "status": "NOT_RUN",
+      "detail": "Simulated consumer tests planned for W8-D6."
+    },
+    {
+      "id": "AC-12",
+      "validator": "QG-INT + QG-DIST + tests/labs/engineering-ui.test.mjs",
+      "validatorStatus": "existing",
+      "status": "PASS",
+      "detail": "QG-INT, QG-DIST, and engineering-ui tests PASS."
+    },
+    {
+      "id": "AC-13",
+      "validator": "QG-BEH + QG-CONT",
+      "validatorStatus": "existing",
+      "status": "PASS",
+      "detail": "CLI and non-Docker gates run without Docker Desktop dependency."
+    },
+    {
+      "id": "AC-14",
+      "validator": "root-topology-check (W4-D2)",
+      "validatorStatus": "planned",
+      "status": "FAIL",
+      "detail": "Legacy root dirs sandbox/, lab/, templates/ still present until waves 1-2."
+    },
+    {
+      "id": "AC-15",
+      "validator": "evolution-contract-validator (W4-D3)",
+      "validatorStatus": "planned",
+      "status": "NOT_RUN",
+      "detail": "Automated evolution-contract-validator planned for W4-D3 (CT-10)."
+    }
+  ],
+  "divergences": [
+    {
+      "id": "DIV-01",
+      "area": "integrations/engineering-ui & host-bridge",
+      "summary": "Codebase implements 29 operations in OPERATION_CATALOG and 29 in ALLOWED_ACTIONS (100% parity); earlier CHANGELOG/baseline notes stated 28.",
+      "resolution": "Preserved in historical status.baseline.json (CT-06) and corrected in status.current.json and CHANGELOG.md."
+    },
+    {
+      "id": "DIV-02",
+      "area": "sandbox vs host verification environment",
+      "summary": "Inside SBX container, shellcheck and sbx are missing in PATH causing QG-BEH (test_sandbox) FAIL (17/18); on host with shellcheck and sbx available, verify-all --profile full passes 18/18 and node --test passes 146/146.",
+      "resolution": "Environment-level hybrid validator (laboratory.preflight / laboratory.run-validation) and bake-sbx-template.sh created in ~/.ambiente."
+    },
+    {
+      "id": "DIV-03",
+      "area": "tools/platform/README.md",
+      "summary": "Historical status.baseline.json omitted README.md from topology.platform.observedFiles (listed 8 .mjs files instead of 9 entries).",
+      "resolution": "Recorded as known observation gap without mutating historical baseline (CT-06)."
+    }
+  ],
+  "evidences": [
+    {
+      "id": "EV-HOST-VERIFY-FULL",
+      "revision": "4632592",
+      "mechanism": "node scripts/verify-all.mjs --target . --profile full",
+      "executionContext": "host",
+      "status": "PASS",
+      "summary": "18/18 gates PASS; optional tools NOT_RUN: tsc, gitleaks.",
+      "artifact": "scripts/verify-all.mjs"
+    },
+    {
+      "id": "EV-HOST-NODE-TEST",
+      "revision": "4632592",
+      "mechanism": "node --test tests/*/*.test.mjs",
+      "executionContext": "host",
+      "status": "PASS",
+      "summary": "146/146 tests PASS (34 test files).",
+      "artifact": "tests/"
+    },
+    {
+      "id": "EV-STARTER-KIT-BUILD",
+      "revision": "4632592",
+      "mechanism": "node scripts/build-starter-kit.mjs",
+      "executionContext": "host",
+      "status": "PASS",
+      "summary": "96 files packaged in dist/starter-kit/.",
+      "artifact": "dist/starter-kit/distribution-manifest.json"
+    },
+    {
+      "id": "EV-PKG-CHECK",
+      "revision": "4632592",
+      "mechanism": "package.json inspection",
+      "executionContext": "host",
+      "status": "PASS",
+      "summary": "0 external dependencies; no React, Ink, or @inkjs/ui.",
+      "artifact": "package.json"
+    }
+  ],
+  "verificationState": {
+    "validationStatesLegend": [
+      "PASS",
+      "FAIL",
+      "BLOCKED",
+      "SKIPPED",
+      "NOT_RUN"
     ],
+    "verifyAllFullHost": {
+      "status": "PASS",
+      "passedGates": 18,
+      "failedGates": 0,
+      "blockedGates": 0,
+      "skippedGates": 0,
+      "notRunGates": 0,
+      "totalGates": 18,
+      "optionalToolsStatus": {
+        "shellcheck": "PASS",
+        "sbx": "PASS",
+        "dockerCompose": "PASS",
+        "tsc": "NOT_RUN",
+        "gitleaks": "NOT_RUN"
+      }
+    },
+    "nodeTestSuiteHost": {
+      "status": "PASS",
+      "total": 146,
+      "passed": 146,
+      "failed": 0,
+      "skipped": 0
+    },
     "warnings": [
-      "LICENSE_PENDING_MAINTAINER_DECISION (QG-PUB)",
-      "baselineDebt tracked in QG-INLINE under debtMode=report-baseline"
+      "LICENSE_PENDING_MAINTAINER_DECISION (QG-PUB)"
     ]
   }
 }

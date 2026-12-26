@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.0",
+  "schemaVersion": "1.1",
   "contractId": "execution-investigation-evolution-contract",
   "project": {
     "name": "execution-investigation",
@@ -23,7 +23,10 @@
     "proportional-fma-modularity",
     "single-canonical-data-ownership",
     "observe-plan-apply-separation",
-    "public-private-isolation"
+    "public-private-isolation",
+    "provider-consumer-decoupling",
+    "zero-presentation-dependencies-in-core",
+    "contract-before-transport"
   ],
   "invariants": {
     "platformNeverImportsFrom": [
@@ -52,7 +55,28 @@
       "execution-history.config.json (v1.0)",
       "scripts/verify-*.mjs",
       "dist/starter-kit/"
-    ]
+    ],
+    "coreIndependentOfExternalConsumers": true,
+    "featuresNeverImportPresentation": true,
+    "zeroUiDependenciesInCentralRuntime": {
+      "forbiddenPackages": [
+        "react",
+        "ink",
+        "@inkjs/ui",
+        "react-dom"
+      ],
+      "enforcedBy": "package.json + QG-CODE"
+    },
+    "externalConsumersUseAuthorizedBoundariesOnly": true,
+    "cliFunctionalWithoutExternalConsumers": true,
+    "explicitContractVersioning": true,
+    "singleCanonicalFunctionalSource": true,
+    "declaredAvailabilityMatchesImplementedCapability": true,
+    "externalOperationsRespectSecurityPolicies": true,
+    "externalPanelDoesNotControlCoreLifecycle": true,
+    "internalHomologationIndependentOfExternalApp": true,
+    "starterKitDoesNotAutoInstallExternalPanel": true,
+    "humanApprovalIrreplaceableByUi": true
   },
   "topology": {
     "canonicalRootDirs": [
@@ -146,7 +170,6 @@
         "id": "execution-history",
         "root": "tools/execution-history",
         "entrypoint": "index.mjs",
-        "currentStatus": "implemented",
         "waves": [
           "wave-3"
         ],
@@ -175,7 +198,6 @@
         "id": "investigation",
         "root": "tools/investigation",
         "entrypoint": "index.mjs",
-        "currentStatus": "implemented",
         "waves": [
           "wave-3"
         ],
@@ -197,7 +219,6 @@
         "id": "machine",
         "root": "tools/machine",
         "entrypoint": "index.mjs",
-        "currentStatus": "implemented",
         "waves": [
           "wave-3"
         ],
@@ -215,7 +236,6 @@
         "id": "projects",
         "root": "tools/projects",
         "entrypoint": "index.mjs",
-        "currentStatus": "implemented",
         "waves": [
           "wave-3"
         ],
@@ -233,7 +253,6 @@
         "id": "launcher",
         "root": "tools/launcher",
         "entrypoint": "index.mjs",
-        "currentStatus": "implemented",
         "waves": [
           "wave-3"
         ],
@@ -251,7 +270,6 @@
         "id": "sandbox",
         "root": "tools/sandbox",
         "entrypoint": "index.mjs",
-        "currentStatus": "implemented",
         "waves": [
           "wave-1",
           "wave-3"
@@ -280,7 +298,6 @@
         "id": "labs",
         "root": "tools/labs",
         "entrypoint": "index.mjs",
-        "currentStatus": "implemented",
         "waves": [
           "wave-1",
           "wave-7"
@@ -315,7 +332,6 @@
         "id": "validation",
         "root": "tools/validation",
         "entrypoint": "index.mjs",
-        "currentStatus": "implemented",
         "waves": [
           "wave-4"
         ],
@@ -350,7 +366,6 @@
         "id": "starter-kit",
         "root": "tools/starter-kit",
         "entrypoint": "index.mjs",
-        "currentStatus": "planned",
         "waves": [
           "wave-2",
           "wave-9"
@@ -390,7 +405,6 @@
         "id": "tree-project",
         "root": "tools/tree-project",
         "entrypoint": "index.mjs",
-        "currentStatus": "planned",
         "waves": [
           "wave-0",
           "wave-1"
@@ -419,7 +433,6 @@
         "id": "architecture",
         "root": "tools/architecture",
         "entrypoint": "index.mjs",
-        "currentStatus": "planned",
         "waves": [
           "wave-5"
         ],
@@ -454,7 +467,6 @@
         "id": "execution-pipeline",
         "root": "tools/execution-pipeline",
         "entrypoint": "index.mjs",
-        "currentStatus": "planned",
         "waves": [
           "wave-6"
         ],
@@ -488,22 +500,42 @@
     ],
     "integrations": [
       {
+        "id": "development-client",
+        "root": "integrations/development-client",
+        "fmaLayer": "features",
+        "entrypoint": "index.mjs",
+        "lifecycle": "planned",
+        "targetWave": "wave-8",
+        "contractVersion": "1.0",
+        "conceptualSubmodules": [
+          "contracts",
+          "capabilities",
+          "operations",
+          "adapters",
+          "tests"
+        ],
+        "invariant": "Technology-agnostic integration boundary; zero dependency on React, Ink, @inkjs/ui, Docker SDK, or presentation state."
+      },
+      {
         "id": "engineering-ui",
         "root": "integrations/engineering-ui",
         "fmaLayer": "features",
         "entrypoint": "index.mjs",
-        "currentStatus": "implemented",
+        "lifecycle": "transitional",
         "contractVersion": "2.0",
-        "invariant": "Zero direct dependency on window.ddClient, tools/*, bin/, or scripts/; reusable in standalone preview and native extension."
+        "operationsCount": 29,
+        "invariant": "Preserved during transition; zero direct dependency on window.ddClient, tools/*, bin/, or scripts/. Reusable contracts/state remain candidates for extraction; visual HTML components do not migrate to development-client."
       },
       {
         "id": "docker-desktop-extension",
         "root": "integrations/docker-desktop-extension",
         "fmaLayer": "app",
-        "currentStatus": "implemented",
+        "entrypoint": null,
+        "lifecycle": "transitional",
         "contractVersion": "2.0",
         "bridgeVersion": "0.3.0",
-        "invariant": "Consumes exclusively engineering-ui/index.mjs, Docker Desktop adapter, and authorized host-bridge allowlist."
+        "allowedActionsCount": 29,
+        "invariant": "Optional transitional app consuming engineering-ui/index.mjs and allowlisted host-bridge; deprecation requires explicit decision and migration criteria (W8-D7)."
       }
     ],
     "scriptsPolicy": {
@@ -546,15 +578,27 @@
         "tests/compatibility/",
         "tests/publication/"
       ]
-    }
+    },
+    "operationalDirs": [
+      {
+        "path": "records/",
+        "subdirs": [
+          "records/execution-history/",
+          "records/ambiente/"
+        ],
+        "role": "Local runtime mirror for Execution History and Ambiente session records.",
+        "fmaClassified": false,
+        "excludedFromFmaConfig": true,
+        "excludedFromStarterKitDist": true,
+        "ownerFeature": "execution-history"
+      }
+    ]
   },
   "waves": [
     {
       "id": "wave-0",
       "order": 0,
       "title": "Onda 0 — Baseline e Laboratório Persistente",
-      "status": "in_progress",
-      "dependencies": [],
       "objective": "Capture initial architectural baseline, prepare isolated SBX laboratory, and deliver TreeProject MVP (TP-00..TP-03).",
       "deliverables": [
         {
@@ -579,16 +623,17 @@
       "exitCriteria": [
         "Working tree clean before structural waves",
         "TreeProject MVP (TP-00..TP-03) passing tests and FMA boundaries"
-      ]
+      ],
+      "startDependencies": [],
+      "completionDependencies": [],
+      "functionalDependencies": [],
+      "verificationDependencies": [],
+      "parallelizableWith": []
     },
     {
       "id": "wave-1",
       "order": 1,
       "title": "Onda 1 — Consolidação de Sandbox e Labs",
-      "status": "planned",
-      "dependencies": [
-        "wave-0"
-      ],
       "objective": "Consolidate sandbox/ and templates/labs/ inside their owning features and advance TreeProject (TP-04..TP-06).",
       "deliverables": [
         {
@@ -636,16 +681,25 @@
       "exitCriteria": [
         "Root directories sandbox/ and lab/ removed",
         "All sandbox and labs tests passing"
-      ]
+      ],
+      "startDependencies": [
+        "wave-0"
+      ],
+      "completionDependencies": [
+        "wave-0"
+      ],
+      "functionalDependencies": [
+        "tree-project (TP-00..TP-03)"
+      ],
+      "verificationDependencies": [
+        "wave-0"
+      ],
+      "parallelizableWith": []
     },
     {
       "id": "wave-2",
       "order": 2,
       "title": "Onda 2 — Formalização do Starter Kit",
-      "status": "planned",
-      "dependencies": [
-        "wave-1"
-      ],
       "objective": "Formalize tools/starter-kit/ as an FMA feature, remove bin -> scripts imports, and remove root templates/.",
       "deliverables": [
         {
@@ -684,16 +738,25 @@
         "Root directory templates/ removed",
         "Zero bin/ -> scripts/ imports",
         "dist/starter-kit/ contract preserved"
-      ]
+      ],
+      "startDependencies": [
+        "wave-1"
+      ],
+      "completionDependencies": [
+        "wave-1"
+      ],
+      "functionalDependencies": [
+        "labs templates"
+      ],
+      "verificationDependencies": [
+        "wave-1"
+      ],
+      "parallelizableWith": []
     },
     {
       "id": "wave-3",
       "order": 3,
       "title": "Onda 3 — Execution History, Wrappers e Testes",
-      "status": "planned",
-      "dependencies": [
-        "wave-2"
-      ],
       "objective": "Consolidate scripts/history/ logic into tools/execution-history/ and colocate feature unit tests.",
       "deliverables": [
         {
@@ -725,16 +788,25 @@
       "exitCriteria": [
         "scripts/history/*.mjs are thin shims preserving hook contracts",
         "Central test runner discovers colocated and transversal tests"
-      ]
+      ],
+      "startDependencies": [
+        "wave-2"
+      ],
+      "completionDependencies": [
+        "wave-2"
+      ],
+      "functionalDependencies": [
+        "starter-kit"
+      ],
+      "verificationDependencies": [
+        "wave-2"
+      ],
+      "parallelizableWith": []
     },
     {
       "id": "wave-4",
       "order": 4,
       "title": "Onda 4 — Platform, Validation e Fronteiras FMA",
-      "status": "in_progress",
-      "dependencies": [
-        "wave-3"
-      ],
       "objective": "Keep tools/platform/ restricted to pure technical primitives and consolidate validators and extended FMA checks in tools/validation/.",
       "deliverables": [
         {
@@ -748,6 +820,12 @@
           "targetPath": "tools/validation/",
           "action": "extend",
           "summary": "Absorb verifier logic from tools/platform/, add root topology check, bin->scripts guard, and expanded FMA checks; progress DV-08."
+        },
+        {
+          "id": "W4-D3",
+          "targetPath": "tools/validation/contracts/",
+          "action": "create",
+          "summary": "Implement structural and semantic evolution-contract validator (CT-10: IDs, references, cycles, incompatible states, acceptance criteria, evidences) and scripts/verify-contracts.mjs."
         }
       ],
       "migrations": [
@@ -771,17 +849,27 @@
       "exitCriteria": [
         "tools/platform/ contains only domain-agnostic primitives",
         "Extended FMA verifier detects undeclared features, unclassified components, and unowned resources"
+      ],
+      "startDependencies": [
+        "wave-3"
+      ],
+      "completionDependencies": [
+        "wave-3"
+      ],
+      "functionalDependencies": [
+        "colocated tests"
+      ],
+      "verificationDependencies": [
+        "wave-3"
+      ],
+      "parallelizableWith": [
+        "wave-8 (W8-D1..W8-D4)"
       ]
     },
     {
       "id": "wave-5",
       "order": 5,
       "title": "Onda 5 — Architecture Intelligence",
-      "status": "planned",
-      "dependencies": [
-        "wave-0",
-        "wave-4"
-      ],
       "objective": "Implement tools/architecture/ with structural graph and declared, observed, planned, and verified perspectives.",
       "deliverables": [
         {
@@ -805,16 +893,28 @@
       ],
       "exitCriteria": [
         "Derived architectural map reflects observed state and compares declared vs observed vs planned vs verified"
-      ]
+      ],
+      "startDependencies": [
+        "wave-0",
+        "wave-4"
+      ],
+      "completionDependencies": [
+        "wave-0",
+        "wave-4"
+      ],
+      "functionalDependencies": [
+        "tree-project",
+        "validation"
+      ],
+      "verificationDependencies": [
+        "wave-4"
+      ],
+      "parallelizableWith": []
     },
     {
       "id": "wave-6",
       "order": 6,
       "title": "Onda 6 — Execution Pipeline",
-      "status": "planned",
-      "dependencies": [
-        "wave-5"
-      ],
       "objective": "Implement tools/execution-pipeline/ orchestrating the 8-stage implementation lifecycle.",
       "deliverables": [
         {
@@ -838,16 +938,26 @@
       ],
       "exitCriteria": [
         "Implementation lifecycle validated on a real ExecutionInvestigation change with independent identity"
-      ]
+      ],
+      "startDependencies": [
+        "wave-5"
+      ],
+      "completionDependencies": [
+        "wave-5"
+      ],
+      "functionalDependencies": [
+        "architecture",
+        "tree-project"
+      ],
+      "verificationDependencies": [
+        "wave-5"
+      ],
+      "parallelizableWith": []
     },
     {
       "id": "wave-7",
       "order": 7,
       "title": "Onda 7 — Evolução Completa de LCP e LRP",
-      "status": "planned",
-      "dependencies": [
-        "wave-6"
-      ],
       "objective": "Evolve tools/labs/context/{lcp,lrp}/ with 4 reconstruction modes and complete TreeProject structural snapshots.",
       "deliverables": [
         {
@@ -864,52 +974,105 @@
       ],
       "exitCriteria": [
         "LCP and LRP support all 4 reconstruction modes without leaking private local paths"
-      ]
+      ],
+      "startDependencies": [
+        "wave-6"
+      ],
+      "completionDependencies": [
+        "wave-6"
+      ],
+      "functionalDependencies": [
+        "execution-pipeline",
+        "tree-project"
+      ],
+      "verificationDependencies": [
+        "wave-6"
+      ],
+      "parallelizableWith": []
     },
     {
       "id": "wave-8",
       "order": 8,
-      "title": "Onda 8 — Extensão Docker Desktop e Engineering UI",
-      "status": "in_progress",
-      "dependencies": [
+      "title": "Onda 8 — Contratos e adaptadores para consumidores externos",
+      "startDependencies": [
         "wave-0"
       ],
-      "objective": "Deliver integrated observability and planning views consuming authorized bridge contracts without SDK coupling in shared UI.",
+      "completionDependencies": [
+        "wave-4",
+        "wave-5",
+        "wave-6",
+        "wave-7"
+      ],
+      "functionalDependencies": [
+        "progressive feature waves for W8-D5"
+      ],
+      "verificationDependencies": [
+        "wave-4"
+      ],
+      "parallelizableWith": [
+        "wave-1..wave-7 (W8-D1..W8-D4 only)"
+      ],
+      "objective": "Formalize technology-agnostic integration boundary (integrations/development-client/), capability catalog, CLI/JSON/NDJSON adapters, and transition plan without implementing external UI.",
       "deliverables": [
         {
           "id": "W8-D1",
-          "targetPath": "integrations/engineering-ui/",
-          "action": "extend",
-          "summary": "Connect live TreeProject (TP-09), Architecture Intelligence, Execution Pipeline, and Validation views."
+          "targetPath": "integrations/",
+          "action": "analyze",
+          "summary": "Investigate and classify existing engineering-ui and docker-desktop-extension modules, dependencies, and transition strategy."
         },
         {
           "id": "W8-D2",
-          "targetPath": "integrations/docker-desktop-extension/",
+          "targetPath": "integrations/development-client/",
+          "action": "create",
+          "summary": "Formalize integration boundary, public index.mjs, FMA dependency rules, and ADR-006 alignment."
+        },
+        {
+          "id": "W8-D3",
+          "targetPath": "integrations/development-client/capabilities/",
+          "action": "create",
+          "summary": "Establish external capability catalog with stable IDs, schemas, risk tiers, availability states, and authorization policies."
+        },
+        {
+          "id": "W8-D4",
+          "targetPath": "integrations/development-client/adapters/",
+          "action": "create",
+          "summary": "Implement presentation-agnostic adapters for consultative JSON, NDJSON event streaming, standardized exit codes, and controlled cancellation."
+        },
+        {
+          "id": "W8-D5",
+          "targetPath": "integrations/development-client/operations/",
           "action": "extend",
-          "summary": "Organize host/, bridge/, ui/, and tests/ consuming exclusively authorized allowlisted bridge operations."
+          "summary": "Progressively expose feature capabilities only as their owning waves are implemented and verified."
+        },
+        {
+          "id": "W8-D6",
+          "targetPath": "integrations/development-client/tests/",
+          "action": "create",
+          "summary": "Contract tests, simulated external consumers, compatibility, security, integration docs, and core independence verification."
+        },
+        {
+          "id": "W8-D7",
+          "targetPath": "integrations/docker-desktop-extension/",
+          "action": "plan",
+          "summary": "Extension transition plan: preserve existing contracts during transition, identify deprecable items, and define migration criteria."
         }
       ],
       "migrations": [],
       "requiredVerifications": [
         "QG-ARCH",
         "QG-CONT",
+        "node --test tests/labs/*.test.mjs",
         "node scripts/verify-all.mjs --target . --profile full"
       ],
       "exitCriteria": [
-        "Engineering UI remains decoupled from Docker SDK and executes zero arbitrary commands"
+        "Core and integration boundary verified using simulated consumers without requiring Development Panel repository",
+        "Zero presentation dependencies (React, Ink, @inkjs/ui) in package.json or runtime"
       ]
     },
     {
       "id": "wave-9",
       "order": 9,
       "title": "Onda 9 — Integração e Homologação em Consumidores",
-      "status": "planned",
-      "dependencies": [
-        "wave-2",
-        "wave-6",
-        "wave-7",
-        "wave-8"
-      ],
       "objective": "Package and validate distribution of new capabilities via Starter Kit in synthetic and real consumer projects.",
       "deliverables": [
         {
@@ -927,7 +1090,27 @@
       ],
       "exitCriteria": [
         "Consumer projects install and validate optional modules cleanly without .local/ or personal path coupling"
-      ]
+      ],
+      "startDependencies": [
+        "wave-2",
+        "wave-6",
+        "wave-7",
+        "wave-8"
+      ],
+      "completionDependencies": [
+        "wave-2",
+        "wave-6",
+        "wave-7",
+        "wave-8"
+      ],
+      "functionalDependencies": [
+        "starter-kit",
+        "development-client"
+      ],
+      "verificationDependencies": [
+        "wave-8"
+      ],
+      "parallelizableWith": []
     }
   ],
   "milestones": {
@@ -939,33 +1122,102 @@
         "TP-03"
       ],
       "items": [
-        { "id": "TP-00", "status": "planned", "title": "Investigate existing structural capabilities and define ownership" },
-        { "id": "TP-01", "status": "planned", "title": "Tree, node, scope, and discovery contracts" },
-        { "id": "TP-02", "status": "planned", "title": "Deterministic file discovery and tree generation" },
-        { "id": "TP-03", "status": "planned", "title": "Resource classification, exclusions, and CLI export" },
-        { "id": "TP-04", "status": "planned", "title": "Snapshot identity and persistence" },
-        { "id": "TP-05", "status": "planned", "title": "Structural diff comparison" },
-        { "id": "TP-06", "status": "planned", "title": "Selective queries and planned projections" },
-        { "id": "TP-07", "status": "planned", "title": "Integration with Architecture Intelligence" },
-        { "id": "TP-08", "status": "planned", "title": "Integration with Execution Pipeline and Labs" },
-        { "id": "TP-09", "status": "planned", "title": "Visualization in Docker Desktop extension" },
-        { "id": "TP-10", "status": "planned", "title": "Distribution via Starter Kit" }
+        {
+          "id": "TP-00",
+          "title": "Investigate existing structural capabilities and define ownership"
+        },
+        {
+          "id": "TP-01",
+          "title": "Tree, node, scope, and discovery contracts"
+        },
+        {
+          "id": "TP-02",
+          "title": "Deterministic file discovery and tree generation"
+        },
+        {
+          "id": "TP-03",
+          "title": "Resource classification, exclusions, and CLI export"
+        },
+        {
+          "id": "TP-04",
+          "title": "Snapshot identity and persistence"
+        },
+        {
+          "id": "TP-05",
+          "title": "Structural diff comparison"
+        },
+        {
+          "id": "TP-06",
+          "title": "Selective queries and planned projections"
+        },
+        {
+          "id": "TP-07",
+          "title": "Integration with Architecture Intelligence"
+        },
+        {
+          "id": "TP-08",
+          "title": "Integration with Execution Pipeline and Labs"
+        },
+        {
+          "id": "TP-09",
+          "title": "Visualization in Docker Desktop extension"
+        },
+        {
+          "id": "TP-10",
+          "title": "Distribution via Starter Kit"
+        }
       ]
     },
     "governance": {
       "items": [
-        { "id": "DV-00", "status": "implemented", "title": "Baseline observation" },
-        { "id": "DV-01", "status": "implemented", "title": "Declarative validation.policy.json" },
-        { "id": "DV-02", "status": "implemented", "title": "Inline documentation validator (DOC-001..DOC-010)" },
-        { "id": "DV-03", "status": "implemented", "title": "CLI and gate consistency validator (CONS-001..CONS-004)" },
-        { "id": "DV-04", "status": "implemented", "title": "Skill validator (SKL-001..SKL-014)" },
-        { "id": "DV-05", "status": "implemented", "title": "Harness validator" },
-        { "id": "DV-06", "status": "implemented", "title": "Script contract validator (SCR-001..SCR-010)" },
-        { "id": "DV-07", "status": "implemented", "title": "Metaverification runner (QG-META) and .js coverage" },
-        { "id": "DV-08", "status": "in_progress", "title": "Progressive reduction of baselineDebt by expanding strictPaths" },
-        { "id": "DV-09", "status": "planned", "title": "UI governance report integration with live TreeProject/Architecture" },
-        { "id": "DV-10", "status": "in_progress", "title": "Coupling points for TreeProject, Architecture, and Execution Pipeline" },
-        { "id": "DV-11", "status": "planned", "title": "Optional packaging of tools/validation/ in Starter Kit" }
+        {
+          "id": "DV-00",
+          "title": "Baseline observation"
+        },
+        {
+          "id": "DV-01",
+          "title": "Declarative validation.policy.json"
+        },
+        {
+          "id": "DV-02",
+          "title": "Inline documentation validator (DOC-001..DOC-010)"
+        },
+        {
+          "id": "DV-03",
+          "title": "CLI and gate consistency validator (CONS-001..CONS-004)"
+        },
+        {
+          "id": "DV-04",
+          "title": "Skill validator (SKL-001..SKL-014)"
+        },
+        {
+          "id": "DV-05",
+          "title": "Harness validator"
+        },
+        {
+          "id": "DV-06",
+          "title": "Script contract validator (SCR-001..SCR-010)"
+        },
+        {
+          "id": "DV-07",
+          "title": "Metaverification runner (QG-META) and .js coverage"
+        },
+        {
+          "id": "DV-08",
+          "title": "Progressive reduction of baselineDebt by expanding strictPaths"
+        },
+        {
+          "id": "DV-09",
+          "title": "UI governance report integration with live TreeProject/Architecture"
+        },
+        {
+          "id": "DV-10",
+          "title": "Coupling points for TreeProject, Architecture, and Execution Pipeline"
+        },
+        {
+          "id": "DV-11",
+          "title": "Optional packaging of tools/validation/ in Starter Kit"
+        }
       ]
     },
     "executionPipeline": {
@@ -977,14 +1229,38 @@
         "M4"
       ],
       "items": [
-        { "id": "M0", "status": "planned", "title": "Investigate reusable components and define contracts" },
-        { "id": "M1", "status": "planned", "title": "Identity, configuration, storage, and event journal" },
-        { "id": "M2", "status": "planned", "title": "Baseline, state capture, and change comparison" },
-        { "id": "M3", "status": "planned", "title": "Structured investigation and identifiable planning" },
-        { "id": "M4", "status": "planned", "title": "Reconciliation and divergence classification" },
-        { "id": "M5", "status": "planned", "title": "Tests, quality gates, and architectural validations integration" },
-        { "id": "M6", "status": "planned", "title": "Execution History, agents, hooks, and Starter Kit integration" },
-        { "id": "M7", "status": "planned", "title": "Labs and Docker Desktop extension integration" }
+        {
+          "id": "M0",
+          "title": "Investigate reusable components and define contracts"
+        },
+        {
+          "id": "M1",
+          "title": "Identity, configuration, storage, and event journal"
+        },
+        {
+          "id": "M2",
+          "title": "Baseline, state capture, and change comparison"
+        },
+        {
+          "id": "M3",
+          "title": "Structured investigation and identifiable planning"
+        },
+        {
+          "id": "M4",
+          "title": "Reconciliation and divergence classification"
+        },
+        {
+          "id": "M5",
+          "title": "Tests, quality gates, and architectural validations integration"
+        },
+        {
+          "id": "M6",
+          "title": "Execution History, agents, hooks, and Starter Kit integration"
+        },
+        {
+          "id": "M7",
+          "title": "Labs and Docker Desktop extension integration"
+        }
       ]
     }
   },
@@ -1021,43 +1297,409 @@
       "node scripts/build-starter-kit.mjs",
       "node scripts/verify-all.mjs --target . --profile full",
       "node --test tests/*/*.test.mjs"
+    ],
+    "validationStates": [
+      "PASS",
+      "FAIL",
+      "BLOCKED",
+      "SKIPPED",
+      "NOT_RUN"
+    ],
+    "toolClassification": {
+      "mandatory": [
+        "node",
+        "git",
+        "node:test"
+      ],
+      "optionalByProfile": [
+        "shellcheck",
+        "tsc",
+        "gitleaks",
+        "sbx",
+        "docker"
+      ]
+    },
+    "plannedGuardrails": [
+      "root-topology-check",
+      "forbid-bin-to-scripts-imports",
+      "extended-fma-verifier",
+      "file-size-investigation-indicators",
+      "evolution-contract-validator (CT-10, wave-4)"
     ]
   },
   "acceptanceCriteria": [
     {
       "id": "AC-01",
-      "description": "All 12 features have explicit ownership, public index.mjs entrypoint, and defined contracts.",
-      "verificationMethod": "QG-ARCH"
+      "rule": "All 12 features and development-client boundary have explicit ownership, public index.mjs entrypoint, and defined contracts.",
+      "scope": "tools/*, integrations/development-client",
+      "validator": "QG-ARCH",
+      "validatorStatus": "existing",
+      "expectedResult": "PASS",
+      "evidenceRef": "QG-ARCH",
+      "blockingCondition": "Missing entrypoint or undeclared feature"
     },
     {
       "id": "AC-02",
-      "description": "Dependencies respect fma.config.json with 0 violations and 0 cycles, and tools/platform/ remains independent.",
-      "verificationMethod": "QG-ARCH"
+      "rule": "Core independence from presentation interfaces; zero feature imports from presentation.",
+      "scope": "tools/*, bin/*, scripts/*",
+      "validator": "QG-ARCH",
+      "validatorStatus": "existing",
+      "expectedResult": "PASS",
+      "evidenceRef": "QG-ARCH",
+      "blockingCondition": "Any import from integrations/* inside tools/* or platform"
     },
     {
       "id": "AC-03",
-      "description": "Entrypoints in bin/ never import from scripts/ and all preservedPublicContracts remain backward compatible.",
-      "verificationMethod": "QG-ARCH + QG-CONS + QG-INT"
+      "rule": "Zero external runtime dependencies and absence of React, Ink, and @inkjs/ui.",
+      "scope": "package.json",
+      "validator": "QG-CODE + package-dependency-check",
+      "validatorStatus": "planned",
+      "expectedResult": "PASS",
+      "evidenceRef": "package.json",
+      "blockingCondition": "Non-empty dependencies or UI framework present"
     },
     {
       "id": "AC-04",
-      "description": "Root directories sandbox/, lab/, and templates/ are removed after migration to their owning features.",
-      "verificationMethod": "root-topology-check"
+      "rule": "Contract version compatibility across supported major/minor versions.",
+      "scope": "integrations/development-client, integrations/engineering-ui",
+      "validator": "contract-compatibility-tests (W8-D6)",
+      "validatorStatus": "planned",
+      "expectedResult": "PASS",
+      "evidenceRef": "W8-D6 tests",
+      "blockingCondition": "Breaking schema change without version bump"
     },
     {
       "id": "AC-05",
-      "description": "Deterministic governance (QG-INLINE, QG-SKILL, QG-SCRIPT, QG-META) is integrated with TreeProject, Architecture Intelligence, and Execution Pipeline.",
-      "verificationMethod": "QG-INLINE + QG-SKILL + QG-SCRIPT + QG-META"
+      "rule": "CLIs (dev-base, eh-inspect, ambiente-launcher) operate independently without external panel installed and without bin->scripts imports.",
+      "scope": "bin/*",
+      "validator": "QG-ARCH + QG-CONS + QG-INT",
+      "validatorStatus": "existing",
+      "expectedResult": "PASS",
+      "evidenceRef": "QG-CONS",
+      "blockingCondition": "CLI failure or bin->scripts import"
     },
     {
       "id": "AC-06",
-      "description": "Engineering UI and Docker Desktop extension consume only authorized contracts with zero Docker SDK coupling in shared UI.",
-      "verificationMethod": "QG-ARCH + QG-CONT"
+      "rule": "External capability discovery exposes only actually implemented and verified operations.",
+      "scope": "integrations/development-client/capabilities/",
+      "validator": "capability-catalog-tests (W8-D3)",
+      "validatorStatus": "planned",
+      "expectedResult": "PASS",
+      "evidenceRef": "W8-D3 tests",
+      "blockingCondition": "Planned capability advertised as available"
     },
     {
       "id": "AC-07",
-      "description": "Starter Kit distributes capabilities cleanly with zero coupling to .local/ or personal paths.",
-      "verificationMethod": "QG-DIST + QG-PORT + QG-VER"
+      "rule": "Strict input/output validation and rejection of unknown or unauthorized operations (no arbitrary command execution).",
+      "scope": "integrations/development-client, host-bridge",
+      "validator": "QG-SEC + bridge-security-tests",
+      "validatorStatus": "existing",
+      "expectedResult": "PASS",
+      "evidenceRef": "tests/labs/extension-bridge-security.test.mjs",
+      "blockingCondition": "Arbitrary command accepted or unvalidated input"
+    },
+    {
+      "id": "AC-08",
+      "rule": "Operations confined to configured scopes and .local/ isolation preserved.",
+      "scope": "tools/*, integrations/*",
+      "validator": "QG-VER + QG-PORT + QG-SEC",
+      "validatorStatus": "existing",
+      "expectedResult": "PASS",
+      "evidenceRef": "QG-VER",
+      "blockingCondition": "Path traversal or personal path leak"
+    },
+    {
+      "id": "AC-09",
+      "rule": "Execution traceability with correlation IDs and structured results/events (JSON/NDJSON).",
+      "scope": "integrations/development-client/adapters/",
+      "validator": "protocol-adapter-tests (W8-D4)",
+      "validatorStatus": "planned",
+      "expectedResult": "PASS",
+      "evidenceRef": "W8-D4 tests",
+      "blockingCondition": "Missing correlationId or unstructured output"
+    },
+    {
+      "id": "AC-10",
+      "rule": "No duplication of functional responsibilities between core features and integration boundary.",
+      "scope": "tools/*, integrations/*",
+      "validator": "QG-ARCH + extended-fma-verifier",
+      "validatorStatus": "planned",
+      "expectedResult": "PASS",
+      "evidenceRef": "W4-D2",
+      "blockingCondition": "Domain logic duplicated in integrations/"
+    },
+    {
+      "id": "AC-11",
+      "rule": "Internal homologation passes using simulated external consumers without external panel repo.",
+      "scope": "integrations/development-client/tests/",
+      "validator": "simulated-consumer-tests (W8-D6)",
+      "validatorStatus": "planned",
+      "expectedResult": "PASS",
+      "evidenceRef": "W8-D6 tests",
+      "blockingCondition": "Tests require external Development Panel repo"
+    },
+    {
+      "id": "AC-12",
+      "rule": "Existing public contracts (bin/*, scripts/history/*, engineering-ui v2.0) preserved during transition.",
+      "scope": "preservedPublicContracts",
+      "validator": "QG-INT + QG-DIST + tests/labs/engineering-ui.test.mjs",
+      "validatorStatus": "existing",
+      "expectedResult": "PASS",
+      "evidenceRef": "QG-INT",
+      "blockingCondition": "Regression in existing public CLI or bridge contracts"
+    },
+    {
+      "id": "AC-13",
+      "rule": "Operations not requiring Docker Desktop execute independently of Docker Desktop.",
+      "scope": "bin/*, integrations/development-client",
+      "validator": "QG-BEH + QG-CONT",
+      "validatorStatus": "existing",
+      "expectedResult": "PASS",
+      "evidenceRef": "QG-BEH",
+      "blockingCondition": "Core operation fails when Docker Desktop is absent"
+    },
+    {
+      "id": "AC-14",
+      "rule": "Root directories sandbox/, lab/, and templates/ removed after migration to owning features.",
+      "scope": "repository root",
+      "validator": "root-topology-check (W4-D2)",
+      "validatorStatus": "planned",
+      "expectedResult": "PASS",
+      "evidenceRef": "W4-D2",
+      "blockingCondition": "Legacy root dirs remain after wave-2"
+    },
+    {
+      "id": "AC-15",
+      "rule": "Evolution contracts pass structural and semantic validation (CT-10).",
+      "scope": "docs/contracts/*.json",
+      "validator": "evolution-contract-validator (W4-D3)",
+      "validatorStatus": "planned",
+      "expectedResult": "PASS",
+      "evidenceRef": "W4-D3",
+      "blockingCondition": "Broken IDs, cyclic wave deps, or baseline mutation"
     }
-  ]
+  ],
+  "lastRevisedAt": "2026-12-26",
+  "revisionSummary": "Decouple operational UI direction (Development Panel as external consumer), formalize integrations/development-client boundary, reformulate Wave 8, and resolve CT-01..CT-10.",
+  "externalConsumers": {
+    "principle": "ExecutionInvestigation provides capabilities; external consumers consume capabilities without dictating provider internal architecture.",
+    "consumers": [
+      {
+        "id": "development-panel",
+        "provisionalName": "Development Panel",
+        "commandLocal": "paineldev",
+        "expectedStack": [
+          "TypeScript",
+          "React",
+          "Ink",
+          "@inkjs/ui"
+        ],
+        "executionHost": "host",
+        "inRepositoryScope": false,
+        "lifecycleDependency": "independent",
+        "notes": "Must live in its own repository outside ExecutionInvestigation; never installed automatically by Starter Kit."
+      },
+      {
+        "id": "native-gui-clients",
+        "inRepositoryScope": false,
+        "lifecycleDependency": "independent"
+      },
+      {
+        "id": "external-cli-tools",
+        "inRepositoryScope": false,
+        "lifecycleDependency": "independent"
+      },
+      {
+        "id": "mcp-servers",
+        "inRepositoryScope": false,
+        "lifecycleDependency": "independent"
+      }
+    ]
+  },
+  "communicationProtocol": {
+    "logicalModel": {
+      "consultativeOperations": "Structured request/response with explicit contractVersion, correlationId, exitCode, and validated JSON output.",
+      "longRunningOperations": "Structured event stream (NDJSON) with correlationId, progress/state events, and controlled cancellation.",
+      "capabilityDiscovery": "Deterministic catalog query returning only capabilities actually implemented and available.",
+      "controlledCancellation": "Explicit cancellation policy per operation without orphan host processes.",
+      "standardizedExitCodes": {
+        "0": "PASS",
+        "1": "FAIL",
+        "2": "BLOCKED"
+      }
+    },
+    "initialTransport": {
+      "mechanism": "local-ipc-and-structured-cli",
+      "formats": [
+        "JSON (consultative)",
+        "NDJSON (streaming events)"
+      ],
+      "prioritizedMechanisms": [
+        "bin/dev-base.mjs",
+        "bin/eh-inspect.mjs",
+        "integrations/docker-desktop-extension/host-bridge.mjs patterns"
+      ],
+      "forbiddenWithoutArchitecturalJustification": [
+        "http-servers",
+        "additional-daemons",
+        "databases",
+        "message-queues",
+        "websockets",
+        "external-runtime-dependencies",
+        "presentation-frameworks"
+      ]
+    }
+  },
+  "externalCapabilityCatalog": {
+    "forbidArbitraryCommandExecution": true,
+    "requiredOperationFields": [
+      "id",
+      "ownerFeature",
+      "contractVersion",
+      "inputSchema",
+      "outputSchema",
+      "scope",
+      "prerequisites",
+      "riskTier",
+      "permissions",
+      "expectedBehavior",
+      "idempotency",
+      "cancellationPolicy",
+      "eventsProduced",
+      "possibleErrors",
+      "evidences",
+      "associatedValidations",
+      "availabilityState"
+    ],
+    "progressiveDomains": [
+      {
+        "id": "projects",
+        "ownerFeature": "projects",
+        "targetWaves": [
+          "wave-0",
+          "wave-8"
+        ],
+        "capabilities": [
+          "discovery",
+          "catalog",
+          "git-state",
+          "branches-worktrees",
+          "local-changes",
+          "divergences",
+          "dev-contexts",
+          "configs-and-contracts"
+        ]
+      },
+      {
+        "id": "labs",
+        "ownerFeature": "labs",
+        "targetWaves": [
+          "wave-1",
+          "wave-7",
+          "wave-8"
+        ],
+        "capabilities": [
+          "inventory",
+          "sbx-state",
+          "templates",
+          "diagnostics",
+          "lifecycle",
+          "provisioned-projects",
+          "context-packages",
+          "environment-comparison"
+        ]
+      },
+      {
+        "id": "evolution",
+        "ownerFeature": "validation",
+        "targetWaves": [
+          "wave-4",
+          "wave-8"
+        ],
+        "capabilities": [
+          "waves",
+          "milestones",
+          "deliverables",
+          "dependencies",
+          "acceptance-criteria",
+          "declared-state",
+          "observed-state",
+          "verified-state",
+          "divergences-and-blockers"
+        ]
+      },
+      {
+        "id": "implementations",
+        "ownerFeature": "execution-pipeline",
+        "targetWaves": [
+          "wave-6",
+          "wave-8"
+        ],
+        "capabilities": [
+          "identity",
+          "context",
+          "investigation",
+          "baseline",
+          "planning",
+          "execution",
+          "reconciliation",
+          "validation",
+          "consolidation"
+        ]
+      },
+      {
+        "id": "architecture",
+        "ownerFeature": "architecture",
+        "targetWaves": [
+          "wave-5",
+          "wave-8"
+        ],
+        "capabilities": [
+          "structural-inventory",
+          "component-identity",
+          "modules",
+          "boundaries",
+          "dependencies",
+          "resource-classification",
+          "violations",
+          "planned-impacts",
+          "validator-coverage"
+        ]
+      },
+      {
+        "id": "governance",
+        "ownerFeature": "validation",
+        "targetWaves": [
+          "wave-4",
+          "wave-8"
+        ],
+        "capabilities": [
+          "tests",
+          "quality-gates",
+          "contracts",
+          "inline-docs",
+          "skills",
+          "scripts",
+          "harness",
+          "security",
+          "metaverification"
+        ]
+      },
+      {
+        "id": "history",
+        "ownerFeature": "execution-history",
+        "targetWaves": [
+          "wave-3",
+          "wave-8"
+        ],
+        "capabilities": [
+          "sessions",
+          "events",
+          "cuts",
+          "evidences",
+          "agent-project-implementation-correlation"
+        ]
+      }
+    ]
+  }
 }
