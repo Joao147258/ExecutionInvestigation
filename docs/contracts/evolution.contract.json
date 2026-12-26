@@ -1,0 +1,1063 @@
+{
+  "schemaVersion": "1.0",
+  "contractId": "execution-investigation-evolution-contract",
+  "project": {
+    "name": "execution-investigation",
+    "displayName": "ExecutionInvestigation",
+    "baselineVersion": "0.4.0",
+    "targetVersion": "next",
+    "architecture": "Feature-Modular Architecture (FMA)",
+    "applicationModel": "Monólito modular, local e CLI-first",
+    "runtime": {
+      "node": ">=24.0.0",
+      "moduleSystem": "ESM",
+      "externalDependencies": 0
+    },
+    "aiIndependence": true
+  },
+  "principles": [
+    "deterministic-execution",
+    "ai-independence",
+    "human-decision-ownership",
+    "explicit-separation-of-declared-observed-planned-verified",
+    "proportional-fma-modularity",
+    "single-canonical-data-ownership",
+    "observe-plan-apply-separation",
+    "public-private-isolation"
+  ],
+  "invariants": {
+    "platformNeverImportsFrom": [
+      "tools/<feature>",
+      "integrations/",
+      "scripts/",
+      "bin/"
+    ],
+    "entrypointsMustNotImportFrom": [
+      "scripts/"
+    ],
+    "featurePublicBoundary": "tools/<feature>/index.mjs",
+    "zeroCircularDependencies": true,
+    "waveVerifiedRequiresMechanicalEvidence": true,
+    "privacyBoundary": {
+      "privateRoot": ".local/",
+      "excludeMechanism": ".git/info/exclude",
+      "forbidPersonalPathsInPublic": true,
+      "sbxPolicyScope": "per-laboratory"
+    },
+    "preservedPublicContracts": [
+      "bin/dev-base.mjs",
+      "bin/eh-inspect.mjs",
+      "bin/ambiente-launcher.mjs",
+      "scripts/history/*.mjs",
+      "execution-history.config.json (v1.0)",
+      "scripts/verify-*.mjs",
+      "dist/starter-kit/"
+    ]
+  },
+  "topology": {
+    "canonicalRootDirs": [
+      "bin",
+      "tools",
+      "integrations",
+      "scripts",
+      "tests",
+      "docs",
+      "dist",
+      ".agents",
+      ".github",
+      ".local"
+    ],
+    "rootDirMigrations": [
+      {
+        "from": "sandbox/",
+        "to": "tools/sandbox/",
+        "wave": "wave-1",
+        "removeSourceAfterMigration": true,
+        "notes": "Consolidate sandbox profiles, schemas, provisioning scripts, and docs into tools/sandbox/."
+      },
+      {
+        "from": "lab/docker-sandbox/",
+        "to": "tools/sandbox/examples/docker-sandbox/",
+        "wave": "wave-1",
+        "removeSourceAfterMigration": true,
+        "notes": "Move docker-sandbox example into tools/sandbox/examples/ and remove root lab/."
+      },
+      {
+        "from": "templates/labs/",
+        "to": "tools/labs/templates/",
+        "wave": "wave-1",
+        "removeSourceAfterMigration": false,
+        "notes": "Reorganize per template: single-repo-development/, multi-project-merge/, and shared/."
+      },
+      {
+        "from": "templates/starter-kit/",
+        "to": "tools/starter-kit/{scaffolds,skills}/",
+        "wave": "wave-2",
+        "removeSourceAfterMigration": true,
+        "notes": "Migrate scaffolds and portable skills into tools/starter-kit/ and remove root templates/."
+      }
+    ],
+    "entrypoints": [
+      {
+        "path": "bin/dev-base.mjs",
+        "role": "Unified engineering CLI",
+        "mustNotImportFrom": [
+          "scripts/"
+        ],
+        "plannedChange": "Decouple from scripts/starter-kit/init.mjs by consuming tools/starter-kit/index.mjs in wave-2."
+      },
+      {
+        "path": "bin/eh-inspect.mjs",
+        "role": "Read-only Execution History inspector",
+        "mustNotImportFrom": [
+          "scripts/"
+        ]
+      },
+      {
+        "path": "bin/ambiente-launcher.mjs",
+        "role": "Isolated launcher with explicit profiles",
+        "mustNotImportFrom": [
+          "scripts/"
+        ]
+      }
+    ],
+    "platform": {
+      "root": "tools/platform",
+      "entrypoint": "tools/platform/index.mjs",
+      "invariant": "Never imports from tools/<feature>, integrations/, scripts/, or bin/.",
+      "targetSubdomains": [
+        "filesystem",
+        "processes",
+        "configuration",
+        "integrity",
+        "security",
+        "cli"
+      ],
+      "extractionsToValidation": [
+        "fma-verifier.mjs",
+        "quality-checks.mjs",
+        "config-verifier.mjs",
+        "versioning-policy.mjs"
+      ],
+      "extractionWave": "wave-4"
+    },
+    "features": [
+      {
+        "id": "execution-history",
+        "root": "tools/execution-history",
+        "entrypoint": "index.mjs",
+        "currentStatus": "implemented",
+        "waves": [
+          "wave-3"
+        ],
+        "responsibility": "Preservation and querying of events, sessions, cuts, and original evidences.",
+        "canonicalDataOwned": "events-and-sessions",
+        "targetSubmodules": [
+          "adapters",
+          "contracts",
+          "hierarchy",
+          "processing",
+          "storage",
+          "presentation",
+          "export",
+          "hooks",
+          "inspection",
+          "tests"
+        ],
+        "allowedFunctionalDependencies": [],
+        "concreteChanges": [
+          "Extract functional logic from scripts/history/*.mjs into tools/execution-history/{hooks,inspection}/",
+          "Preserve thin compatibility shims in scripts/history/*.mjs",
+          "Colocate feature unit tests under tools/execution-history/tests/"
+        ]
+      },
+      {
+        "id": "investigation",
+        "root": "tools/investigation",
+        "entrypoint": "index.mjs",
+        "currentStatus": "implemented",
+        "waves": [
+          "wave-3"
+        ],
+        "responsibility": "Technical investigation and structured evidence collection.",
+        "canonicalDataOwned": "technical-evidences",
+        "targetSubmodules": [
+          "tests"
+        ],
+        "allowedFunctionalDependencies": [
+          "machine",
+          "projects"
+        ],
+        "concreteChanges": [
+          "Expose structured evidence contracts reusable by execution-pipeline and architecture",
+          "Colocate feature unit tests under tools/investigation/tests/"
+        ]
+      },
+      {
+        "id": "machine",
+        "root": "tools/machine",
+        "entrypoint": "index.mjs",
+        "currentStatus": "implemented",
+        "waves": [
+          "wave-3"
+        ],
+        "responsibility": "Deterministic local environment diagnostics, runtimes, and prerequisites inventory.",
+        "canonicalDataOwned": "machine-diagnostics",
+        "targetSubmodules": [
+          "tests"
+        ],
+        "allowedFunctionalDependencies": [],
+        "concreteChanges": [
+          "Colocate feature unit tests under tools/machine/tests/"
+        ]
+      },
+      {
+        "id": "projects",
+        "root": "tools/projects",
+        "entrypoint": "index.mjs",
+        "currentStatus": "implemented",
+        "waves": [
+          "wave-3"
+        ],
+        "responsibility": "Project identification, catalog inventory, Git state, and FMA diagnostics.",
+        "canonicalDataOwned": "project-inventory",
+        "targetSubmodules": [
+          "tests"
+        ],
+        "allowedFunctionalDependencies": [],
+        "concreteChanges": [
+          "Colocate feature unit tests under tools/projects/tests/"
+        ]
+      },
+      {
+        "id": "launcher",
+        "root": "tools/launcher",
+        "entrypoint": "index.mjs",
+        "currentStatus": "implemented",
+        "waves": [
+          "wave-3"
+        ],
+        "responsibility": "Profile resolution, CommandLocals, forbiddenPaths guards, and safe session initialization.",
+        "canonicalDataOwned": "launcher-profiles-and-session-scopes",
+        "targetSubmodules": [
+          "tests"
+        ],
+        "allowedFunctionalDependencies": [],
+        "concreteChanges": [
+          "Colocate feature unit tests under tools/launcher/tests/"
+        ]
+      },
+      {
+        "id": "sandbox",
+        "root": "tools/sandbox",
+        "entrypoint": "index.mjs",
+        "currentStatus": "implemented",
+        "waves": [
+          "wave-1",
+          "wave-3"
+        ],
+        "responsibility": "Technical operation of the isolation backend (SBX and mock).",
+        "canonicalDataOwned": "sandbox-runtime-state",
+        "targetSubmodules": [
+          "backends/sbx",
+          "backends/mock",
+          "daemon",
+          "diagnostics",
+          "configuration/profiles",
+          "configuration/schemas",
+          "provisioning",
+          "examples",
+          "tests"
+        ],
+        "allowedFunctionalDependencies": [],
+        "concreteChanges": [
+          "Absorb root sandbox/ and lab/docker-sandbox/ into tools/sandbox/",
+          "Keep scripts/sandbox/manage.mjs as thin wrapper",
+          "Colocate feature unit tests under tools/sandbox/tests/"
+        ]
+      },
+      {
+        "id": "labs",
+        "root": "tools/labs",
+        "entrypoint": "index.mjs",
+        "currentStatus": "implemented",
+        "waves": [
+          "wave-1",
+          "wave-7"
+        ],
+        "responsibility": "Configurable laboratory composition, templates, LCP/LRP context packages, and experiments.",
+        "canonicalDataOwned": "laboratory-operational-state",
+        "targetSubmodules": [
+          "contracts",
+          "lifecycle",
+          "provisioning",
+          "context/lcp",
+          "context/lrp",
+          "transfer",
+          "commandlocals",
+          "experiments",
+          "observability",
+          "templates",
+          "tests"
+        ],
+        "allowedFunctionalDependencies": [
+          "sandbox",
+          "tree-project",
+          "architecture",
+          "execution-pipeline"
+        ],
+        "concreteChanges": [
+          "Migrate templates/labs/ into tools/labs/templates/{single-repo-development,multi-project-merge,shared}/",
+          "Evolve tools/labs/lcp-minimal.mjs into tools/labs/context/{lcp,lrp}/ with 4 reconstruction modes and TreeProject snapshots"
+        ]
+      },
+      {
+        "id": "validation",
+        "root": "tools/validation",
+        "entrypoint": "index.mjs",
+        "currentStatus": "implemented",
+        "waves": [
+          "wave-4"
+        ],
+        "responsibility": "Declarative policy, inline docs, consistency, skills, harness, scripts, quality gates, and metaverification.",
+        "canonicalDataOwned": "technical-validation-results",
+        "targetSubmodules": [
+          "contracts",
+          "catalog",
+          "architecture/fma",
+          "quality-gates",
+          "security",
+          "portability",
+          "versioning",
+          "planning",
+          "runner",
+          "results",
+          "documentation",
+          "skills",
+          "harness",
+          "scripts",
+          "metaverification",
+          "tests"
+        ],
+        "allowedFunctionalDependencies": [],
+        "concreteChanges": [
+          "Evaluate and migrate verifier modules from tools/platform/ (fma-verifier.mjs, quality-checks.mjs, config-verifier.mjs, versioning-policy.mjs)",
+          "Expand FMA verifier for undeclared features, unclassified components, unowned resources, and root topology guardrails",
+          "Progressively shrink baselineDebt via strictPaths (DV-08)"
+        ]
+      },
+      {
+        "id": "starter-kit",
+        "root": "tools/starter-kit",
+        "entrypoint": "index.mjs",
+        "currentStatus": "planned",
+        "waves": [
+          "wave-2",
+          "wave-9"
+        ],
+        "responsibility": "Composition, packaging, distribution manifests, installation, migration, ownership, and rollback of Starter Kit.",
+        "canonicalDataOwned": "installation-and-distribution-manifests",
+        "targetSubmodules": [
+          "contracts",
+          "composition",
+          "distribution",
+          "installation",
+          "migration",
+          "ownership",
+          "scaffolds/base",
+          "scaffolds/containers",
+          "scaffolds/fma",
+          "scaffolds/sandbox",
+          "skills",
+          "tests"
+        ],
+        "allowedFunctionalDependencies": [
+          "tree-project",
+          "architecture",
+          "execution-pipeline",
+          "validation",
+          "sandbox",
+          "labs"
+        ],
+        "concreteChanges": [
+          "Create tools/starter-kit/ and register in fma.config.json",
+          "Absorb templates/starter-kit/ into scaffolds/ and skills/",
+          "Reduce scripts/starter-kit/init.mjs and scripts/build-starter-kit.mjs to thin compatibility shims",
+          "Distribute tree-project, architecture, execution-pipeline, and validation as optional modules"
+        ]
+      },
+      {
+        "id": "tree-project",
+        "root": "tools/tree-project",
+        "entrypoint": "index.mjs",
+        "currentStatus": "planned",
+        "waves": [
+          "wave-0",
+          "wave-1"
+        ],
+        "responsibility": "Deterministic structural discovery, navigable tree representation, snapshots, diff comparison, and queries.",
+        "canonicalDataOwned": "structural-snapshots-and-maps",
+        "targetSubmodules": [
+          "contracts",
+          "discovery",
+          "classification",
+          "snapshots",
+          "diff",
+          "query",
+          "presentation",
+          "tests"
+        ],
+        "allowedFunctionalDependencies": [
+          "projects"
+        ],
+        "concreteChanges": [
+          "Implement MVP TP-00..TP-03 in wave-0 (contracts, deterministic discovery, classification, CLI export)",
+          "Implement TP-04..TP-06 in wave-1 (snapshot identity/persistence, structural diff, selective queries)"
+        ]
+      },
+      {
+        "id": "architecture",
+        "root": "tools/architecture",
+        "entrypoint": "index.mjs",
+        "currentStatus": "planned",
+        "waves": [
+          "wave-5"
+        ],
+        "responsibility": "Architecture Intelligence: entity identity, graph, classification, planning, impact, assurance, evidence, comparison, and derived docs.",
+        "canonicalDataOwned": "architectural-graph-and-perspectives",
+        "targetSubmodules": [
+          "contracts",
+          "identity",
+          "inventory",
+          "graph",
+          "classification",
+          "planning",
+          "impact",
+          "assurance",
+          "evidence",
+          "comparison",
+          "documentation",
+          "presentation",
+          "tests"
+        ],
+        "allowedFunctionalDependencies": [
+          "tree-project",
+          "projects",
+          "validation",
+          "execution-history"
+        ],
+        "concreteChanges": [
+          "Implement declared, observed, planned, and verified architectural perspectives consuming TreeProject (TP-07)"
+        ]
+      },
+      {
+        "id": "execution-pipeline",
+        "root": "tools/execution-pipeline",
+        "entrypoint": "index.mjs",
+        "currentStatus": "planned",
+        "waves": [
+          "wave-6"
+        ],
+        "responsibility": "Implementation lifecycle orchestration (context, baseline, investigation, planning, execution, reconciliation, validation, consolidation).",
+        "canonicalDataOwned": "implementation-lifecycle-state",
+        "targetSubmodules": [
+          "contracts",
+          "lifecycle",
+          "baseline",
+          "investigation",
+          "planning",
+          "execution",
+          "reconciliation",
+          "validation",
+          "evidence",
+          "storage",
+          "presentation",
+          "tests"
+        ],
+        "allowedFunctionalDependencies": [
+          "tree-project",
+          "architecture",
+          "investigation",
+          "execution-history",
+          "validation"
+        ],
+        "concreteChanges": [
+          "Implement milestones M0..M7 (MVP M0..M4) with independent implementation identity across conversations"
+        ]
+      }
+    ],
+    "integrations": [
+      {
+        "id": "engineering-ui",
+        "root": "integrations/engineering-ui",
+        "fmaLayer": "features",
+        "entrypoint": "index.mjs",
+        "currentStatus": "implemented",
+        "contractVersion": "2.0",
+        "invariant": "Zero direct dependency on window.ddClient, tools/*, bin/, or scripts/; reusable in standalone preview and native extension."
+      },
+      {
+        "id": "docker-desktop-extension",
+        "root": "integrations/docker-desktop-extension",
+        "fmaLayer": "app",
+        "currentStatus": "implemented",
+        "contractVersion": "2.0",
+        "bridgeVersion": "0.3.0",
+        "invariant": "Consumes exclusively engineering-ui/index.mjs, Docker Desktop adapter, and authorized host-bridge allowlist."
+      }
+    ],
+    "scriptsPolicy": {
+      "role": "Thin wrappers, build entrypoints, and backward-compatibility shims only.",
+      "mustNotContainBusinessLogic": true,
+      "scriptsToExtract": [
+        {
+          "script": "scripts/history/cli.mjs",
+          "targetFeature": "tools/execution-history/inspection/",
+          "wave": "wave-3"
+        },
+        {
+          "script": "scripts/history/init.mjs",
+          "targetFeature": "tools/execution-history/hooks/",
+          "wave": "wave-3"
+        },
+        {
+          "script": "scripts/starter-kit/init.mjs",
+          "targetFeature": "tools/starter-kit/installation/",
+          "wave": "wave-2"
+        },
+        {
+          "script": "scripts/build-starter-kit.mjs",
+          "targetFeature": "tools/starter-kit/distribution/",
+          "wave": "wave-2"
+        },
+        {
+          "script": "scripts/sandbox/manage.mjs",
+          "targetFeature": "tools/sandbox/",
+          "wave": "wave-1"
+        }
+      ]
+    },
+    "testsTopology": {
+      "colocated": "tools/*/tests/*.test.mjs",
+      "transversal": [
+        "tests/integration/",
+        "tests/end-to-end/",
+        "tests/architecture/",
+        "tests/compatibility/",
+        "tests/publication/"
+      ]
+    }
+  },
+  "waves": [
+    {
+      "id": "wave-0",
+      "order": 0,
+      "title": "Onda 0 — Baseline e Laboratório Persistente",
+      "status": "in_progress",
+      "dependencies": [],
+      "objective": "Capture initial architectural baseline, prepare isolated SBX laboratory, and deliver TreeProject MVP (TP-00..TP-03).",
+      "deliverables": [
+        {
+          "id": "W0-D1",
+          "targetPath": "tools/tree-project/",
+          "action": "create",
+          "summary": "Implement TreeProject MVP (TP-00..TP-03): contracts, deterministic discovery, classification, and CLI export."
+        },
+        {
+          "id": "W0-D2",
+          "targetPath": "fma.config.json",
+          "action": "update",
+          "summary": "Register tree-project feature boundary."
+        }
+      ],
+      "migrations": [],
+      "requiredVerifications": [
+        "node scripts/build-starter-kit.mjs",
+        "node scripts/verify-all.mjs --target . --profile fast",
+        "node --test tests/*/*.test.mjs"
+      ],
+      "exitCriteria": [
+        "Working tree clean before structural waves",
+        "TreeProject MVP (TP-00..TP-03) passing tests and FMA boundaries"
+      ]
+    },
+    {
+      "id": "wave-1",
+      "order": 1,
+      "title": "Onda 1 — Consolidação de Sandbox e Labs",
+      "status": "planned",
+      "dependencies": [
+        "wave-0"
+      ],
+      "objective": "Consolidate sandbox/ and templates/labs/ inside their owning features and advance TreeProject (TP-04..TP-06).",
+      "deliverables": [
+        {
+          "id": "W1-D1",
+          "targetPath": "tools/sandbox/",
+          "action": "reorganize",
+          "summary": "Absorb sandbox/ and lab/docker-sandbox/ into backends/{sbx,mock}, daemon, diagnostics, configuration, provisioning, and examples."
+        },
+        {
+          "id": "W1-D2",
+          "targetPath": "tools/labs/templates/",
+          "action": "create",
+          "summary": "Organize templates per lab unit (single-repo-development/, multi-project-merge/, shared/) with schemas in tools/labs/contracts/."
+        },
+        {
+          "id": "W1-D3",
+          "targetPath": "tools/tree-project/",
+          "action": "extend",
+          "summary": "Implement TP-04..TP-06: snapshot persistence, structural diff, and selective queries."
+        }
+      ],
+      "migrations": [
+        {
+          "from": "sandbox/",
+          "to": "tools/sandbox/",
+          "compatibilityShim": "scripts/sandbox/manage.mjs"
+        },
+        {
+          "from": "lab/docker-sandbox/",
+          "to": "tools/sandbox/examples/docker-sandbox/",
+          "compatibilityShim": null
+        },
+        {
+          "from": "templates/labs/",
+          "to": "tools/labs/templates/",
+          "compatibilityShim": null
+        }
+      ],
+      "requiredVerifications": [
+        "QG-ARCH",
+        "node --test tests/sandbox/*.test.mjs",
+        "node --test tests/labs/*.test.mjs",
+        "node scripts/verify-all.mjs --target . --profile full"
+      ],
+      "exitCriteria": [
+        "Root directories sandbox/ and lab/ removed",
+        "All sandbox and labs tests passing"
+      ]
+    },
+    {
+      "id": "wave-2",
+      "order": 2,
+      "title": "Onda 2 — Formalização do Starter Kit",
+      "status": "planned",
+      "dependencies": [
+        "wave-1"
+      ],
+      "objective": "Formalize tools/starter-kit/ as an FMA feature, remove bin -> scripts imports, and remove root templates/.",
+      "deliverables": [
+        {
+          "id": "W2-D1",
+          "targetPath": "tools/starter-kit/",
+          "action": "create",
+          "summary": "Create contracts, composition, distribution, installation, migration, ownership, scaffolds, skills, and index.mjs."
+        },
+        {
+          "id": "W2-D2",
+          "targetPath": "bin/dev-base.mjs",
+          "action": "update",
+          "summary": "Replace scripts/starter-kit/init.mjs import with tools/starter-kit/index.mjs."
+        },
+        {
+          "id": "W2-D3",
+          "targetPath": "scripts/build-starter-kit.mjs",
+          "action": "update",
+          "summary": "Reduce build-starter-kit.mjs and scripts/starter-kit/init.mjs to thin wrappers."
+        }
+      ],
+      "migrations": [
+        {
+          "from": "templates/starter-kit/",
+          "to": "tools/starter-kit/",
+          "compatibilityShim": "scripts/starter-kit/init.mjs"
+        }
+      ],
+      "requiredVerifications": [
+        "node scripts/build-starter-kit.mjs",
+        "QG-DIST",
+        "node --test tests/distribution/*.test.mjs",
+        "node scripts/verify-all.mjs --target . --profile full"
+      ],
+      "exitCriteria": [
+        "Root directory templates/ removed",
+        "Zero bin/ -> scripts/ imports",
+        "dist/starter-kit/ contract preserved"
+      ]
+    },
+    {
+      "id": "wave-3",
+      "order": 3,
+      "title": "Onda 3 — Execution History, Wrappers e Testes",
+      "status": "planned",
+      "dependencies": [
+        "wave-2"
+      ],
+      "objective": "Consolidate scripts/history/ logic into tools/execution-history/ and colocate feature unit tests.",
+      "deliverables": [
+        {
+          "id": "W3-D1",
+          "targetPath": "tools/execution-history/",
+          "action": "reorganize",
+          "summary": "Move business logic from scripts/history/{cli,init,on-*}.mjs into hooks/ and inspection/ keeping thin shims."
+        },
+        {
+          "id": "W3-D2",
+          "targetPath": "tools/*/tests/",
+          "action": "reorganize",
+          "summary": "Colocate feature unit tests in tools/<feature>/tests/ and keep only transversal suites in tests/."
+        }
+      ],
+      "migrations": [
+        {
+          "from": "scripts/history/*.mjs (implementation)",
+          "to": "tools/execution-history/{hooks,inspection}/",
+          "compatibilityShim": "scripts/history/*.mjs"
+        }
+      ],
+      "requiredVerifications": [
+        "QG-BEH",
+        "QG-INT",
+        "node --test tests/*/*.test.mjs tools/*/tests/*.test.mjs",
+        "node scripts/verify-all.mjs --target . --profile full"
+      ],
+      "exitCriteria": [
+        "scripts/history/*.mjs are thin shims preserving hook contracts",
+        "Central test runner discovers colocated and transversal tests"
+      ]
+    },
+    {
+      "id": "wave-4",
+      "order": 4,
+      "title": "Onda 4 — Platform, Validation e Fronteiras FMA",
+      "status": "in_progress",
+      "dependencies": [
+        "wave-3"
+      ],
+      "objective": "Keep tools/platform/ restricted to pure technical primitives and consolidate validators and extended FMA checks in tools/validation/.",
+      "deliverables": [
+        {
+          "id": "W4-D1",
+          "targetPath": "tools/platform/",
+          "action": "reorganize",
+          "summary": "Organize pure primitives under filesystem/, processes/, configuration/, integrity/, security/, and cli/."
+        },
+        {
+          "id": "W4-D2",
+          "targetPath": "tools/validation/",
+          "action": "extend",
+          "summary": "Absorb verifier logic from tools/platform/, add root topology check, bin->scripts guard, and expanded FMA checks; progress DV-08."
+        }
+      ],
+      "migrations": [
+        {
+          "from": "tools/platform/{fma-verifier,quality-checks,config-verifier,versioning-policy}.mjs",
+          "to": "tools/validation/",
+          "compatibilityShim": "scripts/verify-*.mjs"
+        }
+      ],
+      "requiredVerifications": [
+        "QG-ARCH",
+        "QG-CODE",
+        "QG-SEC",
+        "QG-PORT",
+        "QG-INLINE",
+        "QG-SKILL",
+        "QG-SCRIPT",
+        "QG-META",
+        "node scripts/verify-all.mjs --target . --profile full"
+      ],
+      "exitCriteria": [
+        "tools/platform/ contains only domain-agnostic primitives",
+        "Extended FMA verifier detects undeclared features, unclassified components, and unowned resources"
+      ]
+    },
+    {
+      "id": "wave-5",
+      "order": 5,
+      "title": "Onda 5 — Architecture Intelligence",
+      "status": "planned",
+      "dependencies": [
+        "wave-0",
+        "wave-4"
+      ],
+      "objective": "Implement tools/architecture/ with structural graph and declared, observed, planned, and verified perspectives.",
+      "deliverables": [
+        {
+          "id": "W5-D1",
+          "targetPath": "tools/architecture/",
+          "action": "create",
+          "summary": "Implement identity, inventory, graph, classification, planning, impact, assurance, evidence, comparison, documentation, and presentation consuming TreeProject (TP-07)."
+        },
+        {
+          "id": "W5-D2",
+          "targetPath": "fma.config.json",
+          "action": "update",
+          "summary": "Register architecture feature."
+        }
+      ],
+      "migrations": [],
+      "requiredVerifications": [
+        "QG-ARCH",
+        "QG-DOCS",
+        "node scripts/verify-all.mjs --target . --profile full"
+      ],
+      "exitCriteria": [
+        "Derived architectural map reflects observed state and compares declared vs observed vs planned vs verified"
+      ]
+    },
+    {
+      "id": "wave-6",
+      "order": 6,
+      "title": "Onda 6 — Execution Pipeline",
+      "status": "planned",
+      "dependencies": [
+        "wave-5"
+      ],
+      "objective": "Implement tools/execution-pipeline/ orchestrating the 8-stage implementation lifecycle.",
+      "deliverables": [
+        {
+          "id": "W6-D1",
+          "targetPath": "tools/execution-pipeline/",
+          "action": "create",
+          "summary": "Implement M0..M7 (MVP M0..M4): context, baseline, investigation, planning, execution, reconciliation, validation, consolidation (TP-08)."
+        },
+        {
+          "id": "W6-D2",
+          "targetPath": "fma.config.json",
+          "action": "update",
+          "summary": "Register execution-pipeline feature."
+        }
+      ],
+      "migrations": [],
+      "requiredVerifications": [
+        "QG-ARCH",
+        "QG-BEH",
+        "node scripts/verify-all.mjs --target . --profile full"
+      ],
+      "exitCriteria": [
+        "Implementation lifecycle validated on a real ExecutionInvestigation change with independent identity"
+      ]
+    },
+    {
+      "id": "wave-7",
+      "order": 7,
+      "title": "Onda 7 — Evolução Completa de LCP e LRP",
+      "status": "planned",
+      "dependencies": [
+        "wave-6"
+      ],
+      "objective": "Evolve tools/labs/context/{lcp,lrp}/ with 4 reconstruction modes and complete TreeProject structural snapshots.",
+      "deliverables": [
+        {
+          "id": "W7-D1",
+          "targetPath": "tools/labs/context/",
+          "action": "create",
+          "summary": "Implement full LCP and LRP (reproduction, experimental integration, targeted investigation, learning environment) with TP-08 snapshots."
+        }
+      ],
+      "migrations": [],
+      "requiredVerifications": [
+        "node --test tools/labs/tests/*.test.mjs",
+        "node scripts/verify-all.mjs --target . --profile full"
+      ],
+      "exitCriteria": [
+        "LCP and LRP support all 4 reconstruction modes without leaking private local paths"
+      ]
+    },
+    {
+      "id": "wave-8",
+      "order": 8,
+      "title": "Onda 8 — Extensão Docker Desktop e Engineering UI",
+      "status": "in_progress",
+      "dependencies": [
+        "wave-0"
+      ],
+      "objective": "Deliver integrated observability and planning views consuming authorized bridge contracts without SDK coupling in shared UI.",
+      "deliverables": [
+        {
+          "id": "W8-D1",
+          "targetPath": "integrations/engineering-ui/",
+          "action": "extend",
+          "summary": "Connect live TreeProject (TP-09), Architecture Intelligence, Execution Pipeline, and Validation views."
+        },
+        {
+          "id": "W8-D2",
+          "targetPath": "integrations/docker-desktop-extension/",
+          "action": "extend",
+          "summary": "Organize host/, bridge/, ui/, and tests/ consuming exclusively authorized allowlisted bridge operations."
+        }
+      ],
+      "migrations": [],
+      "requiredVerifications": [
+        "QG-ARCH",
+        "QG-CONT",
+        "node scripts/verify-all.mjs --target . --profile full"
+      ],
+      "exitCriteria": [
+        "Engineering UI remains decoupled from Docker SDK and executes zero arbitrary commands"
+      ]
+    },
+    {
+      "id": "wave-9",
+      "order": 9,
+      "title": "Onda 9 — Integração e Homologação em Consumidores",
+      "status": "planned",
+      "dependencies": [
+        "wave-2",
+        "wave-6",
+        "wave-7",
+        "wave-8"
+      ],
+      "objective": "Package and validate distribution of new capabilities via Starter Kit in synthetic and real consumer projects.",
+      "deliverables": [
+        {
+          "id": "W9-D1",
+          "targetPath": "tools/starter-kit/",
+          "action": "extend",
+          "summary": "Package optional modules for tree-project, architecture, execution-pipeline, and validation (TP-10, DV-11)."
+        }
+      ],
+      "migrations": [],
+      "requiredVerifications": [
+        "node scripts/build-starter-kit.mjs",
+        "node scripts/verify-all.mjs --target . --profile release",
+        "node --test tests/*/*.test.mjs tools/*/tests/*.test.mjs"
+      ],
+      "exitCriteria": [
+        "Consumer projects install and validate optional modules cleanly without .local/ or personal path coupling"
+      ]
+    }
+  ],
+  "milestones": {
+    "treeProject": {
+      "mvp": [
+        "TP-00",
+        "TP-01",
+        "TP-02",
+        "TP-03"
+      ],
+      "items": [
+        { "id": "TP-00", "status": "planned", "title": "Investigate existing structural capabilities and define ownership" },
+        { "id": "TP-01", "status": "planned", "title": "Tree, node, scope, and discovery contracts" },
+        { "id": "TP-02", "status": "planned", "title": "Deterministic file discovery and tree generation" },
+        { "id": "TP-03", "status": "planned", "title": "Resource classification, exclusions, and CLI export" },
+        { "id": "TP-04", "status": "planned", "title": "Snapshot identity and persistence" },
+        { "id": "TP-05", "status": "planned", "title": "Structural diff comparison" },
+        { "id": "TP-06", "status": "planned", "title": "Selective queries and planned projections" },
+        { "id": "TP-07", "status": "planned", "title": "Integration with Architecture Intelligence" },
+        { "id": "TP-08", "status": "planned", "title": "Integration with Execution Pipeline and Labs" },
+        { "id": "TP-09", "status": "planned", "title": "Visualization in Docker Desktop extension" },
+        { "id": "TP-10", "status": "planned", "title": "Distribution via Starter Kit" }
+      ]
+    },
+    "governance": {
+      "items": [
+        { "id": "DV-00", "status": "implemented", "title": "Baseline observation" },
+        { "id": "DV-01", "status": "implemented", "title": "Declarative validation.policy.json" },
+        { "id": "DV-02", "status": "implemented", "title": "Inline documentation validator (DOC-001..DOC-010)" },
+        { "id": "DV-03", "status": "implemented", "title": "CLI and gate consistency validator (CONS-001..CONS-004)" },
+        { "id": "DV-04", "status": "implemented", "title": "Skill validator (SKL-001..SKL-014)" },
+        { "id": "DV-05", "status": "implemented", "title": "Harness validator" },
+        { "id": "DV-06", "status": "implemented", "title": "Script contract validator (SCR-001..SCR-010)" },
+        { "id": "DV-07", "status": "implemented", "title": "Metaverification runner (QG-META) and .js coverage" },
+        { "id": "DV-08", "status": "in_progress", "title": "Progressive reduction of baselineDebt by expanding strictPaths" },
+        { "id": "DV-09", "status": "planned", "title": "UI governance report integration with live TreeProject/Architecture" },
+        { "id": "DV-10", "status": "in_progress", "title": "Coupling points for TreeProject, Architecture, and Execution Pipeline" },
+        { "id": "DV-11", "status": "planned", "title": "Optional packaging of tools/validation/ in Starter Kit" }
+      ]
+    },
+    "executionPipeline": {
+      "mvp": [
+        "M0",
+        "M1",
+        "M2",
+        "M3",
+        "M4"
+      ],
+      "items": [
+        { "id": "M0", "status": "planned", "title": "Investigate reusable components and define contracts" },
+        { "id": "M1", "status": "planned", "title": "Identity, configuration, storage, and event journal" },
+        { "id": "M2", "status": "planned", "title": "Baseline, state capture, and change comparison" },
+        { "id": "M3", "status": "planned", "title": "Structured investigation and identifiable planning" },
+        { "id": "M4", "status": "planned", "title": "Reconciliation and divergence classification" },
+        { "id": "M5", "status": "planned", "title": "Tests, quality gates, and architectural validations integration" },
+        { "id": "M6", "status": "planned", "title": "Execution History, agents, hooks, and Starter Kit integration" },
+        { "id": "M7", "status": "planned", "title": "Labs and Docker Desktop extension integration" }
+      ]
+    }
+  },
+  "governance": {
+    "fmaConfig": "fma.config.json",
+    "validationPolicy": "validation.policy.json",
+    "qualityGates": [
+      "QG-CFG",
+      "QG-ARCH",
+      "QG-CODE",
+      "QG-PORT",
+      "QG-SEC",
+      "QG-VER",
+      "QG-DOCS",
+      "QG-INLINE",
+      "QG-SKILL",
+      "QG-SCRIPT",
+      "QG-META",
+      "QG-CONT",
+      "QG-HARN",
+      "QG-PUB",
+      "QG-DIST",
+      "QG-BEH",
+      "QG-CONS",
+      "QG-INT"
+    ],
+    "mechanicalGuardrails": [
+      "root-topology-check",
+      "forbid-bin-to-scripts-imports",
+      "extended-fma-verifier",
+      "file-size-investigation-indicators"
+    ],
+    "mandatoryWaveCommands": [
+      "node scripts/build-starter-kit.mjs",
+      "node scripts/verify-all.mjs --target . --profile full",
+      "node --test tests/*/*.test.mjs"
+    ]
+  },
+  "acceptanceCriteria": [
+    {
+      "id": "AC-01",
+      "description": "All 12 features have explicit ownership, public index.mjs entrypoint, and defined contracts.",
+      "verificationMethod": "QG-ARCH"
+    },
+    {
+      "id": "AC-02",
+      "description": "Dependencies respect fma.config.json with 0 violations and 0 cycles, and tools/platform/ remains independent.",
+      "verificationMethod": "QG-ARCH"
+    },
+    {
+      "id": "AC-03",
+      "description": "Entrypoints in bin/ never import from scripts/ and all preservedPublicContracts remain backward compatible.",
+      "verificationMethod": "QG-ARCH + QG-CONS + QG-INT"
+    },
+    {
+      "id": "AC-04",
+      "description": "Root directories sandbox/, lab/, and templates/ are removed after migration to their owning features.",
+      "verificationMethod": "root-topology-check"
+    },
+    {
+      "id": "AC-05",
+      "description": "Deterministic governance (QG-INLINE, QG-SKILL, QG-SCRIPT, QG-META) is integrated with TreeProject, Architecture Intelligence, and Execution Pipeline.",
+      "verificationMethod": "QG-INLINE + QG-SKILL + QG-SCRIPT + QG-META"
+    },
+    {
+      "id": "AC-06",
+      "description": "Engineering UI and Docker Desktop extension consume only authorized contracts with zero Docker SDK coupling in shared UI.",
+      "verificationMethod": "QG-ARCH + QG-CONT"
+    },
+    {
+      "id": "AC-07",
+      "description": "Starter Kit distributes capabilities cleanly with zero coupling to .local/ or personal paths.",
+      "verificationMethod": "QG-DIST + QG-PORT + QG-VER"
+    }
+  ]
+}

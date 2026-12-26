@@ -227,6 +227,14 @@ test('createLab, verifyLab, openLab, collectLabObservability, and removeLab work
     assert.equal(cRes.ok, true);
     assert.ok(mock.files.has('sim-lab-01:/workspace/repos/consumer-alpha/.lab-context-pointer.md'));
     assert.equal(mock.files.has('sim-lab-01:/workspace/repos/consumer-alpha/AGENTS.md'), false);
+    assert.ok(
+      mock.calls.some(
+        (c) =>
+          c.op === 'exec' &&
+          Array.isArray(c.argv) &&
+          c.argv.some((arg) => String(arg).includes('/workspace/repos/consumer-alpha') && String(arg).includes('info/exclude') && String(arg).includes('.lab-context-pointer.md')),
+      ),
+    );
 
     assert.equal(verifyLab({ name: 'sim-lab-01', target: REPO_ROOT, template: 'multi-project-merge', backend: mock }).ok, true);
 

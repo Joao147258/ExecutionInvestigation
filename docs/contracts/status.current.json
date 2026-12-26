@@ -1,0 +1,228 @@
+{
+  "schemaVersion": "1.0",
+  "statusId": "execution-investigation-current-status",
+  "role": "current-project-status",
+  "baselineRef": "docs/contracts/status.baseline.json",
+  "contractRef": "docs/contracts/evolution.contract.json",
+  "updatedAt": "2026-12-26",
+  "git": {
+    "branch": "main",
+    "commit": "43df026"
+  },
+  "project": {
+    "name": "execution-investigation",
+    "displayName": "ExecutionInvestigation",
+    "packageVersion": "0.4.0",
+    "coreVersion": "0.3.0-native",
+    "architecture": "Feature-Modular Architecture (FMA)",
+    "runtime": {
+      "node": ">=24.0.0",
+      "moduleSystem": "ESM",
+      "externalDependencies": 0
+    }
+  },
+  "summary": {
+    "implementedToolsFeatures": 8,
+    "implementedIntegrations": 2,
+    "cliEntrypoints": 3,
+    "scriptsCount": 29,
+    "starterKitFiles": 96,
+    "activeQualityGates": 18,
+    "passingQualityGates": 17,
+    "testFilesCount": 34,
+    "totalTests": 146,
+    "passingTests": 145,
+    "completedDeliveriesCount": 6
+  },
+  "completedDeliveries": [
+    {
+      "id": "DEL-01",
+      "area": "tools/validation",
+      "title": "Artifact Governance & Validation Feature",
+      "summary": "Implemented tools/validation/, validation.policy.json, wrappers verify-inline-docs/skills/scripts/meta, 4 Quality Gates (QG-INLINE, QG-SKILL, QG-SCRIPT, QG-META), .js coverage in QG-CODE, and ADR-005.",
+      "milestonesCovered": [
+        "DV-00",
+        "DV-01",
+        "DV-02",
+        "DV-03",
+        "DV-04",
+        "DV-05",
+        "DV-06",
+        "DV-07"
+      ]
+    },
+    {
+      "id": "DEL-02",
+      "area": "integrations",
+      "title": "Engineering UI & Docker Desktop Extension v0.3.0",
+      "summary": "Extracted integrations/engineering-ui/ decoupled from Docker SDK with CONTRACT_VERSION 2.0 (28 operations), Development Central, structural previews, standalone mock preview, host-bridge allowlist, dev:governance-report, and ADR-004."
+    },
+    {
+      "id": "DEL-03",
+      "area": "tools/labs + tools/sandbox",
+      "title": "Configurable Labs v1.1 & SBX Isolation Hardening",
+      "summary": "Delivered lab schema 1.0/1.1, single-repo-development.lab.json, profile-resolver, command-locals, lcp-minimal, evaluateSafeReuse, dev-base lab/sandbox subcommands, readOnlyWorkspaces (:ro) mounts, and safe /workspace bootstrap."
+    },
+    {
+      "id": "DEL-04",
+      "area": "tools/execution-history",
+      "title": "Session Cuts, Sanitization & Async Correlation",
+      "summary": "Added /corte and /retomar via PreInvocation without LLM, immutable cuts/ snapshots, delta/lastTurns/since-until/full filtering, Session Seal Guard, title/token sanitization, and reliable SYSTEM_MESSAGE async completion correlation."
+    },
+    {
+      "id": "DEL-05",
+      "area": "tools/launcher + governance",
+      "title": "Ambiente Launcher Isolation & Changelog Gate",
+      "summary": "Implemented bin/ambiente-launcher.mjs with explicit profiles and forbiddenPaths checks, separated records/ambiente/, isolated consumers from global EH_* vars, and enforced CHANGELOG_NOT_UPDATED in QG-PUB."
+    },
+    {
+      "id": "DEL-06",
+      "area": "docs/contracts",
+      "title": "Formal Contracts & Baseline",
+      "summary": "Added docs/contracts/evolution.contract.json (target architecture contract), docs/contracts/status.baseline.json (initial baseline snapshot), and docs/contracts/status.current.json (current project status)."
+    }
+  ],
+  "activeCapabilities": {
+    "cliEntrypoints": [
+      {
+        "path": "bin/dev-base.mjs",
+        "command": "dev-base",
+        "role": "Unified engineering CLI (machine, projects, investigate, sandbox, lab, starter-kit)"
+      },
+      {
+        "path": "bin/eh-inspect.mjs",
+        "command": "eh-inspect",
+        "role": "Read-only Execution History inspector"
+      },
+      {
+        "path": "bin/ambiente-launcher.mjs",
+        "command": "ambiente-launcher",
+        "role": "Isolated session launcher with explicit profiles and forbiddenPaths"
+      }
+    ],
+    "platform": {
+      "root": "tools/platform",
+      "entrypoint": "tools/platform/index.mjs",
+      "modules": [
+        "cli-args.mjs",
+        "config-verifier.mjs",
+        "fma-verifier.mjs",
+        "fs-safe.mjs",
+        "git-exclude.mjs",
+        "index.mjs",
+        "quality-checks.mjs",
+        "versioning-policy.mjs"
+      ]
+    },
+    "implementedFeatures": [
+      {
+        "id": "execution-history",
+        "root": "tools/execution-history",
+        "entrypoint": "index.mjs",
+        "registeredInFmaConfig": true,
+        "implementedSummary": "Core v2.1 engine, adapters, hierarchy, processing, storage, export, session cuts (/corte, /retomar), Session Seal Guard, and sanitizer parity."
+      },
+      {
+        "id": "investigation",
+        "root": "tools/investigation",
+        "entrypoint": "index.mjs",
+        "registeredInFmaConfig": true,
+        "implementedSummary": "Technical collector, report generator, and external output directory confinement."
+      },
+      {
+        "id": "machine",
+        "root": "tools/machine",
+        "entrypoint": "index.mjs",
+        "registeredInFmaConfig": true,
+        "implementedSummary": "Deterministic machine doctor, runtime inventory, local-bin, and gemini hygiene diagnostics."
+      },
+      {
+        "id": "projects",
+        "root": "tools/projects",
+        "entrypoint": "index.mjs",
+        "registeredInFmaConfig": true,
+        "implementedSummary": "Project catalog, scanner, worktree detection, and non-destructive project doctor."
+      },
+      {
+        "id": "launcher",
+        "root": "tools/launcher",
+        "entrypoint": "index.mjs",
+        "registeredInFmaConfig": true,
+        "implementedSummary": "Profile configuration, dispatcher, forbiddenPaths checks, and ambiente-launcher isolation."
+      },
+      {
+        "id": "sandbox",
+        "root": "tools/sandbox",
+        "entrypoint": "index.mjs",
+        "registeredInFmaConfig": true,
+        "implementedSummary": "SBX backend, daemon management, host probe, doctor/status/logs, and :ro workspace mounts."
+      },
+      {
+        "id": "labs",
+        "root": "tools/labs",
+        "entrypoint": "index.mjs",
+        "registeredInFmaConfig": true,
+        "implementedSummary": "Lab manager, template validator, config/profile resolvers, command-locals, git-provisioner, lcp-minimal, requirements, comparison, and experiments."
+      },
+      {
+        "id": "validation",
+        "root": "tools/validation",
+        "entrypoint": "index.mjs",
+        "registeredInFmaConfig": true,
+        "implementedSummary": "Declarative policy, inline doc validator, consistency, skill, harness, script validators, and QG-META runner."
+      }
+    ],
+    "implementedIntegrations": [
+      {
+        "id": "engineering-ui",
+        "root": "integrations/engineering-ui",
+        "entrypoint": "index.mjs",
+        "fmaLayer": "features",
+        "contractVersion": "2.0",
+        "implementedSummary": "Shared UI library decoupled from Docker SDK with 28 operations, standalone mock preview, and governance/development views."
+      },
+      {
+        "id": "docker-desktop-extension",
+        "root": "integrations/docker-desktop-extension",
+        "fmaLayer": "app",
+        "contractVersion": "2.0",
+        "bridgeVersion": "0.3.0",
+        "implementedSummary": "Docker Desktop extension consuming engineering-ui/index.mjs through allowlisted host-bridge with dev:governance-report."
+      }
+    ],
+    "starterKit": {
+      "distRoot": "dist/starter-kit",
+      "packageVersion": "0.4.0",
+      "coreVersion": "0.3.0-native",
+      "fileCount": 96,
+      "integrity": "PASS"
+    }
+  },
+  "verificationState": {
+    "verifyAllFull": {
+      "status": "FAIL",
+      "passedGates": 17,
+      "failedGates": 1,
+      "totalGates": 18,
+      "failingGate": "QG-BEH",
+      "failingSubcheck": "test_sandbox",
+      "cause": "shellcheck binary missing in PATH"
+    },
+    "nodeTestSuite": {
+      "total": 146,
+      "passed": 145,
+      "failed": 1,
+      "failingTest": "tests/sandbox/sandbox.test.mjs:96"
+    },
+    "optionalToolsNotRun": [
+      "shellcheck",
+      "tsc",
+      "gitleaks",
+      "sbx"
+    ],
+    "warnings": [
+      "LICENSE_PENDING_MAINTAINER_DECISION (QG-PUB)",
+      "baselineDebt tracked in QG-INLINE under debtMode=report-baseline"
+    ]
+  }
+}
