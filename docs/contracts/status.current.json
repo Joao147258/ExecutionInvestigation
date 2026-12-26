@@ -7,9 +7,9 @@
   "contractRef": "docs/contracts/evolution.contract.json",
   "updatedAt": "2026-12-26",
   "git": {
-    "branch": "docs/evolution-contract-decoupling",
+    "branch": "feat/wave-0-tree-project-mvp",
     "baseCommit": "43df026",
-    "revision": "4632592"
+    "revision": "d534f3c"
   },
   "project": {
     "name": "execution-investigation",
@@ -24,8 +24,8 @@
     }
   },
   "summary": {
-    "implementedToolsFeatures": 8,
-    "plannedToolsFeatures": 4,
+    "implementedToolsFeatures": 9,
+    "plannedToolsFeatures": 3,
     "implementedIntegrations": 2,
     "plannedIntegrations": 1,
     "cliEntrypoints": 3,
@@ -33,18 +33,18 @@
     "starterKitFiles": 96,
     "activeQualityGates": 18,
     "passingQualityGates": 18,
-    "testFilesCount": 34,
+    "testFilesCount": 35,
     "totalTests": 146,
     "passingTests": 146,
-    "completedDeliveriesCount": 7
+    "completedDeliveriesCount": 8
   },
   "waves": [
     {
       "id": "wave-0",
       "declaredStatus": "planned",
-      "observedStatus": "IN_PROGRESS",
-      "verifiedStatus": "NOT_VERIFIED",
-      "summary": "Labs v1.1 and SBX isolation delivered; TreeProject MVP (TP-00..TP-03) not started."
+      "observedStatus": "COMPLETED",
+      "verifiedStatus": "VERIFIED",
+      "summary": "Labs v1.1, SBX isolation, and TreeProject MVP (TP-00..TP-03 in tools/tree-project/ + dev-base tree CLI) implemented and verified."
     },
     {
       "id": "wave-1",
@@ -113,10 +113,16 @@
   "milestones": {
     "treeProject": {
       "total": 11,
-      "implemented": 0,
+      "implemented": 4,
       "inProgress": 0,
-      "notStarted": 11,
-      "mvpComplete": false
+      "notStarted": 7,
+      "implementedIds": [
+        "TP-00",
+        "TP-01",
+        "TP-02",
+        "TP-03"
+      ],
+      "mvpComplete": true
     },
     "governance": {
       "total": 12,
@@ -202,6 +208,12 @@
       "area": "docs/contracts + docs/adr",
       "title": "Evolution Contract Revision & External Consumer Decoupling (ADR-006)",
       "summary": "Revised evolution.contract.json (schema 1.1) and status.current.json, reformulated Wave 8 (W8-D1..W8-D7), formalized integrations/development-client boundary and logical/transport protocol, added CT-01..CT-10 fixes, and documented ADR-006 without starting implementation."
+    },
+    {
+      "id": "DEL-08",
+      "area": "tools/tree-project + bin/dev-base.mjs",
+      "title": "Wave 0 — TreeProject MVP (TP-00..TP-03)",
+      "summary": "Implemented tools/tree-project/ (contracts, deterministic scanner, exclusions, physical classifier, JSON/Text/Markdown exporters), registered in fma.config.json, added dev-base tree scan|show|export, and unit/CLI tests."
     }
   ],
   "migrations": [
@@ -242,7 +254,7 @@
     },
     "featurePublicBoundary": {
       "status": "PASS",
-      "detail": "All 9 features declared in fma.config.json expose index.mjs",
+      "detail": "All 10 features declared in fma.config.json expose index.mjs",
       "evidenceId": "EV-HOST-VERIFY-FULL"
     },
     "zeroCircularDependencies": {
@@ -269,7 +281,7 @@
       "validator": "QG-ARCH",
       "validatorStatus": "existing",
       "status": "FAIL",
-      "detail": "8/12 tools features implemented; 4 planned tools features and integrations/development-client not created yet."
+      "detail": "9/12 tools features implemented (tree-project MVP added); 3 planned tools features and integrations/development-client not created yet."
     },
     {
       "id": "AC-02",

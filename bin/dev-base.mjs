@@ -40,8 +40,9 @@ import {
   validateExperimentRecord,
   verifyLab,
 } from '../tools/labs/index.mjs';
-import { getArgValue, getArgValues } from '../tools/platform/index.mjs';
+import { getArgValue, getArgValues, writeFileAtomic } from '../tools/platform/index.mjs';
 import { readProjectCatalog, runProjectDoctor, saveProjectCatalog, scanProjectRoots } from '../tools/projects/index.mjs';
+import { formatTreeJson, formatTreeMarkdown, formatTreeText, scanProjectTree } from '../tools/tree-project/index.mjs';
 import {
   checkDaemonStatus,
   diagnoseSandboxHost,
@@ -62,6 +63,7 @@ Uso:
   node bin/dev-base.mjs projects scan --root <dir> [--root <dir2> ...] [--save] [--catalog <file>] [--json]
   node bin/dev-base.mjs projects list [--catalog <file>] [--json]
   node bin/dev-base.mjs projects doctor --target <dir> [--catalog <file>] [--json]
+  node bin/dev-base.mjs tree scan|show|export --target <dir> [--mode working-tree|versioned|scoped|summary] [--path <subpath>] [--depth <n>] [--format json|markdown|text] [--output <file>] [--include-private] [--hashes]
   node bin/dev-base.mjs investigate collect --workspace <dir> --output-dir <dir> [--topic <slug>] [--json]
   node bin/dev-base.mjs sandbox diagnose|doctor|status|logs|profiles|plan|verify [--target <dir>] [--profile essential|full] [--clone] [--human] [--tail <n>] [--json]
   node bin/dev-base.mjs lab list|templates|plan|create|inspect|open|exec|start|stop|logs|processes|containers|verify|rm|doctor|requirements|compare|executions|experiments [flags]
@@ -420,6 +422,92 @@ function main() {
       return;
     }
     emit({ ok: false, status: 'BLOCKED', command: 'lab', errors: ['UNKNOWN_LAB_SUBCOMMAND'] });
+    return;
+  }
+
+  if (group === 'tree') {
+    const target = getArgValue(rest, '--target') || process.cwd();
+    const mode = getArgValue(rest, '--mode') || 'working-tree';
+    const subpath = getArgValue(rest, '--path');
+    const depthRaw = getArgValue(rest, '--depth');
+    const includePrivate = rest.includes('--include-private');
+    const includeHashes = rest.includes('--hashes');
+
+    if (sub === 'scan') {
+      const res = scanProjectTree({
+        target,
+        mode,
+        subpath,
+        maxDepth: depthRaw,
+        includePrivate,
+        includeHashes,
+      });
+      emit({ ...res, command: 'tree scan' });
+      return;
+    }
+
+    if (sub === 'show') {
+      const res = scanProjectTree({
+        target,
+        mode,
+        subpath,
+        maxDepth: depthRaw,
+        includePrivate,
+        includeHashes,
+      });
+      if (!res.ok) {
+        emit({ ...res, command: 'tree show' });
+        return;
+      }
+      process.stdout.write(formatTreeText(res));
+      process.exitCode = 0;
+      return;
+    }
+
+    if (sub === 'export') {
+      const format = (getArgValue(rest, '--format') || 'json').toLowerCase();
+      const output = getArgValue(rest, '--output');
+      if (!['json', 'markdown', 'text'].includes(format)) {
+        emit({ ok: false, status: 'BLOCKED', command: 'tree export', errors: [`INVALID_EXPORT_FORMAT:${format}`] });
+        return;
+      }
+      const res = scanProjectTree({
+        target,
+        mode,
+        subpath,
+        maxDepth: depthRaw,
+        includePrivate,
+        includeHashes,
+      });
+      if (!res.ok) {
+        emit({ ...res, command: 'tree export' });
+        return;
+      }
+      const formatted = format === 'markdown'
+        ? formatTreeMarkdown(res)
+        : format === 'text'
+          ? formatTreeText(res)
+          : formatTreeJson(res);
+      if (output) {
+        const outPath = path.resolve(output);
+        writeFileAtomic(outPath, formatted);
+        emit({
+          ok: true,
+          status: 'PASS',
+          command: 'tree export',
+          format,
+          output: outPath,
+          structuralHash: res.structuralHash,
+          totalNodes: res.summary?.totalNodes ?? 0,
+        });
+        return;
+      }
+      process.stdout.write(formatted);
+      process.exitCode = 0;
+      return;
+    }
+
+    emit({ ok: false, status: 'BLOCKED', command: 'tree', errors: ['UNKNOWN_TREE_SUBCOMMAND'] });
     return;
   }
 
