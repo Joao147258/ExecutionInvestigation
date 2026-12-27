@@ -242,3 +242,14 @@ test('non-destructive read-only host probe executes cleanly via dev-base sandbox
   assert.equal(parsed.command, 'sandbox doctor');
   assert.ok(typeof parsed.operationalState === 'string' && parsed.operationalState.length > 0);
 });
+
+test('createMockSbxBackend publishPort validates loopback specs and rejects wildcard binds', () => {
+  const mock = createMockSbxBackend({ sandboxes: [{ name: 'sbx-1', status: 'running' }] });
+  const pub = mock.publishPort('sbx-1', '127.0.0.1:2222:2222/tcp4');
+  assert.equal(pub.ok, true);
+  assert.equal(pub.spec, '127.0.0.1:2222:2222/tcp4');
+  assert.equal(mock.listPorts('sbx-1').ok, true);
+
+  assert.throws(() => mock.publishPort('sbx-1', '0.0.0.0:2222:2222'), /UNSAFE_OR_INVALID_PORT_SPEC/);
+  assert.throws(() => mock.publishPort('sbx-1', '2222;rm -rf /'), /UNSAFE_OR_INVALID_PORT_SPEC/);
+});

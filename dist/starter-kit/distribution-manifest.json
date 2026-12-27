@@ -2,7 +2,7 @@
   "schemaVersion": "2.0",
   "packageVersion": "0.4.0",
   "coreVersion": "0.3.0-native",
-  "fileCount": 96,
+  "fileCount": 97,
   "files": [
     {
       "path": ".agents/hooks.example.json",
@@ -207,7 +207,7 @@
       "source": "templates/starter-kit/modules/sandbox/labs/README.md",
       "module": "sandbox",
       "ownership": "scaffold",
-      "sha256": "d72718128462929b6b2824f1c38f202bfc330847d54296abc7c3a6d10680e769",
+      "sha256": "c9310fe234c70f3dcf5fe4b2293c7c5dbcfd71a04173f1279f4caad37b568bb2",
       "targetPath": "labs/README.md"
     },
     {
@@ -241,6 +241,14 @@
       "ownership": "scaffold",
       "sha256": "17e69f7b85a45c3f3c643ebcaebbcb474ca45edbe79d413d788f5ad8a28bfc5d",
       "targetPath": "sandbox/sbxenv.yaml"
+    },
+    {
+      "path": "modules/sandbox/scripts/sbx-remote-ssh.sh",
+      "source": "templates/starter-kit/modules/sandbox/scripts/sbx-remote-ssh.sh",
+      "module": "sandbox",
+      "ownership": "scaffold",
+      "sha256": "2dc380e0affb1719623afe6d0734c7bd8610e31bd4e779a128a94379786bc9a3",
+      "targetPath": "scripts/sbx-remote-ssh.sh"
     },
     {
       "path": "scripts/history/cli.mjs",
@@ -660,7 +668,7 @@
       "source": "tools/sandbox/backend.mjs",
       "module": "sandbox",
       "ownership": "managed",
-      "sha256": "c2725898dd85484275c898f266c59a74d0d98d2ecb090bfc879dccc478253070"
+      "sha256": "de4ebb9fb3e238b7e3c7a2e855b4f239918fc4a03b477902a7ebdc80950fba10"
     },
     {
       "path": "tools/sandbox/daemon.mjs",

@@ -56,6 +56,24 @@ function posixSingleQuote(str) {
   return `'${String(str).replace(/'/g, `'\\''`)}'`;
 }
 
+const LOOPBACK_PORT_SPEC_RE = /^(?:127\.0\.0\.1:)?(?:[1-9][0-9]{0,4}:)?[1-9][0-9]{0,4}(?:\/(?:tcp|tcp4))?$/;
+
+function validateLoopbackPortSpec(spec) {
+  const s = String(spec || '').trim();
+  if (!LOOPBACK_PORT_SPEC_RE.test(s)) {
+    throw new Error(`UNSAFE_OR_INVALID_PORT_SPEC:${s}`);
+  }
+  const withoutProto = s.split('/')[0];
+  const parts = withoutProto.split(':').filter((p) => p !== '127.0.0.1');
+  for (const p of parts) {
+    const port = Number(p);
+    if (!Number.isInteger(port) || port < 1 || port > 65535) {
+      throw new Error(`INVALID_PORT_NUMBER:${p}`);
+    }
+  }
+  return s;
+}
+
 /**
  * Cria um backend SBX real parametrizado por `sbxBin` e `runCmd` injetável.
  *
@@ -204,6 +222,19 @@ export function createSbxBackend(options = {}) {
       const id = assertSandboxName(name);
       return execSbx(['rm', id]);
     },
+
+    publishPort: (name, spec) => {
+      const id = assertSandboxName(name);
+      const validSpec = validateLoopbackPortSpec(spec);
+      const res = execSbx(['port', 'publish', id, validSpec, '--json']);
+      return { ...res, name: id, spec: validSpec, published: parseJsonSafe(res.stdout) };
+    },
+
+    listPorts: (name) => {
+      const id = assertSandboxName(name);
+      const res = execSbx(['port', 'ls', id, '--json']);
+      return { ...res, name: id, ports: parseJsonSafe(res.stdout) };
+    },
   };
 }
 
@@ -293,6 +324,17 @@ export function createMockSbxBackend(fixtures = {}) {
       calls.push({ op: 'rm', name: id });
       const existed = sandboxes.delete(id);
       return { ok: existed, exitCode: existed ? 0 : 1, stdout: '', stderr: existed ? '' : 'NOT_FOUND' };
+    },
+    publishPort: (name, spec) => {
+      const id = assertSandboxName(name);
+      const validSpec = validateLoopbackPortSpec(spec);
+      calls.push({ op: 'publishPort', name: id, spec: validSpec });
+      return { ok: true, exitCode: 0, name: id, spec: validSpec, published: { spec: validSpec } };
+    },
+    listPorts: (name) => {
+      const id = assertSandboxName(name);
+      calls.push({ op: 'listPorts', name: id });
+      return { ok: true, exitCode: 0, name: id, ports: [] };
     },
   };
 }
