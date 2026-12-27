@@ -404,6 +404,21 @@ export function createLab(options) {
   // Ponteiros não invasivos para projetos consumidores
   for (const ptr of contextPack.projectPointers) {
     backend.transferContent(plan.labId, { destPath: ptr.pointerFile, content: ptr.pointerContent });
+    const repoDir = path.posix.dirname(ptr.pointerFile);
+    const quotedRepoDir = `'${String(repoDir).replace(/'/g, `'\\''`)}'`;
+    const pointerName = path.posix.basename(ptr.pointerFile);
+    const excludeScript = [
+      `repo_dir=${quotedRepoDir}`,
+      'if git -C "$repo_dir" rev-parse --is-inside-work-tree >/dev/null 2>&1; then',
+      '  exc=$(git -C "$repo_dir" rev-parse --git-path info/exclude 2>/dev/null || true)',
+      '  if [ -n "$exc" ]; then',
+      '    case "$exc" in /*) ;; *) exc="$repo_dir/$exc" ;; esac',
+      '    mkdir -p "$(dirname "$exc")"',
+      `    grep -qxF '${pointerName}' "$exc" 2>/dev/null || printf '\\n${pointerName}\\n' >> "$exc"`,
+      '  fi',
+      'fi',
+    ].join('; ');
+    backend.exec(plan.labId, ['sh', '-lc', excludeScript]);
   }
 
   let lcpValidation = null;

@@ -1,0 +1,662 @@
+{
+  "schemaVersion": "1.0",
+  "snapshotId": "execution-investigation-initial-baseline",
+  "contractRef": "docs/contracts/evolution.contract.json",
+  "role": "initial-baseline",
+  "capturedAt": "2026-12-26",
+  "git": {
+    "branch": "main",
+    "baseCommit": "43df026"
+  },
+  "project": {
+    "name": "execution-investigation",
+    "displayName": "ExecutionInvestigation",
+    "packageVersion": "0.4.0",
+    "coreVersion": "0.3.0-native",
+    "starterKitFileCount": 96,
+    "architecture": "Feature-Modular Architecture (FMA)",
+    "runtime": {
+      "node": ">=24.0.0",
+      "moduleSystem": "ESM",
+      "externalDependencies": 0
+    }
+  },
+  "invariantChecks": {
+    "platformNeverImportsFrom": {
+      "status": "PASS",
+      "evidence": "QG-ARCH (132 checked files, 0 violations)"
+    },
+    "entrypointsMustNotImportFrom": {
+      "status": "PARTIAL",
+      "evidence": "bin/dev-base.mjs:15 still imports ../scripts/starter-kit/init.mjs (tracked for wave-2)"
+    },
+    "featurePublicBoundary": {
+      "status": "PASS",
+      "evidence": "All 9 features declared in fma.config.json expose index.mjs"
+    },
+    "zeroCircularDependencies": {
+      "status": "PASS",
+      "evidence": "QG-ARCH (0 cycles)"
+    },
+    "privacyBoundary": {
+      "status": "PASS",
+      "evidence": "QG-VER (416 tracked files, 0 errors), QG-PORT (352 files, 0 findings), QG-SEC (284 files, 0 findings)"
+    },
+    "preservedPublicContracts": {
+      "status": "PASS",
+      "evidence": "QG-INT, QG-DIST, QG-CONS all PASS"
+    }
+  },
+  "topology": {
+    "observedRootDirs": [
+      "bin",
+      "tools",
+      "integrations",
+      "scripts",
+      "tests",
+      "docs",
+      "dist",
+      ".agents",
+      ".github",
+      ".local",
+      "sandbox",
+      "lab",
+      "templates",
+      "records"
+    ],
+    "pendingRootDirRemovals": [
+      "sandbox/",
+      "lab/",
+      "templates/"
+    ],
+    "entrypoints": [
+      {
+        "path": "bin/dev-base.mjs",
+        "hasScriptsImport": true,
+        "scriptsImport": "scripts/starter-kit/init.mjs"
+      },
+      {
+        "path": "bin/eh-inspect.mjs",
+        "hasScriptsImport": false
+      },
+      {
+        "path": "bin/ambiente-launcher.mjs",
+        "hasScriptsImport": false
+      }
+    ],
+    "platform": {
+      "root": "tools/platform",
+      "observedFiles": [
+        "cli-args.mjs",
+        "config-verifier.mjs",
+        "fma-verifier.mjs",
+        "fs-safe.mjs",
+        "git-exclude.mjs",
+        "index.mjs",
+        "quality-checks.mjs",
+        "versioning-policy.mjs"
+      ],
+      "reorganizedIntoSubdomains": false,
+      "pendingExtractionsToValidation": [
+        "fma-verifier.mjs",
+        "quality-checks.mjs",
+        "config-verifier.mjs",
+        "versioning-policy.mjs"
+      ]
+    },
+    "features": [
+      {
+        "id": "execution-history",
+        "root": "tools/execution-history",
+        "status": "implemented",
+        "existsOnDisk": true,
+        "registeredInFmaConfig": true,
+        "hasIndexMjs": true,
+        "testsColocated": false,
+        "observedEntries": [
+          "README.md",
+          "adapters",
+          "config.mjs",
+          "contracts",
+          "export",
+          "hierarchy",
+          "index.mjs",
+          "migration.mjs",
+          "pipeline.mjs",
+          "presentation",
+          "processing",
+          "recovery.mjs",
+          "reorganize.mjs",
+          "storage"
+        ],
+        "pendingWork": [
+          "Extract functional logic from scripts/history/*.mjs into hooks/ and inspection/ (wave-3)",
+          "Colocate feature unit tests under tools/execution-history/tests/ (wave-3)"
+        ]
+      },
+      {
+        "id": "investigation",
+        "root": "tools/investigation",
+        "status": "implemented",
+        "existsOnDisk": true,
+        "registeredInFmaConfig": true,
+        "hasIndexMjs": true,
+        "testsColocated": false,
+        "observedEntries": [
+          "README.md",
+          "collector.mjs",
+          "index.mjs",
+          "report.mjs"
+        ],
+        "pendingWork": [
+          "Colocate feature unit tests under tools/investigation/tests/ (wave-3)"
+        ]
+      },
+      {
+        "id": "machine",
+        "root": "tools/machine",
+        "status": "implemented",
+        "existsOnDisk": true,
+        "registeredInFmaConfig": true,
+        "hasIndexMjs": true,
+        "testsColocated": false,
+        "observedEntries": [
+          "README.md",
+          "doctor.mjs",
+          "gemini-hygiene.mjs",
+          "index.mjs",
+          "inventory.mjs",
+          "local-bin.mjs"
+        ],
+        "pendingWork": [
+          "Colocate feature unit tests under tools/machine/tests/ (wave-3)"
+        ]
+      },
+      {
+        "id": "projects",
+        "root": "tools/projects",
+        "status": "implemented",
+        "existsOnDisk": true,
+        "registeredInFmaConfig": true,
+        "hasIndexMjs": true,
+        "testsColocated": false,
+        "observedEntries": [
+          "README.md",
+          "catalog.mjs",
+          "doctor.mjs",
+          "index.mjs",
+          "scanner.mjs",
+          "worktree.mjs"
+        ],
+        "pendingWork": [
+          "Colocate feature unit tests under tools/projects/tests/ (wave-3)"
+        ]
+      },
+      {
+        "id": "launcher",
+        "root": "tools/launcher",
+        "status": "implemented",
+        "existsOnDisk": true,
+        "registeredInFmaConfig": true,
+        "hasIndexMjs": true,
+        "testsColocated": false,
+        "observedEntries": [
+          "README.md",
+          "config.mjs",
+          "dispatcher.mjs",
+          "index.mjs"
+        ],
+        "pendingWork": [
+          "Colocate feature unit tests under tools/launcher/tests/ (wave-3)"
+        ]
+      },
+      {
+        "id": "sandbox",
+        "root": "tools/sandbox",
+        "status": "implemented",
+        "existsOnDisk": true,
+        "registeredInFmaConfig": true,
+        "hasIndexMjs": true,
+        "testsColocated": false,
+        "observedEntries": [
+          "README.md",
+          "backend.mjs",
+          "daemon.mjs",
+          "index.mjs",
+          "manager.mjs",
+          "probe.mjs",
+          "resolver.mjs"
+        ],
+        "pendingWork": [
+          "Absorb root sandbox/ and lab/docker-sandbox/ into tools/sandbox/ (wave-1)",
+          "Colocate feature unit tests under tools/sandbox/tests/ (wave-3)"
+        ]
+      },
+      {
+        "id": "labs",
+        "root": "tools/labs",
+        "status": "implemented",
+        "existsOnDisk": true,
+        "registeredInFmaConfig": true,
+        "hasIndexMjs": true,
+        "testsColocated": false,
+        "observedEntries": [
+          "README.md",
+          "agent-adapters.mjs",
+          "command-locals.mjs",
+          "comparison.mjs",
+          "config-resolver.mjs",
+          "context-pack.mjs",
+          "executions-summary.mjs",
+          "experiments.mjs",
+          "git-provisioner.mjs",
+          "index.mjs",
+          "lcp-minimal.mjs",
+          "manager.mjs",
+          "observability.mjs",
+          "profile-resolver.mjs",
+          "requirements.mjs",
+          "template-validator.mjs",
+          "transfer.mjs"
+        ],
+        "pendingWork": [
+          "Migrate templates/labs/ into tools/labs/templates/ (wave-1)",
+          "Evolve lcp-minimal.mjs into tools/labs/context/{lcp,lrp}/ with 4 modes and TreeProject snapshots (wave-7)"
+        ]
+      },
+      {
+        "id": "validation",
+        "root": "tools/validation",
+        "status": "implemented",
+        "existsOnDisk": true,
+        "registeredInFmaConfig": true,
+        "hasIndexMjs": true,
+        "testsColocated": false,
+        "observedEntries": [
+          "README.md",
+          "contracts",
+          "documentation",
+          "harness",
+          "index.mjs",
+          "metaverification",
+          "scripts",
+          "skills"
+        ],
+        "pendingWork": [
+          "Absorb verifier modules from tools/platform/ and expand FMA checks (wave-4)",
+          "Reduce baselineDebt via strictPaths (DV-08)",
+          "Colocate feature unit tests under tools/validation/tests/ (wave-3)"
+        ]
+      },
+      {
+        "id": "starter-kit",
+        "root": "tools/starter-kit",
+        "status": "not_started",
+        "existsOnDisk": false,
+        "registeredInFmaConfig": false,
+        "hasIndexMjs": false,
+        "testsColocated": false,
+        "observedEntries": [],
+        "targetWaves": [
+          "wave-2",
+          "wave-9"
+        ]
+      },
+      {
+        "id": "tree-project",
+        "root": "tools/tree-project",
+        "status": "not_started",
+        "existsOnDisk": false,
+        "registeredInFmaConfig": false,
+        "hasIndexMjs": false,
+        "testsColocated": false,
+        "observedEntries": [],
+        "targetWaves": [
+          "wave-0",
+          "wave-1"
+        ]
+      },
+      {
+        "id": "architecture",
+        "root": "tools/architecture",
+        "status": "not_started",
+        "existsOnDisk": false,
+        "registeredInFmaConfig": false,
+        "hasIndexMjs": false,
+        "testsColocated": false,
+        "observedEntries": [],
+        "targetWaves": [
+          "wave-5"
+        ]
+      },
+      {
+        "id": "execution-pipeline",
+        "root": "tools/execution-pipeline",
+        "status": "not_started",
+        "existsOnDisk": false,
+        "registeredInFmaConfig": false,
+        "hasIndexMjs": false,
+        "testsColocated": false,
+        "observedEntries": [],
+        "targetWaves": [
+          "wave-6"
+        ]
+      }
+    ],
+    "integrations": [
+      {
+        "id": "engineering-ui",
+        "root": "integrations/engineering-ui",
+        "fmaLayer": "features",
+        "status": "implemented",
+        "registeredInFmaConfig": true,
+        "contractVersion": "2.0",
+        "observedSubdirs": [
+          "components",
+          "contracts",
+          "preview",
+          "state",
+          "theme",
+          "views"
+        ]
+      },
+      {
+        "id": "docker-desktop-extension",
+        "root": "integrations/docker-desktop-extension",
+        "fmaLayer": "app",
+        "status": "implemented",
+        "registeredInFmaConfig": true,
+        "contractVersion": "2.0",
+        "bridgeVersion": "0.3.0",
+        "observedSubdirs": [
+          "adapters",
+          "host",
+          "ui"
+        ]
+      }
+    ],
+    "scripts": {
+      "totalScripts": 29,
+      "scriptsPendingExtraction": [
+        "scripts/history/cli.mjs",
+        "scripts/history/init.mjs",
+        "scripts/starter-kit/init.mjs",
+        "scripts/build-starter-kit.mjs",
+        "scripts/sandbox/manage.mjs"
+      ]
+    },
+    "tests": {
+      "colocatedTestFilesCount": 0,
+      "centralizedTestFilesCount": 34,
+      "observedTestGroups": [
+        "boundaries",
+        "config",
+        "core",
+        "distribution",
+        "inspector",
+        "integration",
+        "investigation",
+        "labs",
+        "launcher",
+        "machine",
+        "projects",
+        "quality-gates",
+        "sandbox",
+        "security",
+        "validation"
+      ]
+    }
+  },
+  "waves": [
+    {
+      "id": "wave-0",
+      "order": 0,
+      "declaredStatus": "in_progress",
+      "observedStatus": "IN_PROGRESS",
+      "verifiedStatus": "NOT_VERIFIED",
+      "completedEvidence": [
+        "Labs v1.1 templates, profile-resolver, command-locals, and lcp-minimal implemented",
+        "Sandbox doctor/status/logs and isolated workspace anchor implemented"
+      ],
+      "remainingWork": [
+        "Implement TreeProject MVP (TP-00..TP-03) in tools/tree-project/"
+      ]
+    },
+    {
+      "id": "wave-1",
+      "order": 1,
+      "declaredStatus": "planned",
+      "observedStatus": "NOT_STARTED",
+      "verifiedStatus": "NOT_VERIFIED",
+      "completedEvidence": [],
+      "remainingWork": [
+        "Consolidate sandbox/ and lab/docker-sandbox/ into tools/sandbox/",
+        "Migrate templates/labs/ into tools/labs/templates/",
+        "Implement TreeProject TP-04..TP-06"
+      ]
+    },
+    {
+      "id": "wave-2",
+      "order": 2,
+      "declaredStatus": "planned",
+      "observedStatus": "NOT_STARTED",
+      "verifiedStatus": "NOT_VERIFIED",
+      "completedEvidence": [],
+      "remainingWork": [
+        "Create tools/starter-kit/ and register in fma.config.json",
+        "Decouple bin/dev-base.mjs from scripts/starter-kit/init.mjs",
+        "Remove root templates/ directory"
+      ]
+    },
+    {
+      "id": "wave-3",
+      "order": 3,
+      "declaredStatus": "planned",
+      "observedStatus": "NOT_STARTED",
+      "verifiedStatus": "NOT_VERIFIED",
+      "completedEvidence": [],
+      "remainingWork": [
+        "Extract scripts/history/*.mjs logic into tools/execution-history/{hooks,inspection}/",
+        "Colocate feature unit tests under tools/*/tests/"
+      ]
+    },
+    {
+      "id": "wave-4",
+      "order": 4,
+      "declaredStatus": "in_progress",
+      "observedStatus": "IN_PROGRESS",
+      "verifiedStatus": "NOT_VERIFIED",
+      "completedEvidence": [
+        "tools/validation/ created and registered in fma.config.json",
+        "validation.policy.json active with QG-INLINE, QG-SKILL, QG-SCRIPT, QG-META passing"
+      ],
+      "remainingWork": [
+        "Extract verifier modules from tools/platform/ into tools/validation/",
+        "Reorganize tools/platform/ into pure subdomains",
+        "Reduce baselineDebt via strictPaths (DV-08)"
+      ]
+    },
+    {
+      "id": "wave-5",
+      "order": 5,
+      "declaredStatus": "planned",
+      "observedStatus": "NOT_STARTED",
+      "verifiedStatus": "NOT_VERIFIED",
+      "completedEvidence": [],
+      "remainingWork": [
+        "Implement tools/architecture/ consuming TreeProject (TP-07)"
+      ]
+    },
+    {
+      "id": "wave-6",
+      "order": 6,
+      "declaredStatus": "planned",
+      "observedStatus": "NOT_STARTED",
+      "verifiedStatus": "NOT_VERIFIED",
+      "completedEvidence": [],
+      "remainingWork": [
+        "Implement tools/execution-pipeline/ (M0..M7, MVP M0..M4)"
+      ]
+    },
+    {
+      "id": "wave-7",
+      "order": 7,
+      "declaredStatus": "planned",
+      "observedStatus": "NOT_STARTED",
+      "verifiedStatus": "NOT_VERIFIED",
+      "completedEvidence": [],
+      "remainingWork": [
+        "Implement full LCP and LRP in tools/labs/context/{lcp,lrp}/ with TP-08 snapshots"
+      ]
+    },
+    {
+      "id": "wave-8",
+      "order": 8,
+      "declaredStatus": "in_progress",
+      "observedStatus": "IN_PROGRESS",
+      "verifiedStatus": "NOT_VERIFIED",
+      "completedEvidence": [
+        "integrations/engineering-ui/ extracted with 28 operations, waves model, and standalone preview",
+        "integrations/docker-desktop-extension/ bridge v0.3.0 with allowlist and dev:governance-report"
+      ],
+      "remainingWork": [
+        "Connect live TreeProject (TP-09), Architecture Intelligence, and Execution Pipeline views"
+      ]
+    },
+    {
+      "id": "wave-9",
+      "order": 9,
+      "declaredStatus": "planned",
+      "observedStatus": "NOT_STARTED",
+      "verifiedStatus": "NOT_VERIFIED",
+      "completedEvidence": [],
+      "remainingWork": [
+        "Package and validate new capabilities via Starter Kit in consumer projects (TP-10, DV-11)"
+      ]
+    }
+  ],
+  "milestones": {
+    "treeProject": {
+      "total": 11,
+      "implemented": 0,
+      "inProgress": 0,
+      "notStarted": 11,
+      "mvpComplete": false
+    },
+    "governance": {
+      "total": 12,
+      "implemented": 8,
+      "inProgress": 2,
+      "planned": 2,
+      "implementedIds": [
+        "DV-00",
+        "DV-01",
+        "DV-02",
+        "DV-03",
+        "DV-04",
+        "DV-05",
+        "DV-06",
+        "DV-07"
+      ],
+      "inProgressIds": [
+        "DV-08",
+        "DV-10"
+      ],
+      "plannedIds": [
+        "DV-09",
+        "DV-11"
+      ]
+    },
+    "executionPipeline": {
+      "total": 8,
+      "implemented": 0,
+      "inProgress": 0,
+      "notStarted": 8,
+      "mvpComplete": false
+    }
+  },
+  "verificationSnapshot": {
+    "profileFull": {
+      "status": "FAIL",
+      "passedGates": 17,
+      "failedGates": 1,
+      "totalGates": 18,
+      "failingGate": "QG-BEH",
+      "failingSubcheck": "test_sandbox",
+      "cause": "shellcheck binary not installed in environment PATH"
+    },
+    "gates": {
+      "QG-CFG": "PASS",
+      "QG-ARCH": "PASS",
+      "QG-CODE": "PASS",
+      "QG-PORT": "PASS",
+      "QG-SEC": "PASS",
+      "QG-VER": "PASS",
+      "QG-DOCS": "PASS",
+      "QG-INLINE": "PASS",
+      "QG-SKILL": "PASS",
+      "QG-SCRIPT": "PASS",
+      "QG-META": "PASS",
+      "QG-CONT": "PASS",
+      "QG-HARN": "PASS",
+      "QG-PUB": "PASS",
+      "QG-DIST": "PASS",
+      "QG-BEH": "FAIL",
+      "QG-CONS": "PASS",
+      "QG-INT": "PASS"
+    },
+    "optionalToolsNotRun": [
+      "shellcheck",
+      "tsc",
+      "gitleaks",
+      "sbx"
+    ],
+    "testSuite": {
+      "total": 146,
+      "passed": 145,
+      "failed": 1,
+      "failingTest": "tests/sandbox/sandbox.test.mjs:96 (shellcheck missing in PATH)"
+    },
+    "warnings": [
+      "LICENSE_PENDING_MAINTAINER_DECISION (QG-PUB)",
+      "baselineDebt tracked in QG-INLINE under debtMode=report-baseline"
+    ]
+  },
+  "acceptanceCriteriaStatus": [
+    {
+      "id": "AC-01",
+      "status": "PARTIAL",
+      "detail": "8/12 features in tools/ implemented; 4 planned features (starter-kit, tree-project, architecture, execution-pipeline) not created."
+    },
+    {
+      "id": "AC-02",
+      "status": "PARTIAL",
+      "detail": "QG-ARCH PASS on current 9 features with 0 violations and 0 cycles; tools/platform/ still contains verifier modules pending wave-4."
+    },
+    {
+      "id": "AC-03",
+      "status": "PARTIAL",
+      "detail": "Public contracts preserved; bin/dev-base.mjs still imports scripts/starter-kit/init.mjs pending wave-2."
+    },
+    {
+      "id": "AC-04",
+      "status": "NOT_MET",
+      "detail": "sandbox/, lab/, and templates/ still present at root pending waves 1-2."
+    },
+    {
+      "id": "AC-05",
+      "status": "PARTIAL",
+      "detail": "QG-INLINE, QG-SKILL, QG-SCRIPT, QG-META active and PASS; integration with TreeProject, Architecture Intelligence, and Execution Pipeline pending waves 0/5/6."
+    },
+    {
+      "id": "AC-06",
+      "status": "MET",
+      "detail": "engineering-ui decoupled from Docker SDK and docker-desktop-extension using allowlisted bridge; QG-ARCH and QG-CONT PASS."
+    },
+    {
+      "id": "AC-07",
+      "status": "MET",
+      "detail": "dist/starter-kit/ builds 96 files cleanly; QG-DIST, QG-PORT, and QG-VER PASS."
+    }
+  ]
+}
