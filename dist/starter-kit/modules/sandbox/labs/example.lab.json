@@ -43,6 +43,10 @@
     "mode": "balanced",
     "denyHosts": []
   },
+  "isolationPolicy": {
+    "allowHostRepoMount": false,
+    "sanitizeOriginRemote": true
+  },
   "openableProjects": ["app-main"],
   "validationCommands": [
     {

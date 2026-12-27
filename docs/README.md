@@ -58,6 +58,7 @@ Portal central de documentação organizado segundo o modelo **Diátaxis** ([dia
 ### 6. Validation & ADRs
 - [Estratégia de Validação e Matriz de Garantias](validation/validation-strategy.md)
 - [Política Canônica de Governança de Scripts](validation/script-governance-policy.md) · [Contrato JSON](contracts/script-governance.contract.json)
+- [Schema de Contratos de Implementação](contracts/schemas/implementation-contract.schema.json) · [IMP-W1-LAB-ISOLATION](contracts/implementations/IMP-W1-LAB-ISOLATION.json)
 - [ADR-001: Perfil FMA para Ferramenta CLI e Distribuição](adr/ADR-001-fma-profile-for-cli-tooling.md)
 - [ADR-002: Motor de Verificação FMA e Ferramentas Auxiliares](adr/ADR-002-fma-verifier-and-dev-tooling.md)
 - [ADR-003: Propriedade de Arquivos e Migrações no Starter Kit](adr/ADR-003-starter-kit-ownership-and-migrations.md)

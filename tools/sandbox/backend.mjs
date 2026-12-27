@@ -165,6 +165,17 @@ export function createSbxBackend(options = {}) {
       });
     },
 
+    copyFileToSandbox: (name, { srcPath, destPath }) => {
+      const id = assertSandboxName(name);
+      if (typeof srcPath !== 'string' || !srcPath.trim()) {
+        throw new Error(`INVALID_SANDBOX_SRC_PATH:${srcPath}`);
+      }
+      if (typeof destPath !== 'string' || !destPath.startsWith('/')) {
+        throw new Error(`INVALID_SANDBOX_DEST_PATH:${destPath}`);
+      }
+      return execSbx(['cp', srcPath, `${id}:${destPath}`], { timeoutMs: 60000 });
+    },
+
     df: () => {
       const res = execSbx(['df', '--json']);
       return { ...res, usage: parseJsonSafe(res.stdout) };
@@ -266,6 +277,12 @@ export function createMockSbxBackend(fixtures = {}) {
       const id = assertSandboxName(name);
       calls.push({ op: 'transferContent', name: id, destPath, bytes: Buffer.byteLength(String(content ?? '')) });
       files.set(`${id}:${destPath}`, String(content ?? ''));
+      return { ok: true, exitCode: 0, stdout: '', stderr: '' };
+    },
+    copyFileToSandbox: (name, { srcPath, destPath }) => {
+      const id = assertSandboxName(name);
+      calls.push({ op: 'copyFileToSandbox', name: id, srcPath, destPath });
+      files.set(`${id}:${destPath}`, `[bundle:${srcPath}]`);
       return { ok: true, exitCode: 0, stdout: '', stderr: '' };
     },
     df: () => ({ ok: true, exitCode: 0, usage: fixtures.df || { totalBytes: 0 } }),

@@ -2,6 +2,7 @@
  * @fileoverview Orquestrador principal de laboratórios configuráveis (`tools/labs/manager.mjs`).
  */
 
+import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -348,9 +349,12 @@ export function createLab(options) {
     return { ok: false, status: 'BLOCKED', labId: plan.labId, errors: [`BACKEND_NOT_READY:${diag.operationalState || 'BLOCKED'}`] };
   }
 
-  const readOnlyWorkspaces = (eff.repositories || [])
-    .map((r) => String(r.source || '').trim())
-    .filter((src) => path.isAbsolute(src) && fs.existsSync(src));
+  const allowHostRepoMount = eff.isolationPolicy?.allowHostRepoMount === true;
+  const readOnlyWorkspaces = allowHostRepoMount
+    ? (eff.repositories || [])
+      .map((r) => String(r.source || '').trim())
+      .filter((src) => path.isAbsolute(src) && fs.existsSync(src))
+    : [];
 
   let workspaceAnchor = null;
   if (readOnlyWorkspaces.length > 0) {
@@ -376,7 +380,7 @@ export function createLab(options) {
     const wsBoot = backend.exec(plan.labId, [
       'sh',
       '-c',
-      'if [ ! -d /workspace ]; then (mkdir -p /workspace 2>/dev/null || (sudo -n mkdir -p /workspace && sudo -n chown "$(id -u):$(id -g)" /workspace)); fi && mkdir -p /workspace/repos && git config --global --add safe.directory "*"',
+      'if [ ! -d /workspace ]; then (mkdir -p /workspace 2>/dev/null || (sudo -n mkdir -p /workspace && sudo -n chown "$(id -u):$(id -g)" /workspace)); fi && mkdir -p /workspace/repos && git config --global --add safe.directory "*" && line="export PATH=\\"\\$HOME/.local/bin:/workspace/.sandbox-bin:\\$PATH\\"" && for rc in "$HOME/.profile" "$HOME/.bashrc"; do [ -f "$rc" ] || touch "$rc"; grep -Fq ".local/bin:/workspace/.sandbox-bin" "$rc" || printf "\\n%s\\n" "$line" >> "$rc"; done',
     ]);
     if (!wsBoot.ok) {
       return {
@@ -396,7 +400,38 @@ export function createLab(options) {
     return { ok: false, status: 'FAIL', labId: plan.labId, errors: ['TRANSFER_FAILED'], detail: transferExec.errors };
   }
 
-  const gitExec = executeGitProvisioning(backend, plan.labId, plan.gitPlan);
+  let effectiveGitPlan = plan.gitPlan;
+  if (!allowHostRepoMount && typeof backend.copyFileToSandbox === 'function') {
+    const localRepos = (eff.repositories || []).filter((r) => {
+      const src = String(r.source || '').trim();
+      return path.isAbsolute(src) && fs.existsSync(path.join(src, '.git'));
+    });
+    if (localRepos.length > 0) {
+      const tmpBundleDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ie-lab-bundle-'));
+      try {
+        const mappedRepos = (eff.repositories || []).map((r) => {
+          const src = String(r.source || '').trim();
+          if (!path.isAbsolute(src) || !fs.existsSync(path.join(src, '.git'))) return r;
+          const hostBundle = path.join(tmpBundleDir, `${r.id}.bundle`);
+          const bRes = spawnSync('git', ['-C', src, 'bundle', 'create', hostBundle, '--all'], { encoding: 'utf8' });
+          if (bRes.status !== 0) {
+            throw new Error(`GIT_BUNDLE_CREATE_FAILED:${r.id}:${bRes.stderr || bRes.status}`);
+          }
+          const sandboxBundle = `/tmp/lab-repo-${r.id}.bundle`;
+          const cpRes = backend.copyFileToSandbox(plan.labId, { srcPath: hostBundle, destPath: sandboxBundle });
+          if (!cpRes.ok) {
+            throw new Error(`GIT_BUNDLE_COPY_FAILED:${r.id}:${cpRes.stderr || cpRes.error || cpRes.exitCode}`);
+          }
+          return { ...r, bundlePath: sandboxBundle };
+        });
+        effectiveGitPlan = planGitProvisioning({ repositories: mappedRepos, merges: eff.merges || [] });
+      } finally {
+        fs.rmSync(tmpBundleDir, { recursive: true, force: true });
+      }
+    }
+  }
+
+  const gitExec = executeGitProvisioning(backend, plan.labId, effectiveGitPlan);
   if (!gitExec.ok) {
     return { ok: false, status: 'FAIL', labId: plan.labId, errors: [gitExec.error], gitExec };
   }

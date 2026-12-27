@@ -199,7 +199,7 @@
       "source": "templates/starter-kit/modules/sandbox/labs/example.lab.json",
       "module": "sandbox",
       "ownership": "scaffold",
-      "sha256": "ca5624e1a2b54e9928f6a3e650e64c3e7de52ff94de8c0637153788998e02ef2",
+      "sha256": "1c433cc91d77cdda18e2824547d5568e6e50b5197e5df2df827c8d67a7580fac",
       "targetPath": "labs/example.lab.json"
     },
     {
@@ -660,7 +660,7 @@
       "source": "tools/sandbox/backend.mjs",
       "module": "sandbox",
       "ownership": "managed",
-      "sha256": "4ccc2f730be22b4c146241f79e0e06e123f5e204db4be9df0c5b5aa5c108af35"
+      "sha256": "c2725898dd85484275c898f266c59a74d0d98d2ecb090bfc879dccc478253070"
     },
     {
       "path": "tools/sandbox/daemon.mjs",

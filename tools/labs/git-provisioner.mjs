@@ -36,11 +36,20 @@ function validateRepoSource(source) {
   return source.trim();
 }
 
+function validateOptionalRemoteUrl(remoteUrl) {
+  if (remoteUrl === undefined || remoteUrl === null || String(remoteUrl).trim() === '') return null;
+  const val = String(remoteUrl).trim();
+  if (/[;&|`$<>]/.test(val) || /\$\{[A-Z0-9_]+\}/.test(val)) {
+    throw new Error(`INVALID_REMOTE_URL:${val}`);
+  }
+  return val;
+}
+
 /**
  * Gera plano determinístico de clone, checkout, merge experimental e verificação.
  *
  * @param {{
- *   repositories: Array<{ id: string, role: string, source: string, ref?: string, destSubdir: string }>,
+ *   repositories: Array<{ id: string, role: string, source: string, ref?: string, destSubdir: string, remoteUrl?: string, bundlePath?: string }>,
  *   merges?: Array<{ targetRepoId: string, sourceRef: string, strategy?: string }>,
  *   workspaceRoot?: string
  * }} options
@@ -54,7 +63,9 @@ export function planGitProvisioning({ repositories = [], merges = [], workspaceR
     const subdir = validateSubdir(repo.destSubdir);
     const ref = validateRef(repo.ref || 'main');
     const destDir = path.posix.join(workspaceRoot, subdir);
-    repoMap.set(repo.id, { ...repo, source, ref, destDir });
+    const remoteUrl = validateOptionalRemoteUrl(repo.remoteUrl);
+    const bundlePath = typeof repo.bundlePath === 'string' && repo.bundlePath.startsWith('/') ? repo.bundlePath : null;
+    repoMap.set(repo.id, { ...repo, source, ref, destDir, remoteUrl, bundlePath });
 
     steps.push({
       id: `clone:${repo.id}`,
@@ -63,8 +74,27 @@ export function planGitProvisioning({ repositories = [], merges = [], workspaceR
       role: repo.role,
       workdir: workspaceRoot,
       destDir,
-      argv: ['git', 'clone', '--branch', ref, source, destDir],
+      argv: ['git', 'clone', '--branch', ref, bundlePath || source, destDir],
     });
+
+    if (bundlePath) {
+      steps.push({
+        id: `cleanup-bundle:${repo.id}`,
+        type: 'cleanup',
+        repoId: repo.id,
+        workdir: workspaceRoot,
+        argv: ['rm', '-f', bundlePath],
+      });
+      steps.push({
+        id: `sanitize-origin:${repo.id}`,
+        type: 'remote',
+        repoId: repo.id,
+        workdir: destDir,
+        argv: remoteUrl
+          ? ['git', '-C', destDir, 'remote', 'set-url', 'origin', remoteUrl]
+          : ['git', '-C', destDir, 'remote', 'remove', 'origin'],
+      });
+    }
   }
 
   for (const merge of merges) {
