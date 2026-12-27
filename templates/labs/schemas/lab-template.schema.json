@@ -39,6 +39,7 @@
           "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,48}$" },
           "role": { "type": "string", "enum": ["primary", "consumer", "reference"] },
           "source": { "type": "string" },
+          "remoteUrl": { "type": "string" },
           "ref": { "type": "string" },
           "destSubdir": { "type": "string" }
         }
@@ -88,6 +89,13 @@
       "properties": {
         "mode": { "type": "string", "enum": ["deny-all", "balanced", "allow-all"] },
         "denyHosts": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "isolationPolicy": {
+      "type": "object",
+      "properties": {
+        "allowHostRepoMount": { "type": "boolean", "default": false },
+        "sanitizeOriginRemote": { "type": "boolean", "default": true }
       }
     },
     "openableProjects": { "type": "array", "items": { "type": "string" } },

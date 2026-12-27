@@ -64,6 +64,10 @@
     "mode": "balanced",
     "denyHosts": []
   },
+  "isolationPolicy": {
+    "allowHostRepoMount": false,
+    "sanitizeOriginRemote": true
+  },
   "openableProjects": ["primary-core", "consumer-alpha", "consumer-beta"],
   "validationCommands": [
     {

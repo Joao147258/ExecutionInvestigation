@@ -207,7 +207,7 @@
       "source": "templates/starter-kit/modules/sandbox/labs/README.md",
       "module": "sandbox",
       "ownership": "scaffold",
-      "sha256": "9205f8b4e2d6e9cab654964d80bb8b38f4e82afb57b4beb5845ebc0d7373bf65",
+      "sha256": "d72718128462929b6b2824f1c38f202bfc330847d54296abc7c3a6d10680e769",
       "targetPath": "labs/README.md"
     },
     {
@@ -373,7 +373,7 @@
       "source": "templates/labs/schemas/lab-template.schema.json",
       "module": "sandbox",
       "ownership": "managed",
-      "sha256": "7644c9c86175a48757cf8de9dc48e035ab383022f2d3109a64ba01bf038bc1e5"
+      "sha256": "c843667778b528195943d3223f674f48e34da8cb9e64ce2c148fdabdcbb2c9f8"
     },
     {
       "path": "tools/execution-history/adapters/antigravity/discovery.mjs",
