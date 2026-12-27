@@ -41,3 +41,28 @@ node --test tests/*/*.test.mjs
 ## 4. Evidência Obrigatória
 
 Relate apenas comandos efetivamente executados após a última edição, citando caminhos, exit codes e status (`PASS`, `FAIL`, `BLOCKED`, `NOT_RUN`, `NOT_APPLICABLE`).
+
+## 5. Governança de Scripts
+
+Fonte canônica: [Política de Governança de Scripts](docs/validation/script-governance-policy.md) e [Contrato de Governança de Scripts](docs/contracts/script-governance.contract.json).
+
+Antes de criar, modificar ou executar um script:
+
+1. Identifique sua responsabilidade e seu ambiente de execução.
+2. Consulte os contratos, políticas e scripts existentes.
+3. Verifique se a capacidade já existe.
+4. Identifique entradas, dependências, permissões e efeitos colaterais.
+5. Defina como seu comportamento será testado.
+6. Utilize os mecanismos existentes de configuração e resolução de caminhos.
+7. Preserve os limites arquiteturais.
+8. Documente decisões e limitações relevantes.
+9. Valide o comportamento em cenários positivos e negativos.
+10. Registre evidências verificáveis antes de declarar conclusão.
+
+- Nunca introduza uma dependência de caminhos particulares da máquina do desenvolvedor em componentes portáveis ou executados pelo GitHub Actions.
+- Nunca assuma que arquivos ignorados pelo Git estarão presentes na CI.
+- Nunca apresente testes simulados como comprovação de integração real.
+- Nunca altere testes, validadores ou políticas exclusivamente para obter aprovação artificial.
+- Nunca declare uma funcionalidade homologada sem evidências proporcionais à sua responsabilidade.
+- Quando uma capacidade depender de infraestrutura externa, diferencie o que pode ser comprovado por testes locais, CI, simulação e homologação real.
+- Na ausência de uma infraestrutura necessária, registre a limitação. Não invente resultados.
