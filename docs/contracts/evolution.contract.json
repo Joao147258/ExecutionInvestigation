@@ -653,6 +653,18 @@
           "targetPath": "tools/tree-project/",
           "action": "extend",
           "summary": "Implement TP-04..TP-06: snapshot persistence, structural diff, and selective queries."
+        },
+        {
+          "id": "W1-D4",
+          "targetPath": "tools/labs/",
+          "action": "extend",
+          "summary": "Implement project-driven declarative runtime bootstrap for SBX laboratories: optional runtime contract in tools/labs/contracts/ (opt-in repo auto-detection + explicit tools/versions or project Dockerfile template) and idempotent proxy-safe installer with --plan."
+        },
+        {
+          "id": "W1-D5",
+          "targetPath": "tools/labs/",
+          "action": "extend",
+          "summary": "Implement unilateral read-only Host->SBX context inspection (dev-base lab inspect) capturing /workspace/repos/* git state, runtime health, and latest sandbox agent session summary into Dev_Labs/<lab>/reports/ while preserving host-repo isolation."
         }
       ],
       "migrations": [
@@ -680,7 +692,9 @@
       ],
       "exitCriteria": [
         "Root directories sandbox/ and lab/ removed",
-        "All sandbox and labs tests passing"
+        "All sandbox and labs tests passing",
+        "Project-driven SBX runtime bootstrap supports --plan and idempotent installation without deb.debian.org dependency",
+        "Unilateral Host->SBX inspection summarizes sandbox git state, runtimes, and latest agent session in a single command"
       ],
       "startDependencies": [
         "wave-0"
@@ -719,6 +733,12 @@
           "targetPath": "scripts/build-starter-kit.mjs",
           "action": "update",
           "summary": "Reduce build-starter-kit.mjs and scripts/starter-kit/init.mjs to thin wrappers."
+        },
+        {
+          "id": "W2-D4",
+          "targetPath": "tools/starter-kit/scaffolds/",
+          "action": "extend",
+          "summary": "Package stack-neutral SBX runtime bootstrap and Host->SBX inspection contracts/scripts in the Starter Kit sandbox module, driven by each consumer project's own runtime declaration."
         }
       ],
       "migrations": [
@@ -737,7 +757,8 @@
       "exitCriteria": [
         "Root directory templates/ removed",
         "Zero bin/ -> scripts/ imports",
-        "dist/starter-kit/ contract preserved"
+        "dist/starter-kit/ contract preserved",
+        "Starter Kit sandbox module packages stack-neutral runtime bootstrap driven by consumer project declarations"
       ],
       "startDependencies": [
         "wave-1"
@@ -1089,7 +1110,8 @@
         "node --test tests/*/*.test.mjs tools/*/tests/*.test.mjs"
       ],
       "exitCriteria": [
-        "Consumer projects install and validate optional modules cleanly without .local/ or personal path coupling"
+        "Consumer projects install and validate optional modules cleanly without .local/ or personal path coupling",
+        "Multi-stack synthetic consumer labs provision their declared SBX runtimes and pass unilateral host inspection"
       ],
       "startDependencies": [
         "wave-2",
@@ -1479,8 +1501,8 @@
       "blockingCondition": "Broken IDs, cyclic wave deps, or baseline mutation"
     }
   ],
-  "lastRevisedAt": "2026-12-26",
-  "revisionSummary": "Decouple operational UI direction (Development Panel as external consumer), formalize integrations/development-client boundary, reformulate Wave 8, and resolve CT-01..CT-10.",
+  "lastRevisedAt": "2026-12-27",
+  "revisionSummary": "Add project-driven SBX runtime bootstrap (W1-D4), unilateral Host->SBX context inspection (W1-D5), and stack-neutral Starter Kit sandbox packaging (W2-D4).",
   "externalConsumers": {
     "principle": "ExecutionInvestigation provides capabilities; external consumers consume capabilities without dictating provider internal architecture.",
     "consumers": [

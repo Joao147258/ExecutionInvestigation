@@ -25,6 +25,7 @@ Todas as mudanças relevantes do `ExecutionInvestigation` são registradas neste
 - Regra mecânica de atualização do `CHANGELOG.md` (`CHANGELOG_NOT_UPDATED`) em `QG-PUB` (`tools/platform/quality-checks.mjs`) e validação de scripts de hooks em `QG-HARN`.
 
 ### Alterado
+- Revisado o contrato de roadmap [docs/contracts/evolution.contract.json](docs/contracts/evolution.contract.json) para incluir `W1-D4` (bootstrap declarativo de runtime por projeto na SBX), `W1-D5` (inspeção unilateral Host → SBX `dev-base lab inspect`) e `W2-D4` (empacotamento neutro de stack no módulo `sandbox` do Starter Kit), além dos respectivos critérios de saída em `wave-1`, `wave-2` e `wave-9`.
 - Estendido o confinamento portátil de perfis de laboratório em `integrations/docker-desktop-extension/host-bridge.mjs` para suportar `~/.ambiente/laboratories/` além de `.local/laboratories/`.
 - Ajustada a recomendação de política de rede em `tools/sandbox/probe.mjs` para orientar configuração em nível de laboratório (por sandbox/template) em vez de política global.
 - Atualizado o perfil de validação `templates/labs/profiles/validation/execution-investigation.profile.json` com o comando `verify-versioning` para alinhamento com as verificações obrigatórias do laboratório.
