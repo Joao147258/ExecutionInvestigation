@@ -791,6 +791,12 @@
           "targetPath": "tools/*/tests/",
           "action": "reorganize",
           "summary": "Colocate feature unit tests in tools/<feature>/tests/ and keep only transversal suites in tests/."
+        },
+        {
+          "id": "W3-D3",
+          "targetPath": "tools/execution-history/",
+          "action": "extend",
+          "summary": "Implement issue-scoped execution cuts (/issue <N>, /issue-cut) with strict public sanitization, compact GitHub summary formatter, --plan/--publish modes, and optional GitHub comment sink adapter."
         }
       ],
       "migrations": [
@@ -808,7 +814,8 @@
       ],
       "exitCriteria": [
         "scripts/history/*.mjs are thin shims preserving hook contracts",
-        "Central test runner discovers colocated and transversal tests"
+        "Central test runner discovers colocated and transversal tests",
+        "Issue-scoped cuts sanitize secrets and personal paths strictly, support --plan preview, and publish optionally to GitHub issues without coupling core tests to gh"
       ],
       "startDependencies": [
         "wave-2"
