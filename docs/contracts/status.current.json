@@ -5,11 +5,11 @@
   "namingAlignmentNote": "Preserves filename docs/contracts/status.current.json for compatibility with status.baseline.json while implementing the complete evolution.status.json observation model (CT-02).",
   "baselineRef": "docs/contracts/status.baseline.json",
   "contractRef": "docs/contracts/evolution.contract.json",
-  "updatedAt": "2026-12-27",
+  "updatedAt": "2026-12-28",
   "git": {
     "branch": "feat/wave-0-tree-project-mvp",
     "baseCommit": "43df026",
-    "revision": "46ed20f"
+    "revision": "dc91e42"
   },
   "project": {
     "name": "execution-investigation",
@@ -399,7 +399,7 @@
       "validator": "root-topology-check (W4-D2)",
       "validatorStatus": "planned",
       "status": "FAIL",
-      "detail": "Legacy root dirs sandbox/, lab/, templates/ still present until waves 1-2."
+      "detail": "Root dirs sandbox/ and lab/ removed in wave-1; only templates/ remains until wave-2."
     },
     {
       "id": "AC-15",
@@ -432,36 +432,36 @@
   "evidences": [
     {
       "id": "EV-HOST-VERIFY-FULL",
-      "revision": "3c26174",
+      "revision": "dc91e42",
       "mechanism": "node scripts/verify-all.mjs --target . --profile full",
-      "executionContext": "sandbox",
+      "executionContext": "host",
       "status": "PASS",
-      "summary": "18/18 gates PASS; optional tools NOT_RUN: tsc, gitleaks, sbx.",
+      "summary": "18/18 gates PASS; optional tools NOT_RUN: tsc, gitleaks.",
       "artifact": "scripts/verify-all.mjs"
     },
     {
       "id": "EV-HOST-NODE-TEST",
-      "revision": "3c26174",
+      "revision": "dc91e42",
       "mechanism": "node --test tests/*/*.test.mjs",
-      "executionContext": "sandbox",
+      "executionContext": "host",
       "status": "PASS",
-      "summary": "159/159 tests PASS (36 test files).",
+      "summary": "164/164 tests PASS (36 test files).",
       "artifact": "tests/"
     },
     {
       "id": "EV-STARTER-KIT-BUILD",
-      "revision": "3c26174",
+      "revision": "dc91e42",
       "mechanism": "node scripts/build-starter-kit.mjs",
-      "executionContext": "sandbox",
+      "executionContext": "host",
       "status": "PASS",
       "summary": "97 files packaged in dist/starter-kit/.",
       "artifact": "dist/starter-kit/distribution-manifest.json"
     },
     {
       "id": "EV-PKG-CHECK",
-      "revision": "3c26174",
+      "revision": "dc91e42",
       "mechanism": "package.json inspection",
-      "executionContext": "sandbox",
+      "executionContext": "host",
       "status": "PASS",
       "summary": "0 external dependencies; no React, Ink, or @inkjs/ui.",
       "artifact": "package.json"
@@ -485,7 +485,7 @@
       "totalGates": 18,
       "optionalToolsStatus": {
         "shellcheck": "PASS",
-        "sbx": "NOT_RUN",
+        "sbx": "PASS",
         "dockerCompose": "PASS",
         "tsc": "NOT_RUN",
         "gitleaks": "NOT_RUN"

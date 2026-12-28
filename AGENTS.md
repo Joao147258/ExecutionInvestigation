@@ -73,6 +73,10 @@ Antes de criar, modificar ou executar um script:
   1. Consulte [docs/contracts/sandbox-runtime-facts.json](docs/contracts/sandbox-runtime-facts.json) antes de assumir caminhos ou ferramentas da imagem base.
   2. Use `node bin/dev-base.mjs lab inspect <lab> --json` quando disponível, ou colete em **uma única chamada** `sbx ls`, os repositórios ativos em `/workspace/repos/*` e os logs do agente em `$HOME/.gemini/antigravity-cli/{history.jsonl,brain}` (nunca confundir `workspace-anchor/` no host com o clone ativo `/workspace/repos/*`).
 - **Disciplina de ondas:** implemente no máximo **1–2 entregas (`W*-D*`) por ciclo** com checkpoint entre elas.
+- **Sincronia de bloco (`W*-B*`) entre Host, SBX e GitHub:**
+  1. Inicie cada bloco com `git pull --ff-only` (apenas 1 ambiente editando a branch por vez).
+  2. Feche o bloco atomicamente no mesmo commit com código/testes, `CHANGELOG.md`, `docs/contracts/status.current.json` e referência `Refs #N` / `Closes #N`, seguido de `git push`.
+  3. Homologue no host após `git pull --ff-only` com `node scripts/verify-all.mjs --target . --profile full` (e `node bin/dev-base.mjs lab inspect <lab> --json` quando aplicável).
 - **Contrato prévio para infra/runtime/CLI:** antes de implementar entregas que interajam com SBX, runtime ou CLI, consulte [docs/contracts/sandbox-runtime-facts.json](docs/contracts/sandbox-runtime-facts.json) e crie ou consulte `docs/contracts/implementations/IMP-*.json` ([implementation-contract.schema.json](docs/contracts/schemas/implementation-contract.schema.json)).
 - **Proibido adivinhar caminhos ou binários:** nunca faça suposições sobre caminhos externos (ex.: `.gemini/antigravity-cli`) ou binários de sistema (`xz`, `apt-get`); verifique no ambiente real ou importe do módulo proprietário.
 

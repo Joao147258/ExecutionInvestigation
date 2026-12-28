@@ -191,7 +191,7 @@ test('W1-D4: planLab and createLab integrate runtimeBootstrap when template enab
       name: 'Runtime Lab',
       backend: { type: 'mock' },
       agent: { type: 'shell', inheritHostGlobals: false },
-      repositories: [{ id: 'primary', role: 'primary', source: REPO_ROOT, destSubdir: 'primary-core' }],
+      repositories: [{ id: 'primary', role: 'primary', source: '${PRIMARY_REPO_SOURCE}', destSubdir: 'primary-core' }],
       runtime: { enabled: true, autoDetect: true, proxySafe: true },
       persistencePolicy: { ephemeral: false },
     }));
@@ -200,6 +200,7 @@ test('W1-D4: planLab and createLab integrate runtimeBootstrap when template enab
       target: REPO_ROOT,
       template: tplPath,
       name: 'rt-lab-test',
+      privateParams: { PRIMARY_REPO_SOURCE: REPO_ROOT },
       cliFlags: { stateDir: path.join(base, 'state') },
     });
     assert.equal(pRes.ok, true);
@@ -214,6 +215,7 @@ test('W1-D4: planLab and createLab integrate runtimeBootstrap when template enab
       target: REPO_ROOT,
       template: tplPath,
       name: 'rt-lab-test',
+      privateParams: { PRIMARY_REPO_SOURCE: REPO_ROOT },
       backend: mockBackend,
       cliFlags: { stateDir: path.join(base, 'state') },
     });
@@ -294,7 +296,7 @@ test('Regressão W1-D4: CLI --template lê runtime do .lab.json e validateRuntim
       name: 'Sample Lab',
       backend: { type: 'mock' },
       agent: { type: 'shell', inheritHostGlobals: false },
-      repositories: [{ id: 'primary', role: 'primary', source: REPO_ROOT, destSubdir: 'primary-core' }],
+      repositories: [{ id: 'primary', role: 'primary', source: '${PRIMARY_REPO_SOURCE}', destSubdir: 'primary-core' }],
       runtime: {
         enabled: true,
         autoDetect: false,

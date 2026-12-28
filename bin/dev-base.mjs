@@ -333,10 +333,11 @@ function main() {
       return;
     }
     if (sub === 'inspect') {
+      const inspectName = name || (rest[0] && !rest[0].startsWith('-') ? rest[0] : undefined);
       emit({
         command: 'lab inspect',
         ...inspectLab({
-          name,
+          name: inspectName,
           cliFlags,
           includeContext: !rest.includes('--no-context'),
           writeReport: rest.includes('--write-report'),

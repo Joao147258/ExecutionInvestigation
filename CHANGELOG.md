@@ -5,6 +5,7 @@ Todas as mudanças relevantes do `ExecutionInvestigation` são registradas neste
 ## [Não lançado]
 
 ### Adicionado
+- Regra de sincronia de bloco (`W*-B*`) entre Host, SBX e GitHub em [AGENTS.md](AGENTS.md) e suporte a argumento posicional `<lab>` em `dev-base lab inspect` ([bin/dev-base.mjs](bin/dev-base.mjs)).
 - **Onda 1 (`W1-D1`..`W1-D5`)**:
   - Consolidação de `sandbox/` e `lab/docker-sandbox/` em `tools/sandbox/{configuration,provisioning,examples/docker-sandbox}` (`W1-D1`) com remoção dos diretórios legados da raiz e fallback de descoberta para projetos consumidores.
   - Migração de `templates/labs/` para `tools/labs/contracts/` e `tools/labs/templates/{single-repo-development,multi-project-merge,shared}/` (`W1-D2`), preservando compatibilidade em `dist/starter-kit/`.
@@ -49,6 +50,7 @@ Todas as mudanças relevantes do `ExecutionInvestigation` são registradas neste
 - Corrigida a regra `KNOWN_TOKEN_PREFIX` em `tools/execution-history/processing/sanitizer.mjs` para exigir delimitadores de prefixo (`sk-`, `sk_`, `npm_`, `ghp_`, etc.), preservando flags e nomes como `--dangerously-skip-permissions`, `skill-creator`, `skills-directory` e `npm-shrinkwrap.json`, com testes de paridade contra `checkSecurity`.
 - Corrigida a correlação de conclusões assíncronas em `SYSTEM_MESSAGE` (`source === 'SYSTEM'`) em `tools/execution-history/processing/normalizer.mjs` e `tools/execution-history/presentation/model.mjs`, tratando duplicatas, conflitos (`CONFLICTING_TASK_COMPLETION`) e códigos ausentes (`MISSING_TASK_EXIT_CODE`) sem deixar tarefas encerradas presas em `RUNNING`.
 - Endurecido `scripts/verify-template.mjs` contra acoplamento local no Starter Kit (`LOCAL_COUPLING`, `FORBIDDEN_PATH_PRESENT`, `UNEXPECTED_SYMLINK`), preservando a regra legítima de `~/.ambiente` em `tools/sandbox/manager.mjs`.
+- Corrigida a portabilidade no host do teste `W1-D4` em `tests/labs/runtime-and-inspect.test.mjs` (`${PRIMARY_REPO_SOURCE}` + `privateParams`) e sincronizado `docs/contracts/status.current.json` com as evidências reais do host (`W1-FIX-B1`).
 
 ## [0.4.0] — 2026-12-20
 
