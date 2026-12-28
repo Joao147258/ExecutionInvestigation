@@ -66,3 +66,20 @@ Antes de criar, modificar ou executar um script:
 - Nunca declare uma funcionalidade homologada sem evidências proporcionais à sua responsabilidade.
 - Quando uma capacidade depender de infraestrutura externa, diferencie o que pode ser comprovado por testes locais, CI, simulação e homologação real.
 - Na ausência de uma infraestrutura necessária, registre a limitação. Não invente resultados.
+
+## 6. Contexto Automático de Sandbox e Execução de Ondas (`W*-D*`)
+
+- **Contexto automático Host → SBX (somente leitura):** ao investigar ou validar trabalho em uma sandbox SBX:
+  1. Consulte [docs/contracts/sandbox-runtime-facts.json](docs/contracts/sandbox-runtime-facts.json) antes de assumir caminhos ou ferramentas da imagem base.
+  2. Use `node bin/dev-base.mjs lab inspect <lab> --json` quando disponível, ou colete em **uma única chamada** `sbx ls`, os repositórios ativos em `/workspace/repos/*` e os logs do agente em `$HOME/.gemini/antigravity-cli/{history.jsonl,brain}` (nunca confundir `workspace-anchor/` no host com o clone ativo `/workspace/repos/*`).
+- **Disciplina de ondas:** implemente no máximo **1–2 entregas (`W*-D*`) por ciclo** com checkpoint entre elas.
+- **Contrato prévio para infra/runtime/CLI:** antes de implementar entregas que interajam com SBX, runtime ou CLI, consulte [docs/contracts/sandbox-runtime-facts.json](docs/contracts/sandbox-runtime-facts.json) e crie ou consulte `docs/contracts/implementations/IMP-*.json` ([implementation-contract.schema.json](docs/contracts/schemas/implementation-contract.schema.json)).
+- **Proibido adivinhar caminhos ou binários:** nunca faça suposições sobre caminhos externos (ex.: `.gemini/antigravity-cli`) ou binários de sistema (`xz`, `apt-get`); verifique no ambiente real ou importe do módulo proprietário.
+
+## 7. Smoke Test Real e Critério para `VERIFIED`
+
+- Testes com backend mockado comprovam apenas `simulated_integration`, nunca homologação real.
+- Antes de marcar entregas em `tools/labs/`, `tools/sandbox/`, `bin/` ou provisionamento como `verifiedStatus: "VERIFIED"` em [docs/contracts/status.current.json](docs/contracts/status.current.json):
+  1. Execute smoke test real conforme [real-usage-homologation](.agents/skills/real-usage-homologation/SKILL.md) contra um container `docker.io/sbx/shell` limpo ou sandbox real ativa.
+  2. Execute revisão independente somente leitura via `homologation-reviewer` ou `operational-homologator` sobre o `git diff`.
+  3. Se a infraestrutura real não estiver disponível, mantenha `PARTIALLY_VERIFIED` ou `NOT_VERIFIED` com a limitação registrada explicitamente.

@@ -25,8 +25,12 @@ description: >-
 10. Executar cenários negativos (`REG-SCR-009`: config ausente/inválida, espaços em caminhos, permissões).
 11. Verificar a remoção ou limpeza dos recursos.
 12. Classificar o nível de realismo da execução (`REG-SCR-008`).
-13. Registrar evidências.
-14. Identificar pendências de homologação (ex.: laboratório real `sbx`).
+13. **Smoke Test SBX e CLI (obrigatório para entregas em `tools/labs/`, `tools/sandbox/`, `bin/` e provisionamento):**
+    - Consultar [sandbox-runtime-facts.json](../../../docs/contracts/sandbox-runtime-facts.json) antes de montar o cenário.
+    - Para bootstrap de runtime/provisionamento: testar contra container `docker.io/sbx/shell` limpo (sem `xz` nem `deb.debian.org`), validando checksum (`SHASUMS256.txt`) e idempotência na segunda execução.
+    - Para inspeção Host → SBX (`lab inspect` / CLI): executar contra sandbox real ativa validando detecção de `/workspace/repos/*`, runtimes instalados e sessões reais em `$HOME/.gemini/antigravity-cli/`.
+14. Registrar evidências.
+15. Identificar pendências de homologação (ex.: laboratório real `sbx`).
 
 ## 3. Matriz de Erros e Recuperação
 | Falha / Sintoma Comum | Causa Raiz Provável | Procedimento de Correção |
@@ -34,6 +38,7 @@ description: >-
 | Erro de módulo ausente fora da raiz | Artefato distribuído depende da árvore de desenvolvimento | Corrigir empacotamento em `scripts/build-starter-kit.mjs` e validar com `QG-DIST`. |
 | Mock reportado como integração real | Falta de classificação explícita de realismo | Reclassificar para `simulated_integration` e registrar pendência de laboratório. |
 | Resíduos após execução | Falta de bloco `finally` ou `--uninstall` incompleto | Garantir limpeza determinística de temporários e backups. |
+| Falha em SBX limpa (`xz: not found`, `403 deb.debian.org`, path `.gemini/antigravity` ausente) | Premissas incorretas sobre imagem base ou caminhos do CLI | Consultar [sandbox-runtime-facts.json](../../../docs/contracts/sandbox-runtime-facts.json), usar `.tar.gz` + `SHASUMS256.txt` e usar `$HOME/.gemini/antigravity-cli/`. |
 
 ## 4. Segurança e Privilégio Mínimo
 - Não confundir testes unitários com homologação.
@@ -44,4 +49,4 @@ description: >-
 
 ## 5. Critérios de Conclusão e Referências
 - **Critérios de conclusão**: O comportamento foi demonstrado por uma execução representativa do caso de uso, com evidências e limitações explícitas.
-- **Referências**: [Guia de Homologação de Uso Real](../../../docs/how-to/real-usage-homologation.md).
+- **Referências**: [Guia de Homologação de Uso Real](../../../docs/how-to/real-usage-homologation.md) e [Fatos de Runtime da Sandbox](../../../docs/contracts/sandbox-runtime-facts.json).
