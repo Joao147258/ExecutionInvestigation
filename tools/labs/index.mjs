@@ -32,5 +32,12 @@ export {
 export { collectLabObservability } from './observability.mjs';
 export { resolveLabProfiles } from './profile-resolver.mjs';
 export { buildSanitizedValidationEvidence, evaluateRequirementsCoverage, loadProjectRequirements } from './requirements.mjs';
+export {
+  detectProjectRuntimes,
+  executeRuntimeBootstrap,
+  planRuntimeBootstrap,
+  validateRuntimeContract,
+} from './runtime-bootstrap.mjs';
+export { inspectSandboxContext } from './sandbox-inspector.mjs';
 export { loadLabTemplate, validateEffectiveManifest, validateLabTemplate, validatePrivateParams } from './template-validator.mjs';
 export { executeDirectTransfer, prepareSelectiveTransfer } from './transfer.mjs';

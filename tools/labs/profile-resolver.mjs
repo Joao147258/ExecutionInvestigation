@@ -43,7 +43,9 @@ function resolveSingleProfile({ baseDir, category, scope = null, id, privateFile
     return { ok: false, error: subpathRes.error };
   }
 
-  const publicRoot = path.join(baseDir, 'templates', 'labs', 'profiles', ...subpathRes.subpath);
+  const canonicalRoot = path.join(baseDir, 'tools', 'labs', 'templates', 'shared', 'profiles', ...subpathRes.subpath);
+  const legacyRoot = path.join(baseDir, 'templates', 'labs', 'profiles', ...subpathRes.subpath);
+  const publicRoot = fs.existsSync(canonicalRoot) ? canonicalRoot : legacyRoot;
   if (fs.existsSync(publicRoot)) {
     let candidate;
     try {

@@ -378,10 +378,10 @@
     },
     {
       "path": "templates/labs/schemas/lab-template.schema.json",
-      "source": "templates/labs/schemas/lab-template.schema.json",
+      "source": "tools/labs/contracts/lab-template.schema.json",
       "module": "sandbox",
       "ownership": "managed",
-      "sha256": "c843667778b528195943d3223f674f48e34da8cb9e64ce2c148fdabdcbb2c9f8"
+      "sha256": "71b25060084a3ff89cd9eb3948a4675ff0c1f3d4a614e7d549e028f34775dc48"
     },
     {
       "path": "tools/execution-history/adapters/antigravity/discovery.mjs",
@@ -689,7 +689,7 @@
       "source": "tools/sandbox/manager.mjs",
       "module": "sandbox",
       "ownership": "managed",
-      "sha256": "fa5f2c246e255090bbdad36248fddea924bf2bc575987aca4d5cfb7f957eeb8e"
+      "sha256": "9d25baa0a2f68fff03b8bf40cb4ecca05da92ca80be224d7553be7505ce27cbe"
     },
     {
       "path": "tools/sandbox/probe.mjs",

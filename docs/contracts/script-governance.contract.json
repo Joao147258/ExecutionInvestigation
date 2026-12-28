@@ -339,7 +339,7 @@
       "sideEffects": "Gerencia ciclo de sandbox autorizada",
       "timeout": "60s",
       "exitCodes": { "0": "sucesso", "1": "erro" },
-      "relatedContracts": ["sandbox/README.md"],
+      "relatedContracts": ["tools/sandbox/README.md"],
       "verifiedPrinciples": ["Isolamento de sandbox"],
       "associatedTests": ["tests/sandbox/sandbox.test.mjs"],
       "associatedQualityGates": ["QG-SCRIPT", "QG-CONT"],
@@ -921,7 +921,7 @@
     {
       "id": "SCR-SBX-001",
       "name": "provision-essential",
-      "path": "sandbox/scripts/provision-essential.sh",
+      "path": "tools/sandbox/provisioning/provision-essential.sh",
       "structuralKind": "wrapper",
       "category": "Provisioning",
       "executionScope": "LAB_ONLY",
@@ -933,7 +933,7 @@
       "sideEffects": "Instala dependências dentro da microVM",
       "timeout": "300s",
       "exitCodes": { "0": "sucesso", "1": "erro" },
-      "relatedContracts": ["sandbox/README.md"],
+      "relatedContracts": ["tools/sandbox/README.md"],
       "verifiedPrinciples": ["Provisionamento isolado de laboratório"],
       "associatedTests": ["tests/sandbox/sandbox.test.mjs"],
       "associatedQualityGates": ["QG-CODE (parcial)"],
@@ -943,7 +943,7 @@
     {
       "id": "SCR-SBX-002",
       "name": "provision-full",
-      "path": "sandbox/scripts/provision-full.sh",
+      "path": "tools/sandbox/provisioning/provision-full.sh",
       "structuralKind": "wrapper",
       "category": "Provisioning",
       "executionScope": "LAB_ONLY",
@@ -955,7 +955,7 @@
       "sideEffects": "Instala toolchain completa dentro da microVM",
       "timeout": "600s",
       "exitCodes": { "0": "sucesso", "1": "erro" },
-      "relatedContracts": ["sandbox/README.md"],
+      "relatedContracts": ["tools/sandbox/README.md"],
       "verifiedPrinciples": ["Provisionamento isolado de laboratório"],
       "associatedTests": ["tests/sandbox/sandbox.test.mjs"],
       "associatedQualityGates": ["QG-CODE (parcial)"],
@@ -965,7 +965,7 @@
     {
       "id": "SCR-SBX-003",
       "name": "sbx-bootstrap-sh",
-      "path": "sandbox/scripts/sbx-bootstrap.sh",
+      "path": "tools/sandbox/provisioning/sbx-bootstrap.sh",
       "structuralKind": "wrapper",
       "category": "Provisioning",
       "executionScope": "LAB_ONLY",
@@ -977,7 +977,7 @@
       "sideEffects": "Cria/configura sandbox no host",
       "timeout": "300s",
       "exitCodes": { "0": "sucesso", "1": "erro" },
-      "relatedContracts": ["sandbox/README.md"],
+      "relatedContracts": ["tools/sandbox/README.md"],
       "verifiedPrinciples": ["REG-SCR-001 (sem montagem de $HOME/.ssh ou credenciais)"],
       "associatedTests": ["tests/sandbox/sandbox.test.mjs"],
       "associatedQualityGates": ["QG-CODE (parcial)", "QG-CONT"],
@@ -987,7 +987,7 @@
     {
       "id": "SCR-SBX-004",
       "name": "sbx-bootstrap-ps1",
-      "path": "sandbox/scripts/sbx-bootstrap.ps1",
+      "path": "tools/sandbox/provisioning/sbx-bootstrap.ps1",
       "structuralKind": "wrapper",
       "category": "Provisioning",
       "executionScope": "ENVIRONMENT_SPECIFIC",
@@ -999,17 +999,17 @@
       "sideEffects": "Configura ambiente WSL2/sbx",
       "timeout": "300s",
       "exitCodes": { "0": "sucesso", "1": "erro" },
-      "relatedContracts": ["sandbox/README.md"],
+      "relatedContracts": ["tools/sandbox/README.md"],
       "verifiedPrinciples": ["Cobertura multi-ambiente documentada"],
       "associatedTests": [],
       "associatedQualityGates": [],
       "knownLimitations": ["Não validado sintaticamente em Linux sem pwsh (validation.policy.json)"],
-      "relatedDocumentation": ["sandbox/README.md"]
+      "relatedDocumentation": ["tools/sandbox/README.md"]
     },
     {
       "id": "SCR-SBX-005",
       "name": "setup-wsl2-ps1",
-      "path": "sandbox/scripts/setup-wsl2.ps1",
+      "path": "tools/sandbox/provisioning/setup-wsl2.ps1",
       "structuralKind": "wrapper",
       "category": "Provisioning",
       "executionScope": "ENVIRONMENT_SPECIFIC",
@@ -1021,12 +1021,12 @@
       "sideEffects": "Configura recursos WSL2 no host Windows",
       "timeout": "300s",
       "exitCodes": { "0": "sucesso", "1": "erro" },
-      "relatedContracts": ["sandbox/README.md"],
+      "relatedContracts": ["tools/sandbox/README.md"],
       "verifiedPrinciples": ["Documentação de limitação de plataforma"],
       "associatedTests": [],
       "associatedQualityGates": [],
       "knownLimitations": ["Não validado sintaticamente em Linux sem pwsh"],
-      "relatedDocumentation": ["sandbox/README.md"]
+      "relatedDocumentation": ["tools/sandbox/README.md"]
     }
   ],
   "plannedValidators": [

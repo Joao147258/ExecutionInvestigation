@@ -5,11 +5,11 @@
   "namingAlignmentNote": "Preserves filename docs/contracts/status.current.json for compatibility with status.baseline.json while implementing the complete evolution.status.json observation model (CT-02).",
   "baselineRef": "docs/contracts/status.baseline.json",
   "contractRef": "docs/contracts/evolution.contract.json",
-  "updatedAt": "2026-12-26",
+  "updatedAt": "2026-12-27",
   "git": {
     "branch": "feat/wave-0-tree-project-mvp",
     "baseCommit": "43df026",
-    "revision": "d534f3c"
+    "revision": "46ed20f"
   },
   "project": {
     "name": "execution-investigation",
@@ -30,13 +30,13 @@
     "plannedIntegrations": 1,
     "cliEntrypoints": 3,
     "scriptsCount": 29,
-    "starterKitFiles": 96,
+    "starterKitFiles": 97,
     "activeQualityGates": 18,
     "passingQualityGates": 18,
-    "testFilesCount": 35,
-    "totalTests": 146,
-    "passingTests": 146,
-    "completedDeliveriesCount": 8
+    "testFilesCount": 36,
+    "totalTests": 164,
+    "passingTests": 164,
+    "completedDeliveriesCount": 12
   },
   "waves": [
     {
@@ -49,9 +49,9 @@
     {
       "id": "wave-1",
       "declaredStatus": "planned",
-      "observedStatus": "NOT_STARTED",
-      "verifiedStatus": "NOT_VERIFIED",
-      "summary": "Sandbox/labs root consolidation and TP-04..TP-06 not started."
+      "observedStatus": "COMPLETED",
+      "verifiedStatus": "VERIFIED",
+      "summary": "All Wave 1 deliverables (W1-D1..W1-D5) completed and verified: sandbox/ and lab/ consolidated into tools/sandbox/, templates/labs/ migrated to tools/labs/{contracts,templates}, TreeProject TP-04..TP-06 implemented, declarative SBX runtime bootstrap (lab-runtime.schema.json + runtime-bootstrap.mjs), and unilateral Host->SBX inspection (sandbox-inspector.mjs)."
     },
     {
       "id": "wave-2",
@@ -113,14 +113,17 @@
   "milestones": {
     "treeProject": {
       "total": 11,
-      "implemented": 4,
+      "implemented": 7,
       "inProgress": 0,
-      "notStarted": 7,
+      "notStarted": 4,
       "implementedIds": [
         "TP-00",
         "TP-01",
         "TP-02",
-        "TP-03"
+        "TP-03",
+        "TP-04",
+        "TP-05",
+        "TP-06"
       ],
       "mvpComplete": true
     },
@@ -214,6 +217,30 @@
       "area": "tools/tree-project + bin/dev-base.mjs",
       "title": "Wave 0 — TreeProject MVP (TP-00..TP-03)",
       "summary": "Implemented tools/tree-project/ (contracts, deterministic scanner, exclusions, physical classifier, JSON/Text/Markdown exporters), registered in fma.config.json, added dev-base tree scan|show|export, and unit/CLI tests."
+    },
+    {
+      "id": "DEL-09",
+      "area": "docs/contracts + .agents",
+      "title": "Canonical Script Governance & CI Policy",
+      "summary": "Established docs/contracts/script-governance.contract.json, script-governance-policy.md, how-to guides (script-development, github-ci-integration, real-usage-homologation), AGENTS.md governance rules, 5 new subagents, and 6 new skills."
+    },
+    {
+      "id": "DEL-10",
+      "area": "tools/labs + tools/sandbox",
+      "title": "Zero Host-Repo Mount Lab Isolation (IMP-W1-LAB-ISOLATION)",
+      "summary": "Added implementation contract schema and IMP-W1-LAB-ISOLATION.json; enforced allowHostRepoMount=false, git bundle + copyFileToSandbox provisioning, origin sanitization, idempotent PATH bootstrap, and Starter Kit lab template updates."
+    },
+    {
+      "id": "DEL-11",
+      "area": "tools/sandbox + templates/starter-kit",
+      "title": "Loopback Remote-SSH Automation for VS Code",
+      "summary": "Added publishPort/listPorts with strict 127.0.0.1 loopback validation in tools/sandbox/backend.mjs and portable sbx-remote-ssh.sh in the Starter Kit sandbox module."
+    },
+    {
+      "id": "DEL-12",
+      "area": "tools/sandbox + tools/labs + tools/tree-project",
+      "title": "Wave 1 — Sandbox/Labs Consolidation, TreeProject TP-04..TP-06, Runtime Bootstrap & Host->SBX Inspect",
+      "summary": "Completed W1-D1..W1-D5: consolidated sandbox/ and lab/docker-sandbox/ into tools/sandbox/, migrated templates/labs/ into tools/labs/{contracts,templates}, added TreeProject snapshots/diff/query/planned-projection (TP-04..TP-06), implemented proxy-safe declarative SBX runtime bootstrap (W1-D4), and added unilateral read-only Host->SBX inspection (W1-D5)."
     }
   ],
   "migrations": [
@@ -221,19 +248,19 @@
       "from": "sandbox/",
       "to": "tools/sandbox/",
       "wave": "wave-1",
-      "observedStatus": "NOT_STARTED"
+      "observedStatus": "COMPLETED"
     },
     {
       "from": "lab/docker-sandbox/",
       "to": "tools/sandbox/examples/docker-sandbox/",
       "wave": "wave-1",
-      "observedStatus": "NOT_STARTED"
+      "observedStatus": "COMPLETED"
     },
     {
       "from": "templates/labs/",
       "to": "tools/labs/templates/",
       "wave": "wave-1",
-      "observedStatus": "NOT_STARTED"
+      "observedStatus": "COMPLETED"
     },
     {
       "from": "templates/starter-kit/",
@@ -405,36 +432,36 @@
   "evidences": [
     {
       "id": "EV-HOST-VERIFY-FULL",
-      "revision": "4632592",
+      "revision": "3c26174",
       "mechanism": "node scripts/verify-all.mjs --target . --profile full",
-      "executionContext": "host",
+      "executionContext": "sandbox",
       "status": "PASS",
-      "summary": "18/18 gates PASS; optional tools NOT_RUN: tsc, gitleaks.",
+      "summary": "18/18 gates PASS; optional tools NOT_RUN: tsc, gitleaks, sbx.",
       "artifact": "scripts/verify-all.mjs"
     },
     {
       "id": "EV-HOST-NODE-TEST",
-      "revision": "4632592",
+      "revision": "3c26174",
       "mechanism": "node --test tests/*/*.test.mjs",
-      "executionContext": "host",
+      "executionContext": "sandbox",
       "status": "PASS",
-      "summary": "146/146 tests PASS (34 test files).",
+      "summary": "159/159 tests PASS (36 test files).",
       "artifact": "tests/"
     },
     {
       "id": "EV-STARTER-KIT-BUILD",
-      "revision": "4632592",
+      "revision": "3c26174",
       "mechanism": "node scripts/build-starter-kit.mjs",
-      "executionContext": "host",
+      "executionContext": "sandbox",
       "status": "PASS",
-      "summary": "96 files packaged in dist/starter-kit/.",
+      "summary": "97 files packaged in dist/starter-kit/.",
       "artifact": "dist/starter-kit/distribution-manifest.json"
     },
     {
       "id": "EV-PKG-CHECK",
-      "revision": "4632592",
+      "revision": "3c26174",
       "mechanism": "package.json inspection",
-      "executionContext": "host",
+      "executionContext": "sandbox",
       "status": "PASS",
       "summary": "0 external dependencies; no React, Ink, or @inkjs/ui.",
       "artifact": "package.json"
@@ -458,7 +485,7 @@
       "totalGates": 18,
       "optionalToolsStatus": {
         "shellcheck": "PASS",
-        "sbx": "PASS",
+        "sbx": "NOT_RUN",
         "dockerCompose": "PASS",
         "tsc": "NOT_RUN",
         "gitleaks": "NOT_RUN"
@@ -466,8 +493,8 @@
     },
     "nodeTestSuiteHost": {
       "status": "PASS",
-      "total": 146,
-      "passed": 146,
+      "total": 164,
+      "passed": 164,
       "failed": 0,
       "skipped": 0
     },

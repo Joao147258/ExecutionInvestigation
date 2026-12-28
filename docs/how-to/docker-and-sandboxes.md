@@ -14,7 +14,7 @@
 
 ## Validação e Modalidades (`Native`, `SBX Essential`, `SBX Full`)
 
-Consulte [sandbox/README.md](../../sandbox/README.md) para detalhes completos dos perfis `essential` e `full`, instalação do `sbx` em outros dispositivos e scripts em `sandbox/scripts/`.
+Consulte [tools/sandbox/README.md](../../tools/sandbox/README.md) para detalhes completos dos perfis `essential` e `full`, instalação do `sbx` em outros dispositivos e scripts em `tools/sandbox/provisioning/`.
 
 ```bash
 docker compose -f templates/starter-kit/modules/containers/compose.yaml config --quiet
@@ -26,4 +26,4 @@ node scripts/verify-all.mjs --target . --profile sandbox
 
 Quando `docker` ou `sbx` não estiverem disponíveis no ambiente, a validação correspondente deve ser registrada como `BLOCKED` ou `NOT_RUN`, nunca como `PASS`. O modo **Native** permanece totalmente funcional sem `sbx` ou Docker.
 
-> **Importante sobre `sbx env plan --clone`:** Na CLI oficial do Docker Sandboxes, `sbx env plan` é um recurso experimental de planejamento (pré-visualização). O subcomando `plan-homologation` (e o alias `homologate`) do `sandbox/scripts/sbx-bootstrap.sh` executa apenas esse planejamento em cópia — a homologação real em sandbox exige iniciar o ambiente (`run`) e executar os quality gates e testes dentro dele.
+> **Importante sobre `sbx env plan --clone`:** Na CLI oficial do Docker Sandboxes, `sbx env plan` é um recurso experimental de planejamento (pré-visualização). O subcomando `plan-homologation` (e o alias `homologate`) do `tools/sandbox/provisioning/sbx-bootstrap.sh` executa apenas esse planejamento em cópia — a homologação real em sandbox exige iniciar o ambiente (`run`) e executar os quality gates e testes dentro dele.

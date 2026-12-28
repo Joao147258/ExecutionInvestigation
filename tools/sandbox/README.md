@@ -21,3 +21,11 @@ node bin/dev-base.mjs sandbox diagnose --json
 node bin/dev-base.mjs sandbox verify --target . --json
 node --test tests/sandbox/sandbox.test.mjs
 ```
+
+## 5. Perfis, Provisionamento e Exemplos Consolidados
+- **Configurações e Perfis:** `tools/sandbox/configuration/sbxenv.yaml`, `tools/sandbox/configuration/schemas/sbxenv.schema.json` e `tools/sandbox/configuration/profiles/{essential,full}.sbxenv.yaml`.
+  - `essential`: Node.js `>=24`, Git, Bash, `agent: shell` (sem credenciais de provedores de IA).
+  - `full`: investigação e homologação ampliada com Docker/Compose interno, ShellCheck, TypeScript e Gitleaks quando disponíveis na sandbox.
+- **Provisionamento e Bootstrap:** `tools/sandbox/provisioning/{sbx-bootstrap.sh,sbx-bootstrap.ps1,provision-essential.sh,provision-full.sh,setup-wsl2.ps1}`.
+- **Exemplos:** `tools/sandbox/examples/docker-sandbox/`.
+- **Segurança:** `sandboxOptions.writableEnvFiles: false` e `sandboxOptions.skills: readonly`; nunca montar `$HOME`, `~/.ssh`, `~/.gemini` ou `/var/run/docker.sock`.

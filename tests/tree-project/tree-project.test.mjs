@@ -11,9 +11,18 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
   classifyResource,
+  createTreeSnapshot,
+  diffTreeSnapshots,
+  formatTreeDiffMarkdown,
+  formatTreeDiffText,
   formatTreeJson,
   formatTreeMarkdown,
   formatTreeText,
+  listTreeSnapshots,
+  loadTreeSnapshot,
+  projectPlannedTree,
+  queryProjectTree,
+  saveTreeSnapshot,
   scanProjectTree,
 } from '../../tools/tree-project/index.mjs';
 
@@ -154,5 +163,129 @@ test('dev-base tree scan, show, and export CLI execute cleanly', () => {
     assert.ok(fs.readFileSync(outMd, 'utf8').includes('# Mapa Estrutural'));
   } finally {
     fs.rmSync(tmpOut, { recursive: true, force: true });
+  }
+});
+
+test('TP-04..TP-06: snapshot persistence, structural diff (add/remove/modify/move), query, and planned projection', () => {
+  const { base, repo } = makeFixtureRepo();
+  const storeDir = path.join(base, 'snap-store');
+  try {
+    const scan1 = scanProjectTree({ target: repo, mode: 'working-tree', includeHashes: true });
+    const snap1 = createTreeSnapshot(scan1, { label: 'baseline' });
+    assert.equal(snap1.ok, true);
+    assert.ok(snap1.snapshotId.startsWith('snap:'));
+
+    const saved1 = saveTreeSnapshot(snap1, { storeDir });
+    assert.equal(saved1.ok, true);
+    assert.ok(fs.existsSync(saved1.filePath));
+
+    // Mutar repo: mover src/app.mjs -> src/core/app.mjs, modificar README.md, adicionar src/new.mjs
+    fs.mkdirSync(path.join(repo, 'src', 'core'), { recursive: true });
+    fs.renameSync(path.join(repo, 'src', 'app.mjs'), path.join(repo, 'src', 'core', 'app.mjs'));
+    fs.writeFileSync(path.join(repo, 'README.md'), '# Sample Updated\nMore lines.\n');
+    fs.writeFileSync(path.join(repo, 'src', 'new.mjs'), 'export const y = 2;\n');
+
+    const scan2 = scanProjectTree({ target: repo, mode: 'working-tree', includeHashes: true });
+    const snap2 = createTreeSnapshot(scan2, { label: 'after-refactor' });
+    const saved2 = saveTreeSnapshot(snap2, { storeDir });
+    assert.equal(saved2.ok, true);
+
+    const listed = listTreeSnapshots({ storeDir });
+    assert.equal(listed.ok, true);
+    assert.equal(listed.snapshots.length, 2);
+
+    const loaded1 = loadTreeSnapshot({ storeDir, snapshotIdOrPath: snap1.snapshotId });
+    const loadedLatest = loadTreeSnapshot({ storeDir, snapshotIdOrPath: 'latest' });
+    assert.equal(loaded1.ok, true);
+    assert.equal(loadedLatest.ok, true);
+
+    const diff = diffTreeSnapshots(loaded1, snap2);
+    assert.equal(diff.ok, true);
+    assert.equal(diff.identical, false);
+    assert.ok(diff.added.some((a) => a.path === 'src/new.mjs'));
+    assert.ok(diff.modified.some((m) => m.path === 'README.md'));
+    assert.ok(diff.moved.some((mv) => mv.from === 'src/app.mjs' && mv.to === 'src/core/app.mjs' && mv.matchBasis === 'contentHash'));
+    assert.ok(formatTreeDiffText(diff).includes('-> src/app.mjs => src/core/app.mjs'));
+    assert.ok(formatTreeDiffMarkdown(diff).includes('## Movidos'));
+
+    // TP-06: Query seletiva e projeção planejada
+    const q = queryProjectTree(snap2, { classification: 'source', extension: '.mjs', pathPrefix: 'src' });
+    assert.equal(q.ok, true);
+    assert.ok(q.nodes.some((n) => n.path === 'src/core/app.mjs'));
+    assert.ok(q.nodes.some((n) => n.path === 'src/new.mjs'));
+    assert.equal(q.nodes.some((n) => n.path === 'README.md'), false);
+
+    const planned = projectPlannedTree(snap2, {
+      add: [{ path: 'src/planned.mjs' }],
+      remove: ['src/new.mjs'],
+    });
+    assert.equal(planned.ok, true);
+    assert.equal(planned.perspective, 'planned');
+    assert.ok(planned.diffFromBase.added.some((a) => a.path === 'src/planned.mjs'));
+    assert.ok(planned.diffFromBase.removed.some((r) => r.path === 'src/new.mjs'));
+
+    // Cenários negativos e confinamento
+    const badLoad = loadTreeSnapshot({ storeDir, snapshotIdOrPath: '../../etc/passwd' });
+    assert.equal(badLoad.ok, false);
+    assert.equal(badLoad.status, 'BLOCKED');
+
+    const badDiff = diffTreeSnapshots({ ok: false }, snap2);
+    assert.equal(badDiff.ok, false);
+    assert.equal(badDiff.status, 'BLOCKED');
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('dev-base tree snapshot, snapshots, diff, and query CLI execute cleanly', () => {
+  const { base, repo } = makeFixtureRepo();
+  const storeDir = path.join(base, 'cli-store');
+  try {
+    const s1 = spawnSync(
+      process.execPath,
+      ['bin/dev-base.mjs', 'tree', 'snapshot', '--target', repo, '--store', storeDir, '--label', 's1', '--hashes'],
+      { cwd: REPO_ROOT, encoding: 'utf8' },
+    );
+    assert.equal(s1.status, 0, s1.stderr);
+    const p1 = JSON.parse(s1.stdout);
+    assert.equal(p1.ok, true);
+
+    fs.writeFileSync(path.join(repo, 'src', 'added-cli.mjs'), 'export const z = 3;\n');
+    const s2 = spawnSync(
+      process.execPath,
+      ['bin/dev-base.mjs', 'tree', 'snapshot', '--target', repo, '--store', storeDir, '--label', 's2', '--hashes'],
+      { cwd: REPO_ROOT, encoding: 'utf8' },
+    );
+    assert.equal(s2.status, 0, s2.stderr);
+    const p2 = JSON.parse(s2.stdout);
+    assert.equal(p2.ok, true);
+
+    const listCli = spawnSync(
+      process.execPath,
+      ['bin/dev-base.mjs', 'tree', 'snapshots', '--store', storeDir],
+      { cwd: REPO_ROOT, encoding: 'utf8' },
+    );
+    assert.equal(listCli.status, 0, listCli.stderr);
+    assert.equal(JSON.parse(listCli.stdout).snapshots.length, 2);
+
+    const diffCli = spawnSync(
+      process.execPath,
+      ['bin/dev-base.mjs', 'tree', 'diff', '--store', storeDir, '--base', p1.snapshotId, '--to', p2.snapshotId, '--format', 'text'],
+      { cwd: REPO_ROOT, encoding: 'utf8' },
+    );
+    assert.equal(diffCli.status, 0, diffCli.stderr);
+    assert.ok(diffCli.stdout.includes('+ src/added-cli.mjs'));
+
+    const qCli = spawnSync(
+      process.execPath,
+      ['bin/dev-base.mjs', 'tree', 'query', '--store', storeDir, '--snapshot', p2.snapshotId, '--ext', '.mjs', '--prefix', 'src'],
+      { cwd: REPO_ROOT, encoding: 'utf8' },
+    );
+    assert.equal(qCli.status, 0, qCli.stderr);
+    const qParsed = JSON.parse(qCli.stdout);
+    assert.equal(qParsed.ok, true);
+    assert.ok(qParsed.nodes.some((n) => n.path === 'src/added-cli.mjs'));
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true });
   }
 });

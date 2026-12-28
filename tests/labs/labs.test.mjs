@@ -86,7 +86,7 @@ test('resolveLabPaths follows CLI -> env -> privateConfig -> XDG precedence and 
     assert.equal(resolved.agyBin, path.join(base, 'env-agy'));
     assert.equal(resolved.stateDir, path.join(base, 'xdg-state', 'dev-base', 'labs'));
 
-    const loaded = loadLabTemplate(path.join(REPO_ROOT, 'templates/labs/definitions/multi-project-merge.lab.json'));
+    const loaded = loadLabTemplate(path.join(REPO_ROOT, 'tools/labs/templates/multi-project-merge/multi-project-merge.lab.json'));
     const manifest = buildEffectiveManifest({
       publicTemplate: loaded.template,
       privateParams: {

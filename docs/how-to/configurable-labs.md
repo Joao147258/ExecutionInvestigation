@@ -1,8 +1,8 @@
 # Como Usar Laboratórios Configuráveis (`dev-base lab`)
 
 ## 1. Arquitetura e Princípios
-A infraestrutura de laboratórios configuráveis (`tools/labs/`, `tools/sandbox/`, `templates/labs/`) permite planejar, provisionar, observar e validar ambientes isolados sobre **Docker Sandboxes (`sbx`)** mantendo separação estrita entre:
-- **Template público** (`templates/labs/definitions/*.lab.json`) — versionado, neutro e sem segredos.
+A infraestrutura de laboratórios configuráveis (`tools/labs/`, `tools/sandbox/`, `tools/labs/templates/`) permite planejar, provisionar, observar e validar ambientes isolados sobre **Docker Sandboxes (`sbx`)** mantendo separação estrita entre:
+- **Template público** (`tools/labs/templates/<unit>/<unit>.lab.json`) — versionado, neutro e sem segredos.
 - **Parâmetros privados** (flags CLI `--param`, variáveis `DEV_BASE_*` ou config privada opcional) — nunca persistidos em claro no manifesto do host.
 - **Manifesto efetivo** — resolvido exclusivamente em memória.
 - **Estado operacional mínimo** (`stateDir/<labId>.state.json`) — apenas metadados sanitizados.
@@ -29,7 +29,7 @@ node bin/dev-base.mjs sandbox logs --tail 50 --json
 - **Sandboxes SBX** rodam em microVMs gerenciadas pelo daemon `sandboxd` (`/dev/kvm`), com isolamento próprio, **sem** montar `$HOME` nem `/var/run/docker.sock` do host. Trocar o contexto Docker não exibe sandboxes na aba Containers.
 
 ## 5. Criação de Novos Templates e Homologação Futura
-1. Crie um arquivo `<nome>.lab.json` em `templates/labs/definitions/` seguindo [lab-template.schema.json](../../templates/labs/schemas/lab-template.schema.json).
+1. Crie um arquivo `<nome>.lab.json` em `tools/labs/templates/<nome>/` seguindo [lab-template.schema.json](../../tools/labs/contracts/lab-template.schema.json).
 2. Valide em modo planejamento (sem criar sandbox):
    ```bash
    node bin/dev-base.mjs lab plan --template <nome> --name <lab-id> --param KEY=VALUE

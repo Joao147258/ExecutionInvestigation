@@ -3,12 +3,12 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
-BASE_ENV="$REPO_ROOT/sandbox/sbxenv.yaml"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
+BASE_ENV="$REPO_ROOT/tools/sandbox/configuration/sbxenv.yaml"
 
 usage() {
   cat <<'EOF'
-Uso: sandbox/scripts/sbx-bootstrap.sh <comando> [opções]
+Uso: tools/sandbox/provisioning/sbx-bootstrap.sh <comando> [opções]
 
 Comandos:
   diagnose                        Verifica sbx, KVM e Docker no host
@@ -22,7 +22,7 @@ EOF
 
 require_sbx() {
   if ! command -v sbx >/dev/null 2>&1; then
-    echo "BLOCKED: binário 'sbx' não encontrado no PATH. Consulte sandbox/README.md para instalação ou use o modo Native." >&2
+    echo "BLOCKED: binário 'sbx' não encontrado no PATH. Consulte tools/sandbox/README.md para instalação ou use o modo Native." >&2
     exit 2
   fi
   if [ "$(uname -s)" = "Linux" ] && { [ ! -r /dev/kvm ] || [ ! -w /dev/kvm ]; }; then
@@ -35,7 +35,7 @@ profile_file() {
   local profile="${1:-essential}"
   case "$profile" in
     essential|full)
-      echo "$REPO_ROOT/sandbox/profiles/${profile}.sbxenv.yaml"
+      echo "$REPO_ROOT/tools/sandbox/configuration/profiles/${profile}.sbxenv.yaml"
       ;;
     *)
       echo "Erro: perfil inválido '$profile' (use essential ou full)." >&2

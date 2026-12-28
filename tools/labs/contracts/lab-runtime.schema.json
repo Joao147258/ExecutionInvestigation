@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Laboratory Declarative Runtime Bootstrap Contract",
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "1.0" },
+    "enabled": { "type": "boolean", "default": false },
+    "autoDetect": { "type": "boolean", "default": false },
+    "proxySafe": { "type": "boolean", "default": true },
+    "dockerfileTemplate": { "type": "string" },
+    "tools": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,31}$" },
+          "version": { "type": "string", "maxLength": 32 },
+          "strategy": { "type": "string", "enum": ["https-tarball", "uv", "rustup", "corepack", "custom-script"] },
+          "required": { "type": "boolean", "default": true }
+        }
+      }
+    }
+  }
+}

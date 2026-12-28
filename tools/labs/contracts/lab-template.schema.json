@@ -163,6 +163,28 @@
       }
     },
     "validationProfile": { "type": "string" },
+    "runtime": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "autoDetect": { "type": "boolean" },
+        "proxySafe": { "type": "boolean" },
+        "dockerfileTemplate": { "type": "string" },
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": { "type": "string" },
+              "version": { "type": "string" },
+              "strategy": { "type": "string", "enum": ["https-tarball", "uv", "rustup", "corepack", "custom-script"] },
+              "required": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
     "persistencePolicy": {
       "type": "object",
       "required": ["ephemeral"],

@@ -93,7 +93,7 @@ test('probeSandboxHost blocks native win32 and instructs running inside WSL2', (
   assert.match(winProbe.recommendation, /WSL2/);
 });
 
-test('dev-base.mjs sandbox verify and shellcheck on sandbox/scripts/*.sh pass', () => {
+test('dev-base.mjs sandbox verify and shellcheck on tools/sandbox/provisioning/*.sh pass', () => {
   const cliRes = spawnSync(
     process.execPath,
     ['bin/dev-base.mjs', 'sandbox', 'verify', '--target', REPO_ROOT, '--json'],
@@ -104,9 +104,9 @@ test('dev-base.mjs sandbox verify and shellcheck on sandbox/scripts/*.sh pass', 
   assert.equal(parsed.status, 'PASS');
 
   const shRes = spawnSync('shellcheck', [
-    path.join(REPO_ROOT, 'sandbox/scripts/sbx-bootstrap.sh'),
-    path.join(REPO_ROOT, 'sandbox/scripts/provision-essential.sh'),
-    path.join(REPO_ROOT, 'sandbox/scripts/provision-full.sh'),
+    path.join(REPO_ROOT, 'tools/sandbox/provisioning/sbx-bootstrap.sh'),
+    path.join(REPO_ROOT, 'tools/sandbox/provisioning/provision-essential.sh'),
+    path.join(REPO_ROOT, 'tools/sandbox/provisioning/provision-full.sh'),
   ], { encoding: 'utf8' });
   assert.equal(shRes.status, 0, shRes.stdout + shRes.stderr);
 });
