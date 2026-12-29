@@ -606,7 +606,7 @@ export function checkHarness({ target }) {
     }
   }
 
-  for (const skillRootRel of ['.agents/skills', 'templates/starter-kit/skills']) {
+  for (const skillRootRel of ['.agents/skills', 'tools/starter-kit/skills', 'templates/starter-kit/skills']) {
     const skillRoot = path.join(root, skillRootRel);
     if (!fs.existsSync(skillRoot)) continue;
     for (const dir of fs.readdirSync(skillRoot).sort()) {

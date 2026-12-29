@@ -23,6 +23,7 @@
       { "name": "launcher", "root": "tools/launcher", "entrypoints": ["index.mjs"] },
       { "name": "validation", "root": "tools/validation", "entrypoints": ["index.mjs"] },
       { "name": "tree-project", "root": "tools/tree-project", "entrypoints": ["index.mjs"] },
+      { "name": "starter-kit", "root": "tools/starter-kit", "entrypoints": ["index.mjs"] },
       { "name": "engineering-ui", "root": "integrations/engineering-ui", "entrypoints": ["index.mjs"] }
     ]
   },

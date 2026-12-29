@@ -23,17 +23,17 @@ description: >-
 
 ## 2. Procedimento Operacional Passo a Passo
 
-### Passo 1: Etapa Operacional
-Passo 1 (Leitura e Escopo): Identificar os arquivos modificados e consultar o checklist em [review-checklist.md](./references/review-checklist.md) sem alterar nenhum arquivo.
+### Passo 1: Leitura e Escopo
+Identificar os arquivos modificados e consultar o checklist em [review-checklist.md](./references/review-checklist.md) sem alterar nenhum arquivo.
 
-### Passo 2: Etapa Operacional
-Passo 2 (Auditoria FMA e Runtime): Verificar uso exclusivo de Node.js built-ins (0 deps em package.json), imports entre camadas via index.mjs, tratamento explícito de falhas e edge cases, e confinamento de paths contra traversal.
+### Passo 2: Auditoria FMA e Runtime
+Verificar uso exclusivo de Node.js built-ins (0 deps em package.json), imports entre camadas via index.mjs, tratamento explícito de falhas e edge cases, e confinamento de paths contra traversal.
 
-### Passo 3: Etapa Operacional
-Passo 3 (Auditoria de Portabilidade, JSDoc e Testes): Confirmar ausência de caminhos pessoais (/home/<user>/), presença de JSDoc nos exports públicos e cobertura de testes positivos/negativos em node:test.
+### Passo 3: Auditoria de Portabilidade, JSDoc e Testes
+Confirmar ausência de caminhos pessoais (/home/<user>/), presença de JSDoc nos exports públicos e cobertura de testes positivos/negativos em node:test.
 
-### Passo 4: Etapa Operacional
-Passo 4 (Emissão de Parecer): Classificar achados em Problema Confirmado, Risco Demonstrável, Possível Melhoria ou Preferência Estilística com Arquivo#Linha, Evidência, Impacto e Recomendação, finalizando com veredito inequívoco.
+### Passo 4: Emissão de Parecer
+Classificar achados em Problema Confirmado, Risco Demonstrável, Possível Melhoria ou Preferência Estilística com Arquivo#Linha, Evidência, Impacto e Recomendação, finalizando com veredito inequívoco.
 
 ---
 

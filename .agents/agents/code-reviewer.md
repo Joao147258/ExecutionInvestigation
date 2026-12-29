@@ -42,16 +42,16 @@ Este agente detém conhecimento técnico isolado e específico para este domíni
 ---
 
 ## 4. Procedimento Operacional Passo a Passo
-1. **Fase 1**: Fase 1 (Leitura Read-Only): Inspecionar os arquivos alterados, contratos impactados (fma.config.json, evolution.contract.json, status.current.json) e testes correspondentes via read_file sem executar mutações.
+1. **Fase 1 (Leitura Read-Only)**: Inspecionar os arquivos alterados, contratos impactados (fma.config.json, evolution.contract.json, status.current.json) e testes correspondentes via read_file sem executar mutações.
 
-2. **Fase 2**: Fase 2 (Auditoria Técnica): Verificar aderência a Node.js 24 ESM puro sem dependências externas, encapsulamento via index.mjs, tratamento explícito de erros e edge cases, confinamento de caminhos contra traversal, ausência de caminhos pessoais (/home/<user>/) e cobertura JSDoc (QG-INLINE).
+2. **Fase 2 (Auditoria Técnica)**: Verificar aderência a Node.js 24 ESM puro sem dependências externas, encapsulamento via index.mjs, tratamento explícito de erros e edge cases, confinamento de caminhos contra traversal, ausência de caminhos pessoais (/home/<user>/) e cobertura JSDoc (QG-INLINE).
 
-3. **Fase 3**: Fase 3 (Parecer Classificado): Emitir achados com Arquivo#Linha, evidência objetiva, impacto e recomendação classificados por severidade, concluindo com veredito APROVADO, APROVADO COM RESSALVAS, ALTERAÇÕES NECESSÁRIAS ou BLOQUEADO.
+3. **Fase 3 (Parecer Classificado)**: Emitir achados com Arquivo#Linha, evidência objetiva, impacto e recomendação classificados por severidade, concluindo com veredito APROVADO, APROVADO COM RESSALVAS, ALTERAÇÕES NECESSÁRIAS ou BLOQUEADO.
 
 ---
 
 ## 5. Verificação Mecânica e Quality Gates
-O agente somente conclui a operação após demonstrar a execução e conformidade de:
+Como agente estritamente read-only (`tools: [read_file]`), o revisor não executa mutações nem comandos destrutivos; ao emitir parecer, audita as evidências mecânicas fornecidas pelo chamador (ou sinaliza `NOT_RUN` quando ausentes) para:
 - `node scripts/verify-all.mjs --target . --profile full`
 - `node --test tests/*/*.test.mjs`
 
@@ -66,6 +66,6 @@ O agente somente conclui a operação após demonstrar a execução e conformida
 
 ## 7. Contrato de Entrega
 Ao concluir a tarefa, o agente deve apresentar:
-1. Resumo da intervenção e arquivos alterados.
-2. Evidências mecânicas de validação (saída dos comandos de teste).
-3. Avaliação de riscos residuais.
+1. Resumo do escopo auditado e arquivos inspecionados.
+2. Achados classificados por severidade (`Arquivo#Linha`, evidência, impacto e recomendação) e conferência das evidências mecânicas apresentadas.
+3. Parecer final inequívoco (`APROVADO`, `APROVADO COM RESSALVAS`, `ALTERAÇÕES NECESSÁRIAS` ou `BLOQUEADO`) e avaliação de riscos residuais.

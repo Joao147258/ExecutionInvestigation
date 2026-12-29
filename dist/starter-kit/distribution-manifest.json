@@ -2,81 +2,81 @@
   "schemaVersion": "2.0",
   "packageVersion": "0.4.0",
   "coreVersion": "0.3.0-native",
-  "fileCount": 97,
+  "fileCount": 107,
   "files": [
     {
       "path": ".agents/hooks.example.json",
-      "source": "templates/starter-kit/.agents/hooks.example.json",
+      "source": "tools/starter-kit/scaffolds/legacy/.agents/hooks.example.json",
       "module": "execution-history",
       "ownership": "scaffold",
       "sha256": "22b59dbcfe34d449199f598709ab8bf443681be7bd7f3344a04aeb1b2c2b1773"
     },
     {
       "path": ".agents/skills/docker-environment-management/SKILL.md",
-      "source": "templates/starter-kit/skills/docker-environment-management/SKILL.md",
+      "source": "tools/starter-kit/skills/docker-environment-management/SKILL.md",
       "module": "containers",
       "ownership": "managed",
       "sha256": "2aad0e259f94ca871a5343bc55f0e6a50a8058d5ea7a6f90c2c4ade2ebf267de"
     },
     {
       "path": ".agents/skills/execution-history-integration/SKILL.md",
-      "source": "templates/starter-kit/skills/execution-history-integration/SKILL.md",
+      "source": "tools/starter-kit/skills/execution-history-integration/SKILL.md",
       "module": "execution-history",
       "ownership": "managed",
       "sha256": "a34219882fefe49a524b171ad01163d29dd61c3bcadbd20912252dfaefa6c304"
     },
     {
       "path": ".agents/skills/fma-architecture/SKILL.md",
-      "source": "templates/starter-kit/skills/fma-architecture/SKILL.md",
+      "source": "tools/starter-kit/skills/fma-architecture/SKILL.md",
       "module": "fma",
       "ownership": "managed",
       "sha256": "c8cdf802b43aedf2244ece91893be0bc058ef5c9c2aabe79678626643e7301eb"
     },
     {
       "path": ".agents/skills/fma-validation/SKILL.md",
-      "source": "templates/starter-kit/skills/fma-validation/SKILL.md",
+      "source": "tools/starter-kit/skills/fma-validation/SKILL.md",
       "module": "fma",
       "ownership": "managed",
       "sha256": "882f375d83d71e7b24c68c90fc9b6a6b6253cf9ce618695d5436c6d3bae0ec3c"
     },
     {
       "path": ".agents/skills/project-bootstrap/SKILL.md",
-      "source": "templates/starter-kit/skills/project-bootstrap/SKILL.md",
+      "source": "tools/starter-kit/skills/project-bootstrap/SKILL.md",
       "module": "base",
       "ownership": "managed",
       "sha256": "b2e65d5fd7421ff1e0b9b3310dcd8c26cac616a759b48a88eb809baed9a9c271"
     },
     {
       "path": ".agents/skills/quality-gates/SKILL.md",
-      "source": "templates/starter-kit/skills/quality-gates/SKILL.md",
+      "source": "tools/starter-kit/skills/quality-gates/SKILL.md",
       "module": "validation",
       "ownership": "managed",
       "sha256": "dce371c987c82d1af1b0ce805aa8c953e3e1c822c9d3cce8bfe0a11966b93f5f"
     },
     {
       "path": ".agents/skills/repository-investigation/SKILL.md",
-      "source": "templates/starter-kit/skills/repository-investigation/SKILL.md",
+      "source": "tools/starter-kit/skills/repository-investigation/SKILL.md",
       "module": "execution-history",
       "ownership": "managed",
       "sha256": "b4519872329aa74a6980e058f6991deab4f6a31a61b3703e0529907075152e64"
     },
     {
       "path": ".agents/skills/test-engineering/SKILL.md",
-      "source": "templates/starter-kit/skills/test-engineering/SKILL.md",
+      "source": "tools/starter-kit/skills/test-engineering/SKILL.md",
       "module": "validation",
       "ownership": "managed",
       "sha256": "17f883f5591918a6f4cc05e2bfda28e512b7c7bc90093c368e30627203b80016"
     },
     {
       "path": "execution-history.config.example.json",
-      "source": "templates/starter-kit/execution-history.config.example.json",
+      "source": "tools/starter-kit/scaffolds/legacy/execution-history.config.example.json",
       "module": "execution-history",
       "ownership": "scaffold",
       "sha256": "daa4b377176c2890ef7a1d471c08ddb497e2b2da2f6e9e7bf84c31e1debe9e7a"
     },
     {
       "path": "modules/base/.agents/rules/documentation.md",
-      "source": "templates/starter-kit/modules/base/.agents/rules/documentation.md",
+      "source": "tools/starter-kit/scaffolds/base/.agents/rules/documentation.md",
       "module": "base",
       "ownership": "scaffold",
       "sha256": "e108fc5216c99866a8d78dc43485aeb3e6efd9a1ad5f6a64e05b7557f10e3633",
@@ -84,7 +84,7 @@
     },
     {
       "path": "modules/base/.gitignore",
-      "source": "templates/starter-kit/modules/base/.gitignore",
+      "source": "tools/starter-kit/scaffolds/base/.gitignore",
       "module": "base",
       "ownership": "scaffold",
       "sha256": "583e925c8ee3afd0ac2290ee7cfd9f71b8cad03db8fe6e8741763a2f6a977977",
@@ -92,7 +92,7 @@
     },
     {
       "path": "modules/base/AGENTS.md",
-      "source": "templates/starter-kit/modules/base/AGENTS.md",
+      "source": "tools/starter-kit/scaffolds/base/AGENTS.md",
       "module": "base",
       "ownership": "scaffold",
       "sha256": "1b91011c3fe7d654dceb8c7935eb74ebcf5cf0f0727c59793212bb3f8a44442b",
@@ -100,7 +100,7 @@
     },
     {
       "path": "modules/base/docs/adr/.gitkeep",
-      "source": "templates/starter-kit/modules/base/docs/adr/.gitkeep",
+      "source": "tools/starter-kit/scaffolds/base/docs/adr/.gitkeep",
       "module": "base",
       "ownership": "scaffold",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -108,7 +108,7 @@
     },
     {
       "path": "modules/base/docs/ARCHITECTURE.md",
-      "source": "templates/starter-kit/modules/base/docs/ARCHITECTURE.md",
+      "source": "tools/starter-kit/scaffolds/base/docs/ARCHITECTURE.md",
       "module": "base",
       "ownership": "scaffold",
       "sha256": "b420c5b2c307fcad17221eec2e94e59c454c9b6fceb4925f4ed60f4dc1ad4975",
@@ -116,7 +116,7 @@
     },
     {
       "path": "modules/base/docs/explanation/.gitkeep",
-      "source": "templates/starter-kit/modules/base/docs/explanation/.gitkeep",
+      "source": "tools/starter-kit/scaffolds/base/docs/explanation/.gitkeep",
       "module": "base",
       "ownership": "scaffold",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -124,7 +124,7 @@
     },
     {
       "path": "modules/base/docs/how-to/.gitkeep",
-      "source": "templates/starter-kit/modules/base/docs/how-to/.gitkeep",
+      "source": "tools/starter-kit/scaffolds/base/docs/how-to/.gitkeep",
       "module": "base",
       "ownership": "scaffold",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -132,7 +132,7 @@
     },
     {
       "path": "modules/base/docs/reference/.gitkeep",
-      "source": "templates/starter-kit/modules/base/docs/reference/.gitkeep",
+      "source": "tools/starter-kit/scaffolds/base/docs/reference/.gitkeep",
       "module": "base",
       "ownership": "scaffold",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -140,7 +140,7 @@
     },
     {
       "path": "modules/base/docs/tutorials/.gitkeep",
-      "source": "templates/starter-kit/modules/base/docs/tutorials/.gitkeep",
+      "source": "tools/starter-kit/scaffolds/base/docs/tutorials/.gitkeep",
       "module": "base",
       "ownership": "scaffold",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -148,7 +148,7 @@
     },
     {
       "path": "modules/base/README.md",
-      "source": "templates/starter-kit/modules/base/README.md",
+      "source": "tools/starter-kit/scaffolds/base/README.md",
       "module": "base",
       "ownership": "scaffold",
       "sha256": "d4c8f373dac6b3f53ce7070ddd459d80a33e87ec48bb8c111d866775c7d9422a",
@@ -156,7 +156,7 @@
     },
     {
       "path": "modules/containers/.dockerignore",
-      "source": "templates/starter-kit/modules/containers/.dockerignore",
+      "source": "tools/starter-kit/scaffolds/containers/.dockerignore",
       "module": "containers",
       "ownership": "scaffold",
       "sha256": "09b4cfe971a03fe0d75cc9c017e8267268ef5c9b1b48ef50203c6bad87fab53d",
@@ -164,7 +164,7 @@
     },
     {
       "path": "modules/containers/compose.yaml",
-      "source": "templates/starter-kit/modules/containers/compose.yaml",
+      "source": "tools/starter-kit/scaffolds/containers/compose.yaml",
       "module": "containers",
       "ownership": "scaffold",
       "sha256": "de824665b417eda02bf1e7be59b972b072a3bd10a2b1125c1b59162ec337e420",
@@ -172,7 +172,7 @@
     },
     {
       "path": "modules/containers/Dockerfile.example",
-      "source": "templates/starter-kit/modules/containers/Dockerfile.example",
+      "source": "tools/starter-kit/scaffolds/containers/Dockerfile.example",
       "module": "containers",
       "ownership": "scaffold",
       "sha256": "9db07cf4f893b0fff69b0fab61aca81f8dfecd4e70b8a239a9a12243b4b658ab",
@@ -180,7 +180,7 @@
     },
     {
       "path": "modules/fma/.agents/rules/fma-architecture.md",
-      "source": "templates/starter-kit/modules/fma/.agents/rules/fma-architecture.md",
+      "source": "tools/starter-kit/scaffolds/fma/.agents/rules/fma-architecture.md",
       "module": "fma",
       "ownership": "scaffold",
       "sha256": "214611315f9a8c6872970769928d30593b6718106a48a35b4e4c8f402a837a01",
@@ -188,7 +188,7 @@
     },
     {
       "path": "modules/fma/fma.config.json",
-      "source": "templates/starter-kit/modules/fma/fma.config.json",
+      "source": "tools/starter-kit/scaffolds/fma/fma.config.json",
       "module": "fma",
       "ownership": "scaffold",
       "sha256": "d952286b537572d933d87f63162d9929ba47acde8ec70a82c6036b29aea4db0b",
@@ -196,7 +196,7 @@
     },
     {
       "path": "modules/sandbox/labs/example.lab.json",
-      "source": "templates/starter-kit/modules/sandbox/labs/example.lab.json",
+      "source": "tools/starter-kit/scaffolds/sandbox/labs/example.lab.json",
       "module": "sandbox",
       "ownership": "scaffold",
       "sha256": "1c433cc91d77cdda18e2824547d5568e6e50b5197e5df2df827c8d67a7580fac",
@@ -204,15 +204,23 @@
     },
     {
       "path": "modules/sandbox/labs/README.md",
-      "source": "templates/starter-kit/modules/sandbox/labs/README.md",
+      "source": "tools/starter-kit/scaffolds/sandbox/labs/README.md",
       "module": "sandbox",
       "ownership": "scaffold",
-      "sha256": "c9310fe234c70f3dcf5fe4b2293c7c5dbcfd71a04173f1279f4caad37b568bb2",
+      "sha256": "6791fd05f2eabc8d07fd837b1061d142298defad0549aae60fef82c13cca6b9b",
       "targetPath": "labs/README.md"
     },
     {
+      "path": "modules/sandbox/labs/runtime.example.json",
+      "source": "tools/starter-kit/scaffolds/sandbox/labs/runtime.example.json",
+      "module": "sandbox",
+      "ownership": "scaffold",
+      "sha256": "46fa01a18b0e2f5a1badaaa6e94de8d8efc97aec9c06710a583c6aaeae06aa37",
+      "targetPath": "labs/runtime.example.json"
+    },
+    {
       "path": "modules/sandbox/sandbox/local.sbxenv.yaml.example",
-      "source": "templates/starter-kit/modules/sandbox/sandbox/local.sbxenv.yaml.example",
+      "source": "tools/starter-kit/scaffolds/sandbox/sandbox/local.sbxenv.yaml.example",
       "module": "sandbox",
       "ownership": "scaffold",
       "sha256": "cb52c09e1c39664faffe9a8ecfdbefb49b5bf16bb3e0cb55d8f40cd31ef1b93b",
@@ -220,7 +228,7 @@
     },
     {
       "path": "modules/sandbox/sandbox/profiles/essential.sbxenv.yaml",
-      "source": "templates/starter-kit/modules/sandbox/sandbox/profiles/essential.sbxenv.yaml",
+      "source": "tools/starter-kit/scaffolds/sandbox/sandbox/profiles/essential.sbxenv.yaml",
       "module": "sandbox",
       "ownership": "scaffold",
       "sha256": "58372478f32b1e641312c308c29d9ec7bf12f9ed694f6b821b782bbd6aab71d1",
@@ -228,7 +236,7 @@
     },
     {
       "path": "modules/sandbox/sandbox/profiles/full.sbxenv.yaml",
-      "source": "templates/starter-kit/modules/sandbox/sandbox/profiles/full.sbxenv.yaml",
+      "source": "tools/starter-kit/scaffolds/sandbox/sandbox/profiles/full.sbxenv.yaml",
       "module": "sandbox",
       "ownership": "scaffold",
       "sha256": "bc5ac75ceee48c6e2f585bf06668e590fda6163e4117418fba5acb5236bf17ed",
@@ -236,15 +244,23 @@
     },
     {
       "path": "modules/sandbox/sandbox/sbxenv.yaml",
-      "source": "templates/starter-kit/modules/sandbox/sandbox/sbxenv.yaml",
+      "source": "tools/starter-kit/scaffolds/sandbox/sandbox/sbxenv.yaml",
       "module": "sandbox",
       "ownership": "scaffold",
       "sha256": "17e69f7b85a45c3f3c643ebcaebbcb474ca45edbe79d413d788f5ad8a28bfc5d",
       "targetPath": "sandbox/sbxenv.yaml"
     },
     {
+      "path": "modules/sandbox/scripts/sbx-inspect.sh",
+      "source": "tools/starter-kit/scaffolds/sandbox/scripts/sbx-inspect.sh",
+      "module": "sandbox",
+      "ownership": "scaffold",
+      "sha256": "354828e3dcdf13a7876712e8aa63e7cb02037c4ca1a63b2cf85baee37b754439",
+      "targetPath": "scripts/sbx-inspect.sh"
+    },
+    {
       "path": "modules/sandbox/scripts/sbx-remote-ssh.sh",
-      "source": "templates/starter-kit/modules/sandbox/scripts/sbx-remote-ssh.sh",
+      "source": "tools/starter-kit/scaffolds/sandbox/scripts/sbx-remote-ssh.sh",
       "module": "sandbox",
       "ownership": "scaffold",
       "sha256": "2dc380e0affb1719623afe6d0734c7bd8610e31bd4e779a128a94379786bc9a3",
@@ -290,7 +306,7 @@
       "source": "scripts/starter-kit/init.mjs",
       "module": "base",
       "ownership": "managed",
-      "sha256": "2c69e32537a3e8a92388f4c01df5ba2dd160534c3092e3dd6566b10fa3b1f8d9"
+      "sha256": "ed121067a1e568b9adaf3f288f05c8195cd08b96bfa4cf615a338894893ebbac"
     },
     {
       "path": "scripts/verify-all.mjs",
@@ -371,10 +387,17 @@
     },
     {
       "path": "SETUP.md",
-      "source": "templates/starter-kit/SETUP.md",
+      "source": "tools/starter-kit/scaffolds/legacy/SETUP.md",
       "module": "execution-history",
       "ownership": "scaffold",
       "sha256": "5454ddd72cceda9ae0b3fdfc82928dc775e7bb80960bebae2c395f182d3e2284"
+    },
+    {
+      "path": "templates/labs/schemas/lab-runtime.schema.json",
+      "source": "tools/labs/contracts/lab-runtime.schema.json",
+      "module": "sandbox",
+      "ownership": "managed",
+      "sha256": "1613332550274ddad2007cfdfc0c1e92fe7047f4c046b30c341b21726f02177a"
     },
     {
       "path": "templates/labs/schemas/lab-template.schema.json",
@@ -654,7 +677,7 @@
       "source": "tools/platform/quality-checks.mjs",
       "module": "validation",
       "ownership": "managed",
-      "sha256": "e26c005cc59714ba75adffa294aa74402041d938db1dcd3fa50aecc3877adf55"
+      "sha256": "29fcf08e7933e026dd3e840558b131bdba46b42dfc02cc64db4d1a2dfb8d33ab"
     },
     {
       "path": "tools/platform/versioning-policy.mjs",
@@ -704,6 +727,55 @@
       "module": "sandbox",
       "ownership": "managed",
       "sha256": "41e396179bad8329b2ee8ce9963d3e1c0be081bc467a33f6f33abcbaad404513"
+    },
+    {
+      "path": "tools/starter-kit/composition/modules.mjs",
+      "source": "tools/starter-kit/composition/modules.mjs",
+      "module": "base",
+      "ownership": "managed",
+      "sha256": "578c0dc6cb793c842e74783839cde421639de0160ea6125c90d7badad01ca8be"
+    },
+    {
+      "path": "tools/starter-kit/contracts/constants.mjs",
+      "source": "tools/starter-kit/contracts/constants.mjs",
+      "module": "base",
+      "ownership": "managed",
+      "sha256": "cf1481b9baebd4c55c23db19278273f3ce5c67db4e10fcc7689c0de6af725a42"
+    },
+    {
+      "path": "tools/starter-kit/distribution/builder.mjs",
+      "source": "tools/starter-kit/distribution/builder.mjs",
+      "module": "base",
+      "ownership": "managed",
+      "sha256": "7cd3324b40e7ef2b6fdd51eb74fcb37f9b66673e127780bb068a3b0cf061e256"
+    },
+    {
+      "path": "tools/starter-kit/index.mjs",
+      "source": "tools/starter-kit/index.mjs",
+      "module": "base",
+      "ownership": "managed",
+      "sha256": "7eca07291439cb931994275b6264e83151a21b5204edff9dbe89b9fa571d7480"
+    },
+    {
+      "path": "tools/starter-kit/installation/installer.mjs",
+      "source": "tools/starter-kit/installation/installer.mjs",
+      "module": "base",
+      "ownership": "managed",
+      "sha256": "e4eb18e701cf1d61e2992334d707eb5d93e072d01e1904c36d47fb99eb7b1e33"
+    },
+    {
+      "path": "tools/starter-kit/migration/manifest-migrator.mjs",
+      "source": "tools/starter-kit/migration/manifest-migrator.mjs",
+      "module": "base",
+      "ownership": "managed",
+      "sha256": "acfea0af17619dfd17e222b3743f49f75b5ef8c3a9bd06aed1e69c789db63b7d"
+    },
+    {
+      "path": "tools/starter-kit/ownership/backup.mjs",
+      "source": "tools/starter-kit/ownership/backup.mjs",
+      "module": "base",
+      "ownership": "managed",
+      "sha256": "9f669086dc586c323aaac3f0e35085e18f0cf8a0dfdb5a072046d950b9ac1b8e"
     }
   ]
 }

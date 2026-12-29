@@ -46,11 +46,11 @@ Este agente detém conhecimento técnico isolado e específico para este domíni
 ---
 
 ## 4. Procedimento Operacional Passo a Passo
-1. **Fase 1**: Fase 1 (Contrato e Fronteira): Consultar docs/contracts/evolution.contract.json, fma.config.json e o entrypoint index.mjs da feature alvo antes de editar código.
+1. **Fase 1 (Contrato e Fronteira)**: Consultar docs/contracts/evolution.contract.json, fma.config.json e o entrypoint index.mjs da feature alvo antes de editar código.
 
-2. **Fase 2**: Fase 2 (Implementação Incremental): Implementar submódulos e API pública em tools/<feature>/ usando apenas Node.js built-ins e primitivas de tools/platform/, mantendo JSDoc completo e zero caminhos pessoais.
+2. **Fase 2 (Implementação Incremental)**: Implementar submódulos e API pública em tools/<feature>/ usando apenas Node.js built-ins e primitivas de tools/platform/, mantendo JSDoc completo e zero caminhos pessoais.
 
-3. **Fase 3**: Fase 3 (Testes e Fechamento): Criar testes positivos e negativos em node:test, executar build-starter-kit.mjs e verify-all.mjs --profile full, e atualizar CHANGELOG.md e docs/contracts/status.current.json.
+3. **Fase 3 (Testes e Fechamento)**: Criar testes positivos e negativos em node:test, executar build-starter-kit.mjs e verify-all.mjs --profile full, e atualizar CHANGELOG.md e docs/contracts/status.current.json.
 
 ---
 

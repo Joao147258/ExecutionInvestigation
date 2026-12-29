@@ -24,19 +24,19 @@
     }
   },
   "summary": {
-    "implementedToolsFeatures": 9,
-    "plannedToolsFeatures": 3,
+    "implementedToolsFeatures": 10,
+    "plannedToolsFeatures": 2,
     "implementedIntegrations": 2,
     "plannedIntegrations": 1,
     "cliEntrypoints": 3,
     "scriptsCount": 30,
-    "starterKitFiles": 97,
+    "starterKitFiles": 107,
     "activeQualityGates": 19,
     "passingQualityGates": 19,
-    "testFilesCount": 37,
-    "totalTests": 170,
-    "passingTests": 170,
-    "completedDeliveriesCount": 12
+    "testFilesCount": 38,
+    "totalTests": 173,
+    "passingTests": 173,
+    "completedDeliveriesCount": 13
   },
   "waves": [
     {
@@ -56,9 +56,9 @@
     {
       "id": "wave-2",
       "declaredStatus": "planned",
-      "observedStatus": "NOT_STARTED",
-      "verifiedStatus": "NOT_VERIFIED",
-      "summary": "tools/starter-kit/ formalization and bin->scripts decoupling not started."
+      "observedStatus": "COMPLETED",
+      "verifiedStatus": "VERIFIED",
+      "summary": "All Wave 2 deliverables (W2-D1..W2-D4) completed and verified: tools/starter-kit/ formalized as FMA feature, templates/starter-kit/ migrated to tools/starter-kit/{scaffolds,skills}/ and root templates/ removed, bin/dev-base.mjs decoupled from scripts/starter-kit/init.mjs, build/init scripts reduced to thin wrappers, and stack-neutral runtime bootstrap & Host->SBX inspection packaged in Starter Kit sandbox module."
     },
     {
       "id": "wave-3",
@@ -241,6 +241,12 @@
       "area": "tools/sandbox + tools/labs + tools/tree-project",
       "title": "Wave 1 — Sandbox/Labs Consolidation, TreeProject TP-04..TP-06, Runtime Bootstrap & Host->SBX Inspect",
       "summary": "Completed W1-D1..W1-D5: consolidated sandbox/ and lab/docker-sandbox/ into tools/sandbox/, migrated templates/labs/ into tools/labs/{contracts,templates}, added TreeProject snapshots/diff/query/planned-projection (TP-04..TP-06), implemented proxy-safe declarative SBX runtime bootstrap (W1-D4), and added unilateral read-only Host->SBX inspection (W1-D5)."
+    },
+    {
+      "id": "DEL-13",
+      "area": "tools/starter-kit + bin/dev-base.mjs + scripts/",
+      "title": "Wave 2 — Starter Kit Formalization, Root templates/ Removal & bin->scripts Decoupling",
+      "summary": "Completed W2-D1..W2-D4: formalized tools/starter-kit/ (contracts, composition, distribution, installation, migration, ownership, scaffolds, skills, index.mjs), registered in fma.config.json, removed root templates/, decoupled bin/dev-base.mjs from scripts/starter-kit/init.mjs, reduced build-starter-kit.mjs and init.mjs to thin wrappers, and packaged stack-neutral runtime bootstrap and Host->SBX inspection in Starter Kit sandbox module."
     }
   ],
   "migrations": [
@@ -266,7 +272,7 @@
       "from": "templates/starter-kit/",
       "to": "tools/starter-kit/{scaffolds,skills}/",
       "wave": "wave-2",
-      "observedStatus": "NOT_STARTED"
+      "observedStatus": "COMPLETED"
     }
   ],
   "invariants": {
@@ -275,13 +281,13 @@
       "evidenceId": "EV-HOST-VERIFY-FULL"
     },
     "entrypointsMustNotImportFrom": {
-      "status": "FAIL",
-      "detail": "bin/dev-base.mjs:15 still imports ../scripts/starter-kit/init.mjs (tracked for wave-2)",
+      "status": "PASS",
+      "detail": "bin/dev-base.mjs decoupled from scripts/starter-kit/init.mjs via tools/starter-kit/index.mjs; zero bin/ -> scripts/ imports.",
       "evidenceId": "EV-HOST-VERIFY-FULL"
     },
     "featurePublicBoundary": {
       "status": "PASS",
-      "detail": "All 10 features declared in fma.config.json expose index.mjs",
+      "detail": "All 11 features declared in fma.config.json expose index.mjs",
       "evidenceId": "EV-HOST-VERIFY-FULL"
     },
     "zeroCircularDependencies": {
@@ -335,8 +341,8 @@
       "id": "AC-05",
       "validator": "QG-ARCH + QG-CONS + QG-INT",
       "validatorStatus": "existing",
-      "status": "FAIL",
-      "detail": "CLIs run independently, but bin/dev-base.mjs still imports scripts/starter-kit/init.mjs until wave-2."
+      "status": "PASS",
+      "detail": "CLIs run independently and bin/dev-base.mjs imports tools/starter-kit/index.mjs with zero bin/ -> scripts/ imports."
     },
     {
       "id": "AC-06",
@@ -398,8 +404,8 @@
       "id": "AC-14",
       "validator": "root-topology-check (W4-D2)",
       "validatorStatus": "planned",
-      "status": "FAIL",
-      "detail": "Root dirs sandbox/ and lab/ removed in wave-1; only templates/ remains until wave-2."
+      "status": "PASS",
+      "detail": "Root dirs sandbox/, lab/, and templates/ removed in waves 1-2."
     },
     {
       "id": "AC-15",
@@ -493,8 +499,8 @@
     },
     "nodeTestSuiteHost": {
       "status": "PASS",
-      "total": 170,
-      "passed": 170,
+      "total": 173,
+      "passed": 173,
       "failed": 0,
       "skipped": 0
     },
