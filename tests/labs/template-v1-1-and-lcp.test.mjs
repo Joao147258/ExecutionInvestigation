@@ -30,11 +30,11 @@ import { createMockSbxBackend } from '../../tools/sandbox/index.mjs';
 const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
 
 test('Template v1.1 single-repo-development é válido e preserva compatibilidade com v1.0', () => {
-  const v11 = loadLabTemplate(path.join(REPO_ROOT, 'templates/labs/definitions/single-repo-development.lab.json'));
+  const v11 = loadLabTemplate(path.join(REPO_ROOT, 'tools/labs/templates/single-repo-development/single-repo-development.lab.json'));
   assert.equal(v11.ok, true);
   assert.equal(v11.template.schemaVersion, '1.1');
 
-  const v10 = loadLabTemplate(path.join(REPO_ROOT, 'templates/labs/definitions/multi-project-merge.lab.json'));
+  const v10 = loadLabTemplate(path.join(REPO_ROOT, 'tools/labs/templates/multi-project-merge/multi-project-merge.lab.json'));
   assert.equal(v10.ok, true);
   assert.equal(v10.template.schemaVersion, '1.0');
 
@@ -47,7 +47,7 @@ test('Template v1.1 single-repo-development é válido e preserva compatibilidad
 });
 
 test('Validação em 3 estados + interpolação tipada de arrays e resourceOverrides em memória', () => {
-  const v11 = loadLabTemplate(path.join(REPO_ROOT, 'templates/labs/definitions/single-repo-development.lab.json')).template;
+  const v11 = loadLabTemplate(path.join(REPO_ROOT, 'tools/labs/templates/single-repo-development/single-repo-development.lab.json')).template;
 
   const privSpec = {
     template: 'single-repo-development',

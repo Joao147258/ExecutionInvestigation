@@ -19,4 +19,19 @@ export {
   PRIVATE_EXCLUDED_FILES,
 } from './discovery/exclusions.mjs';
 export { scanProjectTree } from './discovery/scanner.mjs';
-export { formatTreeJson, formatTreeMarkdown, formatTreeText } from './exporters/formatters.mjs';
+export { diffTreeSnapshots } from './diff/differ.mjs';
+export {
+  formatTreeDiffMarkdown,
+  formatTreeDiffText,
+  formatTreeJson,
+  formatTreeMarkdown,
+  formatTreeText,
+} from './exporters/formatters.mjs';
+export { projectPlannedTree, queryProjectTree } from './query/querier.mjs';
+export {
+  createTreeSnapshot,
+  listTreeSnapshots,
+  loadTreeSnapshot,
+  saveTreeSnapshot,
+  SNAPSHOT_SCHEMA_VERSION,
+} from './snapshots/store.mjs';

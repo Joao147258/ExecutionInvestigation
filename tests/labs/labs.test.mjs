@@ -86,7 +86,7 @@ test('resolveLabPaths follows CLI -> env -> privateConfig -> XDG precedence and 
     assert.equal(resolved.agyBin, path.join(base, 'env-agy'));
     assert.equal(resolved.stateDir, path.join(base, 'xdg-state', 'dev-base', 'labs'));
 
-    const loaded = loadLabTemplate(path.join(REPO_ROOT, 'templates/labs/definitions/multi-project-merge.lab.json'));
+    const loaded = loadLabTemplate(path.join(REPO_ROOT, 'tools/labs/templates/multi-project-merge/multi-project-merge.lab.json'));
     const manifest = buildEffectiveManifest({
       publicTemplate: loaded.template,
       privateParams: {
@@ -289,4 +289,77 @@ test('dev-base.mjs lab templates and lab doctor run cleanly without creating rea
     { cwd: REPO_ROOT, encoding: 'utf8' },
   );
   assert.equal(createNoConfirm.status, 2);
+});
+
+test('planGitProvisioning with bundlePath cleans bundle and sanitizes origin remote', () => {
+  const withRemote = planGitProvisioning({
+    repositories: [
+      {
+        id: 'primary',
+        role: 'primary',
+        source: '/host/private/repo',
+        bundlePath: '/tmp/lab-repo-primary.bundle',
+        remoteUrl: 'git@github.com:org/repo.git',
+        ref: 'main',
+        destSubdir: 'primary',
+      },
+    ],
+  });
+  assert.equal(withRemote.steps[0].argv[4], '/tmp/lab-repo-primary.bundle');
+  assert.deepEqual(withRemote.steps[1].argv, ['rm', '-f', '/tmp/lab-repo-primary.bundle']);
+  assert.deepEqual(withRemote.steps[2].argv, ['git', '-C', '/workspace/repos/primary', 'remote', 'set-url', 'origin', 'git@github.com:org/repo.git']);
+
+  const offline = planGitProvisioning({
+    repositories: [
+      {
+        id: 'primary',
+        role: 'primary',
+        source: '/host/private/repo',
+        bundlePath: '/tmp/lab-repo-primary.bundle',
+        ref: 'main',
+        destSubdir: 'primary',
+      },
+    ],
+  });
+  assert.deepEqual(offline.steps[2].argv, ['git', '-C', '/workspace/repos/primary', 'remote', 'remove', 'origin']);
+});
+
+test('createLab enforces zero host-repo mount by default (allowHostRepoMount=false)', () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'ie-lab-nomount-'));
+  try {
+    const fakeRepo = path.join(base, 'local-repo');
+    fs.mkdirSync(fakeRepo, { recursive: true });
+    spawnSync('git', ['init', '-b', 'main'], { cwd: fakeRepo, encoding: 'utf8' });
+    spawnSync('git', ['config', 'user.email', 'test@example.invalid'], { cwd: fakeRepo, encoding: 'utf8' });
+    spawnSync('git', ['config', 'user.name', 'Test'], { cwd: fakeRepo, encoding: 'utf8' });
+    fs.writeFileSync(path.join(fakeRepo, 'README.md'), '# test\n');
+    spawnSync('git', ['add', '.'], { cwd: fakeRepo, encoding: 'utf8' });
+    spawnSync('git', ['commit', '-m', 'init'], { cwd: fakeRepo, encoding: 'utf8' });
+
+    const mock = createMockSbxBackend();
+    const res = createLab({
+      target: REPO_ROOT,
+      template: 'single-repo-development',
+      name: 'isolated-lab',
+      privateParams: {
+        PRIMARY_REPO_SOURCE: fakeRepo,
+        PRIMARY_BASE_REF: 'main',
+        CONFIGURATION_PROFILES: [],
+        COMMANDLOCAL_PROFILES: [],
+        VALIDATION_PROFILE: 'execution-investigation',
+      },
+      backend: mock,
+      cliFlags: {
+        stateDir: path.join(base, 'state'),
+        labStateRoot: path.join(base, 'labs'),
+      },
+    });
+    assert.equal(res.ok, true, JSON.stringify(res));
+    const createCall = mock.calls.find((c) => c.op === 'create');
+    assert.ok(createCall);
+    assert.deepEqual(createCall.spec.readOnlyWorkspaces, []);
+    assert.ok(mock.calls.some((c) => c.op === 'copyFileToSandbox' && c.destPath === '/tmp/lab-repo-primary-core.bundle'));
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true });
+  }
 });

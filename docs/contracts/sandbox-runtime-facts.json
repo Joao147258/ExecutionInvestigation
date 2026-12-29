@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "1.0",
+  "id": "sandbox-runtime-facts",
+  "updatedAt": "2026-12-27",
+  "baseImage": "docker.io/sbx/shell",
+  "os": "Debian GNU/Linux 13 (trixie) — Docker Hardened Images",
+  "networkAndProxy": {
+    "blockedHosts": [
+      "deb.debian.org"
+    ],
+    "blockedReason": "403 Forbidden via sandbox HTTP proxy",
+    "allowedAptRepos": [
+      "http://dhi.io/deb/debian/main"
+    ],
+    "allowedHttpsDownloadHosts": [
+      "nodejs.org",
+      "github.com"
+    ]
+  },
+  "missingInCleanImage": [
+    "node",
+    "npm",
+    "xz",
+    "shellcheck"
+  ],
+  "installerRules": [
+    "Use .tar.gz + tar -xz instead of .tar.xz / tar -xJ unless xz is explicitly installed from an allowed repo.",
+    "Always verify SHA-256 checksums (e.g. SHASUMS256.txt) before extracting downloaded binaries.",
+    "Detect architecture dynamically via uname -m (x86_64 -> x64, aarch64 -> arm64).",
+    "Never depend on apt-get update against deb.debian.org."
+  ],
+  "canonicalSandboxPaths": {
+    "activeReposRoot": "/workspace/repos",
+    "sandboxBin": "/workspace/.sandbox-bin",
+    "antigravityCliHome": "$HOME/.gemini/antigravity-cli",
+    "forbiddenTypos": [
+      "$HOME/.gemini/antigravity"
+    ],
+    "antigravityHistory": "$HOME/.gemini/antigravity-cli/history.jsonl",
+    "antigravityBrain": "$HOME/.gemini/antigravity-cli/brain"
+  },
+  "hostObservability": {
+    "direction": "host -> sbx (read-only)",
+    "preferredCommand": "node bin/dev-base.mjs lab inspect <lab> --json",
+    "fallbackCommands": [
+      "sbx ls",
+      "sbx exec <lab> -- bash -lc '...'"
+    ],
+    "runtimeSpecsDir": "$HOME/.local/state/sandboxes/sandboxes/sandboxd/runtimes"
+  }
+}

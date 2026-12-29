@@ -22,6 +22,7 @@ import {
   evaluateComparability,
   evaluateRequirementsCoverage,
   execInLab,
+  executeRuntimeBootstrap,
   getLabContainers,
   getLabLogs,
   getLabProcesses,
@@ -33,6 +34,7 @@ import {
   loadProjectRequirements,
   openLab,
   planLab,
+  planRuntimeBootstrap,
   removeLab,
   resolveLabPaths,
   startLab,
@@ -42,15 +44,30 @@ import {
 } from '../tools/labs/index.mjs';
 import { getArgValue, getArgValues, writeFileAtomic } from '../tools/platform/index.mjs';
 import { readProjectCatalog, runProjectDoctor, saveProjectCatalog, scanProjectRoots } from '../tools/projects/index.mjs';
-import { formatTreeJson, formatTreeMarkdown, formatTreeText, scanProjectTree } from '../tools/tree-project/index.mjs';
+import {
+  createTreeSnapshot,
+  diffTreeSnapshots,
+  formatTreeDiffMarkdown,
+  formatTreeDiffText,
+  formatTreeJson,
+  formatTreeMarkdown,
+  formatTreeText,
+  listTreeSnapshots,
+  loadTreeSnapshot,
+  queryProjectTree,
+  saveTreeSnapshot,
+  scanProjectTree,
+} from '../tools/tree-project/index.mjs';
 import {
   checkDaemonStatus,
+  createSbxBackend,
   diagnoseSandboxHost,
   formatSandboxDoctorHuman,
   getDaemonLogs,
   listSandboxProfiles,
   planSandbox,
   probeSandboxHost,
+  resolveSbxExecutable,
   verifySandboxConfigs,
 } from '../tools/sandbox/index.mjs';
 
@@ -316,7 +333,17 @@ function main() {
       return;
     }
     if (sub === 'inspect') {
-      emit({ command: 'lab inspect', ...inspectLab({ name, cliFlags }) });
+      const inspectName = name || (rest[0] && !rest[0].startsWith('-') ? rest[0] : undefined);
+      emit({
+        command: 'lab inspect',
+        ...inspectLab({
+          name: inspectName,
+          cliFlags,
+          includeContext: !rest.includes('--no-context'),
+          writeReport: rest.includes('--write-report'),
+          reportDir: getArgValue(rest, '--report-dir'),
+        }),
+      });
       return;
     }
     if (sub === 'start') {
@@ -353,6 +380,33 @@ function main() {
     }
     if (sub === 'verify') {
       emit({ command: 'lab verify', ...verifyLab({ name, target, template, validationProfile }) });
+      return;
+    }
+    if (sub === 'runtime-bootstrap') {
+      const repoDir = getArgValue(rest, '--repo-dir') || target;
+      const runtimeSpecPath = getArgValue(rest, '--runtime-spec');
+      let runtimeSpec = {};
+      if (runtimeSpecPath) {
+        runtimeSpec = JSON.parse(fs.readFileSync(path.resolve(runtimeSpecPath), 'utf8'));
+      } else if (template) {
+        const tplObj = JSON.parse(fs.readFileSync(path.resolve(template), 'utf8'));
+        runtimeSpec = tplObj?.runtime && typeof tplObj.runtime === 'object' ? tplObj.runtime : {};
+      }
+      const autoDetect = rest.includes('--auto-detect') || Boolean(runtimeSpec.autoDetect);
+      const applyMode = rest.includes('--apply');
+      const planRes = planRuntimeBootstrap({ repoDir, autoDetect, runtimeSpec });
+      if (!applyMode || !planRes.ok) {
+        emit({ command: 'lab runtime-bootstrap', ...planRes });
+        return;
+      }
+      if (!name) {
+        emit({ ok: false, status: 'BLOCKED', command: 'lab runtime-bootstrap', errors: ['LAB_NAME_REQUIRED_FOR_APPLY'] });
+        return;
+      }
+      const sbxRes = resolveSbxExecutable({ sbxBin: cliFlags.sbxBin });
+      const backend = createSbxBackend({ sbxBin: sbxRes.executablePath || cliFlags.sbxBin || 'sbx' });
+      const execRes = executeRuntimeBootstrap(backend, name, planRes, { dryRun: false });
+      emit({ command: 'lab runtime-bootstrap', ...execRes });
       return;
     }
     if (sub === 'rm') {
@@ -504,6 +558,119 @@ function main() {
       }
       process.stdout.write(formatted);
       process.exitCode = 0;
+      return;
+    }
+
+    if (sub === 'snapshot') {
+      const storeDir = getArgValue(rest, '--store') || path.join(path.resolve(target), '.local', 'tree-snapshots');
+      const label = getArgValue(rest, '--label');
+      const scanRes = scanProjectTree({
+        target,
+        mode,
+        subpath,
+        maxDepth: depthRaw,
+        includePrivate,
+        includeHashes,
+      });
+      if (!scanRes.ok) {
+        emit({ ...scanRes, command: 'tree snapshot' });
+        return;
+      }
+      const snap = createTreeSnapshot(scanRes, { label });
+      if (!snap.ok) {
+        emit({ ...snap, command: 'tree snapshot' });
+        return;
+      }
+      const saved = saveTreeSnapshot(snap, { storeDir });
+      emit({
+        ...saved,
+        command: 'tree snapshot',
+        structuralHash: snap.structuralHash,
+        label: snap.label,
+        totalNodes: snap.summary?.totalNodes ?? 0,
+      });
+      return;
+    }
+
+    if (sub === 'snapshots') {
+      const storeDir = getArgValue(rest, '--store') || path.join(path.resolve(target), '.local', 'tree-snapshots');
+      emit({ command: 'tree snapshots', ...listTreeSnapshots({ storeDir }) });
+      return;
+    }
+
+    if (sub === 'diff') {
+      const storeDir = getArgValue(rest, '--store') || path.join(path.resolve(target), '.local', 'tree-snapshots');
+      const baseRef = getArgValue(rest, '--base');
+      const targetRef = getArgValue(rest, '--to') || 'latest';
+      const format = (getArgValue(rest, '--format') || 'json').toLowerCase();
+      if (!baseRef) {
+        emit({ ok: false, status: 'BLOCKED', command: 'tree diff', errors: ['MISSING_BASE_SNAPSHOT_REF'] });
+        return;
+      }
+      const baseSnap = loadTreeSnapshot({ storeDir, snapshotIdOrPath: baseRef });
+      if (!baseSnap.ok) {
+        emit({ ...baseSnap, command: 'tree diff' });
+        return;
+      }
+      const targetSnap = loadTreeSnapshot({ storeDir, snapshotIdOrPath: targetRef });
+      if (!targetSnap.ok) {
+        emit({ ...targetSnap, command: 'tree diff' });
+        return;
+      }
+      const diffRes = diffTreeSnapshots(baseSnap, targetSnap);
+      if (format === 'text') {
+        process.stdout.write(formatTreeDiffText(diffRes));
+        process.exitCode = diffRes.ok ? 0 : 2;
+        return;
+      }
+      if (format === 'markdown') {
+        process.stdout.write(formatTreeDiffMarkdown(diffRes));
+        process.exitCode = diffRes.ok ? 0 : 2;
+        return;
+      }
+      emit({ ...diffRes, command: 'tree diff' });
+      return;
+    }
+
+    if (sub === 'query') {
+      const storeDir = getArgValue(rest, '--store') || path.join(path.resolve(target), '.local', 'tree-snapshots');
+      const snapshotRef = getArgValue(rest, '--snapshot');
+      const format = (getArgValue(rest, '--format') || 'json').toLowerCase();
+      const baseData = snapshotRef
+        ? loadTreeSnapshot({ storeDir, snapshotIdOrPath: snapshotRef })
+        : scanProjectTree({
+          target,
+          mode,
+          subpath,
+          maxDepth: depthRaw,
+          includePrivate,
+          includeHashes,
+        });
+      if (!baseData.ok) {
+        emit({ ...baseData, command: 'tree query' });
+        return;
+      }
+      const qRes = queryProjectTree(baseData, {
+        classification: getArgValue(rest, '--classification'),
+        type: getArgValue(rest, '--type'),
+        pathPrefix: getArgValue(rest, '--prefix'),
+        extension: getArgValue(rest, '--ext'),
+        gitStatus: getArgValue(rest, '--git-status'),
+        maxDepth: depthRaw,
+        namePattern: getArgValue(rest, '--name'),
+      });
+      if (format === 'text' || format === 'markdown') {
+        const adapted = {
+          ...qRes,
+          project: baseData.project || { name: path.basename(path.resolve(target)) },
+          scope: baseData.scope || { mode: 'query', subpath: '.' },
+          structuralHash: baseData.structuralHash || 'query',
+        };
+        process.stdout.write(format === 'markdown' ? formatTreeMarkdown(adapted) : formatTreeText(adapted));
+        process.exitCode = qRes.ok ? 0 : 2;
+        return;
+      }
+      emit({ ...qRes, command: 'tree query' });
       return;
     }
 

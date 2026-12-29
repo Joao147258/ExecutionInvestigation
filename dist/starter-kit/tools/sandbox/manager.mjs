@@ -9,7 +9,8 @@ import { safeRealpath } from '../platform/index.mjs';
 import { probeSandboxHost } from './probe.mjs';
 
 /**
- * Descobre `sandbox/sbxenv.yaml` e perfis em `sandbox/profiles/*.sbxenv.yaml`.
+ * Descobre `tools/sandbox/configuration/sbxenv.yaml` e perfis em `tools/sandbox/configuration/profiles/*.sbxenv.yaml`,
+ * com fallback para o layout legado `sandbox/` (usado por projetos consumidores do Starter Kit).
  *
  * @param {{ target: string }} options
  */
@@ -19,8 +20,15 @@ export function listSandboxProfiles({ target }) {
     return { ok: false, status: 'BLOCKED', errors: [`TARGET_NOT_FOUND:${real.status}`], profiles: [] };
   }
   const root = real.real;
-  const baseManifest = path.join(root, 'sandbox', 'sbxenv.yaml');
-  const profilesDir = path.join(root, 'sandbox', 'profiles');
+  const canonicalBase = path.join(root, 'tools', 'sandbox', 'configuration', 'sbxenv.yaml');
+  const legacyBase = path.join(root, 'sandbox', 'sbxenv.yaml');
+  const baseManifest = fs.existsSync(canonicalBase)
+    ? canonicalBase
+    : (fs.existsSync(legacyBase) ? legacyBase : null);
+
+  const canonicalProfilesDir = path.join(root, 'tools', 'sandbox', 'configuration', 'profiles');
+  const legacyProfilesDir = path.join(root, 'sandbox', 'profiles');
+  const profilesDir = fs.existsSync(canonicalProfilesDir) ? canonicalProfilesDir : legacyProfilesDir;
   const profiles = [];
 
   if (fs.existsSync(profilesDir)) {
@@ -37,13 +45,14 @@ export function listSandboxProfiles({ target }) {
     ok: true,
     status: 'PASS',
     target: root,
-    baseManifest: fs.existsSync(baseManifest) ? baseManifest : null,
+    baseManifest,
     profiles,
   };
 }
 
 /**
- * Valida estaticamente todos os manifestos `sbxenv.yaml` de `sandbox/` e `lab/docker-sandbox/`.
+ * Valida estaticamente todos os manifestos `sbxenv.yaml` de `tools/sandbox/configuration/`,
+ * `tools/sandbox/examples/` e, por compatibilidade, `sandbox/` e `lab/docker-sandbox/`.
  *
  * @param {{ target: string }} options
  */
@@ -53,7 +62,7 @@ export function verifySandboxConfigs({ target }) {
     return { ok: false, status: 'BLOCKED', errors: [`TARGET_NOT_FOUND:${real.status}`] };
   }
   const root = real.real;
-  const candidates = [];
+  const candidatesSet = new Set();
 
   const collectYaml = (dir) => {
     if (!fs.existsSync(dir)) return;
@@ -61,12 +70,16 @@ export function verifySandboxConfigs({ target }) {
       const full = path.join(dir, name);
       const st = fs.lstatSync(full);
       if (st.isDirectory()) collectYaml(full);
-      else if (st.isFile() && name.endsWith('sbxenv.yaml')) candidates.push(full);
+      else if (st.isFile() && name.endsWith('sbxenv.yaml')) candidatesSet.add(full);
     }
   };
 
+  collectYaml(path.join(root, 'tools', 'sandbox', 'configuration'));
+  collectYaml(path.join(root, 'tools', 'sandbox', 'examples'));
   collectYaml(path.join(root, 'sandbox'));
   collectYaml(path.join(root, 'lab', 'docker-sandbox'));
+
+  const candidates = [...candidatesSet].sort();
 
   if (candidates.length === 0) {
     return { ok: true, status: 'NOT_APPLICABLE', target: root, checkedFiles: 0, errors: [] };

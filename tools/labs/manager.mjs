@@ -2,6 +2,7 @@
  * @fileoverview Orquestrador principal de laboratórios configuráveis (`tools/labs/manager.mjs`).
  */
 
+import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -16,6 +17,8 @@ import { executeGitProvisioning, planGitProvisioning } from './git-provisioner.m
 import { captureMinimalLcp, verifyLcpRestoration } from './lcp-minimal.mjs';
 import { collectLabObservability } from './observability.mjs';
 import { resolveLabProfiles } from './profile-resolver.mjs';
+import { executeRuntimeBootstrap, planRuntimeBootstrap } from './runtime-bootstrap.mjs';
+import { inspectSandboxContext } from './sandbox-inspector.mjs';
 import { listLabTemplates, loadLabTemplate, validateEffectiveManifest, validatePrivateParams } from './template-validator.mjs';
 import { executeDirectTransfer, prepareSelectiveTransfer } from './transfer.mjs';
 
@@ -67,7 +70,12 @@ function resolveBackend(options = {}) {
 function resolveTemplatePath(target, templateRef) {
   if (!templateRef) return null;
   if (templateRef.endsWith('.json')) return path.resolve(target, templateRef);
-  return path.join(path.resolve(target), 'templates', 'labs', 'definitions', `${templateRef}.lab.json`);
+  const root = path.resolve(target);
+  const canonical = path.join(root, 'tools', 'labs', 'templates', templateRef, `${templateRef}.lab.json`);
+  if (fs.existsSync(canonical)) return canonical;
+  const legacy = path.join(root, 'templates', 'labs', 'definitions', `${templateRef}.lab.json`);
+  if (fs.existsSync(legacy)) return legacy;
+  return canonical;
 }
 
 function safeCheckId(raw) {
@@ -235,14 +243,23 @@ export function planLab({
       ? prepareSelectiveTransfer({ allowlist: transferAllowlist, sourceRoot: resolvedPaths.configDir })
       : { ok: true, status: 'PASS', items: [], blocked: [], errors: [] };
 
+  const runtimePlan = manifest.effective.runtime?.enabled
+    ? planRuntimeBootstrap({
+        repoDir: primaryRepo?.source && fs.existsSync(primaryRepo.source) ? primaryRepo.source : null,
+        runtimeSpec: manifest.effective.runtime,
+        autoDetect: Boolean(manifest.effective.runtime.autoDetect),
+      })
+    : { ok: true, status: 'NOT_APPLICABLE', steps: [], detectedRuntimes: [], dockerfileTemplate: null, proxySafe: true, noDebianApt: true, errors: [] };
+
   const combinedErrors = [
     ...profileRes.errors,
     ...commandLocalsPlan.errors,
     ...(lcpCapture.errors || []),
     ...contextPack.errors,
     ...transferPlan.errors,
+    ...(runtimePlan.errors || []),
   ];
-  const allOk = profileRes.ok && commandLocalsPlan.ok && lcpCapture.ok && contextPack.ok && transferPlan.ok;
+  const allOk = profileRes.ok && commandLocalsPlan.ok && lcpCapture.ok && contextPack.ok && transferPlan.ok && runtimePlan.ok;
 
   const effectiveValidationCommands =
     profileRes.validationCommands.length > 0
@@ -285,11 +302,19 @@ export function planLab({
       blockedCount: transferPlan.blocked.length,
       errors: transferPlan.errors,
     },
+    runtimeBootstrapSummary: {
+      enabled: Boolean(manifest.effective.runtime?.enabled),
+      proxySafe: runtimePlan.proxySafe !== false,
+      noDebianApt: runtimePlan.noDebianApt !== false,
+      stepsCount: (runtimePlan.steps || []).length,
+      detectedRuntimes: runtimePlan.detectedRuntimes || [],
+      dockerfileTemplate: runtimePlan.dockerfileTemplate || null,
+    },
     openableProjects: manifest.effective.openableProjects || [],
     validationCommands: effectiveValidationCommands,
     errors: combinedErrors,
     // Dados completos em memória para execução imediata por createLab (não gravar em disco)
-    _inMemory: { manifest, contextPack, transferPlan, commandLocalsPlan, lcpCapture, repoDirMap },
+    _inMemory: { manifest, contextPack, transferPlan, commandLocalsPlan, lcpCapture, repoDirMap, runtimePlan },
   };
 }
 
@@ -301,7 +326,7 @@ export function createLab(options) {
   if (!plan.ok) return plan;
 
   const backend = resolveBackend(options);
-  const { manifest, contextPack, transferPlan, commandLocalsPlan, lcpCapture, repoDirMap } = plan._inMemory;
+  const { manifest, contextPack, transferPlan, commandLocalsPlan, lcpCapture, repoDirMap, runtimePlan } = plan._inMemory;
   const eff = manifest.effective;
   const agentAdapter = getAgentAdapter(eff.agent.type);
   const stateDir = manifest.resolvedPaths.stateDir;
@@ -348,9 +373,12 @@ export function createLab(options) {
     return { ok: false, status: 'BLOCKED', labId: plan.labId, errors: [`BACKEND_NOT_READY:${diag.operationalState || 'BLOCKED'}`] };
   }
 
-  const readOnlyWorkspaces = (eff.repositories || [])
-    .map((r) => String(r.source || '').trim())
-    .filter((src) => path.isAbsolute(src) && fs.existsSync(src));
+  const allowHostRepoMount = eff.isolationPolicy?.allowHostRepoMount === true;
+  const readOnlyWorkspaces = allowHostRepoMount
+    ? (eff.repositories || [])
+      .map((r) => String(r.source || '').trim())
+      .filter((src) => path.isAbsolute(src) && fs.existsSync(src))
+    : [];
 
   let workspaceAnchor = null;
   if (readOnlyWorkspaces.length > 0) {
@@ -376,7 +404,7 @@ export function createLab(options) {
     const wsBoot = backend.exec(plan.labId, [
       'sh',
       '-c',
-      'if [ ! -d /workspace ]; then (mkdir -p /workspace 2>/dev/null || (sudo -n mkdir -p /workspace && sudo -n chown "$(id -u):$(id -g)" /workspace)); fi && mkdir -p /workspace/repos && git config --global --add safe.directory "*"',
+      'if [ ! -d /workspace ]; then (mkdir -p /workspace 2>/dev/null || (sudo -n mkdir -p /workspace && sudo -n chown "$(id -u):$(id -g)" /workspace)); fi && mkdir -p /workspace/repos && git config --global --add safe.directory "*" && line="export PATH=\\"\\$HOME/.local/bin:/workspace/.sandbox-bin:\\$PATH\\"" && for rc in "$HOME/.profile" "$HOME/.bashrc"; do [ -f "$rc" ] || touch "$rc"; grep -Fq ".local/bin:/workspace/.sandbox-bin" "$rc" || printf "\\n%s\\n" "$line" >> "$rc"; done',
     ]);
     if (!wsBoot.ok) {
       return {
@@ -396,7 +424,38 @@ export function createLab(options) {
     return { ok: false, status: 'FAIL', labId: plan.labId, errors: ['TRANSFER_FAILED'], detail: transferExec.errors };
   }
 
-  const gitExec = executeGitProvisioning(backend, plan.labId, plan.gitPlan);
+  let effectiveGitPlan = plan.gitPlan;
+  if (!allowHostRepoMount && typeof backend.copyFileToSandbox === 'function') {
+    const localRepos = (eff.repositories || []).filter((r) => {
+      const src = String(r.source || '').trim();
+      return path.isAbsolute(src) && fs.existsSync(path.join(src, '.git'));
+    });
+    if (localRepos.length > 0) {
+      const tmpBundleDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ie-lab-bundle-'));
+      try {
+        const mappedRepos = (eff.repositories || []).map((r) => {
+          const src = String(r.source || '').trim();
+          if (!path.isAbsolute(src) || !fs.existsSync(path.join(src, '.git'))) return r;
+          const hostBundle = path.join(tmpBundleDir, `${r.id}.bundle`);
+          const bRes = spawnSync('git', ['-C', src, 'bundle', 'create', hostBundle, '--all'], { encoding: 'utf8' });
+          if (bRes.status !== 0) {
+            throw new Error(`GIT_BUNDLE_CREATE_FAILED:${r.id}:${bRes.stderr || bRes.status}`);
+          }
+          const sandboxBundle = `/tmp/lab-repo-${r.id}.bundle`;
+          const cpRes = backend.copyFileToSandbox(plan.labId, { srcPath: hostBundle, destPath: sandboxBundle });
+          if (!cpRes.ok) {
+            throw new Error(`GIT_BUNDLE_COPY_FAILED:${r.id}:${cpRes.stderr || cpRes.error || cpRes.exitCode}`);
+          }
+          return { ...r, bundlePath: sandboxBundle };
+        });
+        effectiveGitPlan = planGitProvisioning({ repositories: mappedRepos, merges: eff.merges || [] });
+      } finally {
+        fs.rmSync(tmpBundleDir, { recursive: true, force: true });
+      }
+    }
+  }
+
+  const gitExec = executeGitProvisioning(backend, plan.labId, effectiveGitPlan);
   if (!gitExec.ok) {
     return { ok: false, status: 'FAIL', labId: plan.labId, errors: [gitExec.error], gitExec };
   }
@@ -435,6 +494,20 @@ export function createLab(options) {
     }
   }
 
+  let runtimeBootstrapExec = { ok: true, status: 'NOT_APPLICABLE', installed: [], alreadyPresent: [], failed: [] };
+  if (eff.runtime?.enabled && runtimePlan?.steps?.length > 0) {
+    runtimeBootstrapExec = executeRuntimeBootstrap(backend, plan.labId, runtimePlan, { dryRun: false });
+    if (!runtimeBootstrapExec.ok) {
+      return {
+        ok: false,
+        status: 'FAIL',
+        labId: plan.labId,
+        errors: ['RUNTIME_BOOTSTRAP_FAILED', ...runtimeBootstrapExec.failed.map((f) => `${f.tool}:${f.exitCode}`)],
+        runtimeBootstrapExec,
+      };
+    }
+  }
+
   if (stateDir) {
     persistMinimalLabState(stateDir, plan.labId, {
       templateId: plan.templateId,
@@ -459,6 +532,7 @@ export function createLab(options) {
     transferCount: transferExec.transferredCount,
     gitOperationsCount: gitExec.operations.length,
     commandLocalsInstalled: commandLocalsExec.installedCount,
+    runtimeBootstrap: runtimeBootstrapExec,
     lcpValidation,
     agentInitSpec: agentAdapter.buildInitSpec({}),
   };
@@ -478,19 +552,40 @@ export function listLabs({ backend, cliFlags = {}, env = process.env } = {}) {
   };
 }
 
-export function inspectLab({ name, backend, cliFlags = {}, env = process.env } = {}) {
+/**
+ * Inspeciona um laboratório SBX de forma unilateral e somente leitura (Host -> SBX),
+ * capturando opcionalmente estado Git, saúde de runtimes e última sessão do agente.
+ *
+ * @param {object} [options] Opções de inspeção.
+ * @returns {object} Resultado da inspeção.
+ */
+export function inspectLab({
+  name,
+  backend,
+  cliFlags = {},
+  env = process.env,
+  includeContext = true,
+  writeReport = false,
+  reportDir = null,
+} = {}) {
   const id = safeCheckId(name);
   if (!id.valid) return { ok: false, status: 'BLOCKED', errors: [`INVALID_LAB_NAME:${id.error}`] };
   const b = resolveBackend({ backend });
   const paths = resolveLabPaths({ cliFlags, env });
   const res = b.inspect(id.id);
   const state = readMinimalLabStates(paths.stateDir).find((s) => s.labId === id.id) || null;
+  const reportRoot = reportDir || (paths.labStateRoot ? path.join(paths.labStateRoot, id.id, 'reports') : null);
+  const sandboxContext = res.ok && includeContext && typeof b.exec === 'function'
+    ? inspectSandboxContext({ labId: id.id, backend: b, reportRoot, writeReport })
+    : null;
+
   return {
     ok: res.ok,
     status: res.ok ? 'PASS' : 'FAIL',
     labId: id.id,
     detail: res.detail,
     provisionerState: state,
+    sandboxContext,
     errors: res.ok ? [] : [res.stderr || res.error || 'INSPECT_FAILED'],
   };
 }

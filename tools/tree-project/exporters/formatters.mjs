@@ -123,3 +123,65 @@ export function formatTreeMarkdown(treeResult) {
 
   return out.join('\n');
 }
+
+/**
+ * Renderiza o resultado de `diffTreeSnapshots` em texto legível para terminal.
+ *
+ * @param {object} diffResult Resultado retornado por `diffTreeSnapshots`.
+ * @returns {string} Relatório textual do diff.
+ */
+export function formatTreeDiffText(diffResult) {
+  if (!diffResult?.ok) {
+    return `ERROR (${diffResult?.status || 'FAIL'}): ${(diffResult?.errors || []).join(', ')}\n`;
+  }
+  const s = diffResult.summary || {};
+  const lines = [
+    `# TreeProject Diff (identical=${diffResult.identical})`,
+    `Summary: +${s.added ?? 0} added, -${s.removed ?? 0} removed, ~${s.modified ?? 0} modified, ->${s.moved ?? 0} moved, =${s.unchanged ?? 0} unchanged`,
+  ];
+  for (const a of diffResult.added || []) lines.push(`+ ${a.path} (${a.classification})`);
+  for (const r of diffResult.removed || []) lines.push(`- ${r.path} (${r.classification})`);
+  for (const m of diffResult.modified || []) lines.push(`~ ${m.path} [${(m.changedFields || []).join(', ')}]`);
+  for (const mv of diffResult.moved || []) lines.push(`-> ${mv.from} => ${mv.to} (${mv.matchBasis})`);
+  return `${lines.join('\n')}\n`;
+}
+
+/**
+ * Renderiza o resultado de `diffTreeSnapshots` em documento Markdown.
+ *
+ * @param {object} diffResult Resultado retornado por `diffTreeSnapshots`.
+ * @returns {string} Documento Markdown do diff.
+ */
+export function formatTreeDiffMarkdown(diffResult) {
+  if (!diffResult?.ok) {
+    return `# TreeProject Diff — Erro\n\n- **Status:** \`${diffResult?.status || 'FAIL'}\`\n- **Erros:** ${(diffResult?.errors || []).join(', ')}\n`;
+  }
+  const s = diffResult.summary || {};
+  const out = [
+    '# Diff Estrutural — TreeProject',
+    '',
+    `- **Idênticos:** \`${diffResult.identical}\``,
+    `- **Base:** \`${diffResult.baseSnapshotId || diffResult.baseStructuralHash || 'N/A'}\``,
+    `- **Alvo:** \`${diffResult.targetSnapshotId || diffResult.targetStructuralHash || 'N/A'}\``,
+    '',
+    '## Resumo',
+    '',
+    `| Adicionados | Removidos | Modificados | Movidos | Inalterados |`,
+    `| ---: | ---: | ---: | ---: | ---: |`,
+    `| ${s.added ?? 0} | ${s.removed ?? 0} | ${s.modified ?? 0} | ${s.moved ?? 0} | ${s.unchanged ?? 0} |`,
+    '',
+  ];
+  if (diffResult.added?.length) {
+    out.push('## Adicionados', '', ...diffResult.added.map((a) => `- \`${a.path}\` (\`${a.classification}\`)`), '');
+  }
+  if (diffResult.removed?.length) {
+    out.push('## Removidos', '', ...diffResult.removed.map((r) => `- \`${r.path}\` (\`${r.classification}\`)`), '');
+  }
+  if (diffResult.modified?.length) {
+    out.push('## Modificados', '', ...diffResult.modified.map((m) => `- \`${m.path}\` (${(m.changedFields || []).join(', ')})`), '');
+  }
+  if (diffResult.moved?.length) {
+    out.push('## Movidos', '', ...diffResult.moved.map((mv) => `- \`${mv.from}\` -> \`${mv.to}\` (\`${mv.matchBasis}\`)`), '');
+  }
+  return out.join('\n');
+}

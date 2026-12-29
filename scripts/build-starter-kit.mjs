@@ -94,11 +94,12 @@ export function buildStarterKit() {
       ownership: 'managed',
     });
   }
-  const labSchema = 'templates/labs/schemas/lab-template.schema.json';
-  if (fs.existsSync(path.join(REPO_ROOT, labSchema))) {
+  const labSchemaSource = 'tools/labs/contracts/lab-template.schema.json';
+  const labSchemaDist = 'templates/labs/schemas/lab-template.schema.json';
+  if (fs.existsSync(path.join(REPO_ROOT, labSchemaSource))) {
     mappings.push({
-      sourceRel: labSchema,
-      distRel: labSchema,
+      sourceRel: labSchemaSource,
+      distRel: labSchemaDist,
       module: 'sandbox',
       ownership: 'managed',
     });

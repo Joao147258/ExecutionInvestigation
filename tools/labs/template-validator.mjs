@@ -1,17 +1,19 @@
 /**
- * @fileoverview Descoberta e validação tipada de templates de laboratórios (`templates/labs/definitions/*.lab.json`).
+ * @fileoverview Descoberta e validação tipada de templates de laboratórios (`tools/labs/templates/<unit>/<unit>.lab.json`).
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { safeRealpath, validateSafeSlug } from '../platform/index.mjs';
+import { validateRuntimeContract } from './runtime-bootstrap.mjs';
 
 const FORBIDDEN_MOUNT_PATTERN = /(?:\$HOME|~\/\.ambiente|~\/\.ssh|~\/\.gemini|\/var\/run\/docker\.sock)/i;
 const PERSONAL_PATH_PATTERN = /(?:\/home\/[a-zA-Z0-9._-]+\/|\/Users\/[a-zA-Z0-9._-]+\/|C:\\Users\\)/;
 const SHELL_META_PATTERN = /[;&|`$<>]/;
 
 /**
- * Lista templates públicos em `<target>/templates/labs/definitions/*.lab.json`.
+ * Lista templates públicos em `<target>/tools/labs/templates/<unit>/<unit>.lab.json`,
+ * com fallback para `<target>/templates/labs/definitions/<unit>.lab.json`.
  *
  * @param {{ target: string }} options
  */
@@ -20,15 +22,35 @@ export function listLabTemplates({ target }) {
   if (!real.real) {
     return { ok: false, status: 'BLOCKED', errors: [`TARGET_NOT_FOUND:${real.status}`], templates: [] };
   }
-  const dir = path.join(real.real, 'templates', 'labs', 'definitions');
-  if (!fs.existsSync(dir)) {
-    return { ok: true, status: 'PASS', target: real.real, templatesDir: dir, templates: [] };
+
+  const canonicalRoot = path.join(real.real, 'tools', 'labs', 'templates');
+  const legacyDir = path.join(real.real, 'templates', 'labs', 'definitions');
+  const candidateFiles = [];
+
+  if (fs.existsSync(canonicalRoot)) {
+    for (const entry of fs.readdirSync(canonicalRoot).sort()) {
+      if (entry === 'shared') continue;
+      const unitDir = path.join(canonicalRoot, entry);
+      if (!fs.statSync(unitDir).isDirectory()) continue;
+      for (const name of fs.readdirSync(unitDir).sort()) {
+        if (name.endsWith('.lab.json')) {
+          candidateFiles.push(path.join(unitDir, name));
+        }
+      }
+    }
+  } else if (fs.existsSync(legacyDir)) {
+    for (const name of fs.readdirSync(legacyDir).sort()) {
+      if (name.endsWith('.lab.json')) {
+        candidateFiles.push(path.join(legacyDir, name));
+      }
+    }
+  } else {
+    return { ok: true, status: 'PASS', target: real.real, templatesDir: canonicalRoot, templates: [] };
   }
 
   const templates = [];
-  for (const name of fs.readdirSync(dir).sort()) {
-    if (!name.endsWith('.lab.json')) continue;
-    const full = path.join(dir, name);
+  for (const full of candidateFiles) {
+    const name = path.basename(full);
     let parsed = null;
     try {
       parsed = JSON.parse(fs.readFileSync(full, 'utf8'));
@@ -47,7 +69,7 @@ export function listLabTemplates({ target }) {
     ok: true,
     status: 'PASS',
     target: real.real,
-    templatesDir: dir,
+    templatesDir: fs.existsSync(canonicalRoot) ? canonicalRoot : legacyDir,
     templates,
   };
 }
@@ -176,6 +198,13 @@ export function validateLabTemplate(template) {
     }
     if (template.commandLocals.installationScope && template.commandLocals.installationScope !== 'sandbox-user') {
       errors.push('INVALID_COMMANDLOCAL_SCOPE');
+    }
+  }
+
+  if (template.runtime !== undefined) {
+    const rtVal = validateRuntimeContract(template.runtime);
+    if (!rtVal.ok) {
+      errors.push(...rtVal.errors);
     }
   }
 

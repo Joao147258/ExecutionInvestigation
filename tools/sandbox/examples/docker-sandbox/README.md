@@ -9,7 +9,7 @@
 - **Para usar Docker Sandboxes (`sbx`):**
   - Docker Engine instalado no host.
   - CLI `sbx` (`v0.45+` para kits v3 / `sbxenv.yaml`).
-  - Diretórios locais `lab/docker-sandbox/output/` e `lab/docker-sandbox/sources/` (ignorados no `.gitignore`).
+  - Diretórios locais `tools/sandbox/examples/docker-sandbox/output/` e `tools/sandbox/examples/docker-sandbox/sources/` (ignorados no `.gitignore`).
 
 ## 2. Avaliação sobre `Dockerfile`
 
@@ -20,7 +20,7 @@
 
 ## 3. Segurança e Delimitação do `sbxenv.yaml`
 
-- O arquivo `lab/docker-sandbox/sbxenv.yaml` reside **fora** do workspace gravável (`./output`), impedindo que um agente em execução dentro da sandbox altere a própria configuração de montagem.
+- O arquivo `tools/sandbox/examples/docker-sandbox/sbxenv.yaml` reside **fora** do workspace gravável (`./output`), impedindo que um agente em execução dentro da sandbox altere a própria configuração de montagem.
 - `../..` (`/workspace/inspector`) e `./sources` (`/workspace/sources`) estão explicitamente montados com `readOnly: true`.
 - Nenhuma credencial, caminho pessoal ou diretório real `~/.gemini` é montado por padrão. Caso credenciais sejam necessárias em um experimento futuro, devem ser injetadas apenas no host via `sbx secret set`.
 
@@ -28,11 +28,11 @@
 
 1. Crie as pastas locais de laboratório (já ignoradas pelo Git):
    ```bash
-   mkdir -p lab/docker-sandbox/output lab/docker-sandbox/sources
+   mkdir -p tools/sandbox/examples/docker-sandbox/output tools/sandbox/examples/docker-sandbox/sources
    ```
 2. Planeje antes de iniciar a sandbox e declare explicitamente o modo de skills:
    ```bash
-   sbx env plan -f lab/docker-sandbox/sbxenv.yaml
+   sbx env plan -f tools/sandbox/examples/docker-sandbox/sbxenv.yaml
    ```
 3. Dentro da sandbox, execute o investigador apontando a saída apenas para a área delimitada:
    ```bash

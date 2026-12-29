@@ -1,0 +1,141 @@
+{
+  "schemaVersion": "1.0",
+  "id": "IMP-W1-LAB-ISOLATION",
+  "revision": 1,
+  "evolutionRef": {
+    "contractRef": "docs/contracts/evolution.contract.json",
+    "waveId": "wave-1",
+    "deliveryId": "W1-LAB-ISOLATION",
+    "owners": ["FEAT-LABS", "FEAT-SANDBOX"]
+  },
+  "objective": "Garantir isolamento total de repositórios do host em laboratórios SBX (zero host_mounts de código-fonte, provisionamento por git bundle + remoteUrl sanitizado, bootstrap idempotente de PATH e templates Starter Kit).",
+  "context": {
+    "problem": "Laboratórios provisionados a partir de repositórios locais montavam o diretório do host em readOnlyWorkspaces e clonavam com origin apontando para o caminho do host.",
+    "motivation": "Impedir que agentes dentro da sandbox saibam da existência do repositório no host ou dependam de caminhos da máquina do mantenedor (REG-SCR-001, REG-SCR-004, REG-SCR-007).",
+    "initialState": "tools/labs/manager.mjs adicionava readOnlyWorkspaces automaticamente para repo.source absoluto; tools/sandbox/backend.mjs não expunha copyFileToSandbox; templates não declaravam isolationPolicy.",
+    "dependencies": [
+      "docs/contracts/script-governance.contract.json",
+      "tools/sandbox/backend.mjs",
+      "tools/labs/git-provisioner.mjs",
+      "tools/labs/manager.mjs"
+    ],
+    "constraints": [
+      "Preservar fronteiras FMA (fma.config.json)",
+      "Zero dependências externas no runtime Node.js >= 24",
+      "Regenerar e validar dist/starter-kit/ via QG-DIST"
+    ]
+  },
+  "scope": {
+    "includes": [
+      "isolationPolicy.allowHostRepoMount=false",
+      "git-bundle-provisioning",
+      "origin-remote-sanitization",
+      "sandbox-path-bootstrap",
+      "starter-kit-lab-template-update"
+    ],
+    "excludes": [
+      "host-ssh-key-sharing",
+      "automatic-git-push-from-sandbox",
+      "global-network-policy-override"
+    ]
+  },
+  "architecture": {
+    "owner": "FEAT-LABS",
+    "allowedDependencies": ["tools/platform/index.mjs", "tools/sandbox/index.mjs"],
+    "forbiddenDependencies": ["scripts/*", "bin/*"],
+    "components": [
+      {
+        "id": "CMP-SBX-BACKEND",
+        "responsibility": "Transferência segura de arquivos locais (bundles) para a sandbox via sbx cp sem mount permanente",
+        "publicContract": "copyFileToSandbox",
+        "modulePath": "tools/sandbox/backend.mjs"
+      },
+      {
+        "id": "CMP-GIT-PROVISIONER",
+        "responsibility": "Planejamento declarativo de clone via bundle, limpeza do bundle e sanitização de origin para remoteUrl",
+        "publicContract": "planGitProvisioning",
+        "modulePath": "tools/labs/git-provisioner.mjs"
+      },
+      {
+        "id": "CMP-LAB-MANAGER",
+        "responsibility": "Orquestração de criação de laboratório sem mount do repositório do host e bootstrap idempotente de PATH",
+        "publicContract": "createLab",
+        "modulePath": "tools/labs/manager.mjs"
+      }
+    ]
+  },
+  "buildStrategy": {
+    "sequence": [
+      "Adicionar copyFileToSandbox em tools/sandbox/backend.mjs e mock correspondente",
+      "Suportar bundlePath e remoteUrl em tools/labs/git-provisioner.mjs",
+      "Aplicar isolationPolicy.allowHostRepoMount=false por padrão e bootstrap de PATH em tools/labs/manager.mjs",
+      "Atualizar templates públicos e templates/starter-kit/modules/sandbox/labs/example.lab.json",
+      "Adicionar testes negativos/positivos em tests/labs/labs.test.mjs e regenerar dist/starter-kit/"
+    ],
+    "reusedComponents": ["tools/platform/fs-safe.mjs", "tools/sandbox/backend.mjs", "scripts/build-starter-kit.mjs"],
+    "compatibility": "Mantém compatibilidade com templates v1.0/v1.1 e opt-in explícito allowHostRepoMount=true quando estritamente necessário.",
+    "documentationRequirements": ["CHANGELOG.md", "docs/README.md"]
+  },
+  "requirements": [
+    {
+      "id": "REQ-LAB-ISO-001",
+      "description": "createLab deve manter readOnlyWorkspaces vazio por padrão (allowHostRepoMount=false), não montando repositórios do host na sandbox.",
+      "ruleRefs": ["REG-SCR-001", "REG-SCR-004"]
+    },
+    {
+      "id": "REQ-LAB-ISO-002",
+      "description": "planGitProvisioning com bundlePath deve clonar do bundle, remover o bundle temporário e configurar origin para remoteUrl ou removê-lo quando ausente.",
+      "ruleRefs": ["REG-SCR-001"]
+    },
+    {
+      "id": "REQ-LAB-ISO-003",
+      "description": "Bootstrap do workspace deve configurar PATH idempotente ($HOME/.local/bin:/workspace/.sandbox-bin) em .profile e .bashrc.",
+      "ruleRefs": ["REG-SCR-007"]
+    },
+    {
+      "id": "REQ-LAB-ISO-004",
+      "description": "Templates de laboratório públicos e do Starter Kit devem declarar isolationPolicy.allowHostRepoMount=false.",
+      "ruleRefs": ["REG-SCR-007"]
+    }
+  ],
+  "verification": [
+    {
+      "id": "VER-LAB-ISO-001",
+      "verifies": ["REQ-LAB-ISO-001", "REQ-LAB-ISO-003"],
+      "type": "unit-test",
+      "qualityGate": "QG-BEH",
+      "blocking": true
+    },
+    {
+      "id": "VER-LAB-ISO-002",
+      "verifies": ["REQ-LAB-ISO-002"],
+      "type": "contract-test",
+      "qualityGate": "QG-BEH",
+      "blocking": true
+    },
+    {
+      "id": "VER-LAB-ISO-003",
+      "verifies": ["REQ-LAB-ISO-004"],
+      "type": "quality-gate",
+      "qualityGate": "QG-DIST",
+      "blocking": true
+    },
+    {
+      "id": "VER-LAB-ISO-004",
+      "verifies": ["REQ-LAB-ISO-001", "REQ-LAB-ISO-002"],
+      "type": "operational-homologation",
+      "qualityGate": "QG-CONT",
+      "blocking": true
+    }
+  ],
+  "acceptance": {
+    "requiredVerifications": [
+      "VER-LAB-ISO-001",
+      "VER-LAB-ISO-002",
+      "VER-LAB-ISO-003",
+      "VER-LAB-ISO-004"
+    ],
+    "requiresReconciliation": true,
+    "requiresHumanApproval": false
+  }
+}

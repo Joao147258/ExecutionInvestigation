@@ -45,6 +45,7 @@ Portal central de documentação organizado segundo o modelo **Diátaxis** ([dia
 - [Instalação](how-to/installation.md) · [Utilização](how-to/usage.md)
 - [Criação de Projetos](how-to/creating-projects.md) · [Projetos Existentes](how-to/existing-projects.md) · [Atualização, Rollback e Remoção](how-to/update-and-uninstall.md)
 - [Investigação Técnica](how-to/technical-investigation.md) · [Quality Gates](how-to/quality-gates.md)
+- [Desenvolvimento de Scripts](how-to/script-development.md) · [Integração Contínua (CI)](how-to/github-ci-integration.md) · [Homologação de Uso Real](how-to/real-usage-homologation.md)
 - [Docker e Sandboxes](how-to/docker-and-sandboxes.md) · [Versionamento e Privacidade](how-to/versioning-and-privacy.md) · [Gerenciamento Externo](how-to/external-management.md)
 
 ### 5. Reference (Contratos e Especificações)
@@ -56,6 +57,8 @@ Portal central de documentação organizado segundo o modelo **Diátaxis** ([dia
 
 ### 6. Validation & ADRs
 - [Estratégia de Validação e Matriz de Garantias](validation/validation-strategy.md)
+- [Política Canônica de Governança de Scripts](validation/script-governance-policy.md) · [Contrato JSON](contracts/script-governance.contract.json)
+- [Schema de Contratos de Implementação](contracts/schemas/implementation-contract.schema.json) · [IMP-W1-LAB-ISOLATION](contracts/implementations/IMP-W1-LAB-ISOLATION.json)
 - [ADR-001: Perfil FMA para Ferramenta CLI e Distribuição](adr/ADR-001-fma-profile-for-cli-tooling.md)
 - [ADR-002: Motor de Verificação FMA e Ferramentas Auxiliares](adr/ADR-002-fma-verifier-and-dev-tooling.md)
 - [ADR-003: Propriedade de Arquivos e Migrações no Starter Kit](adr/ADR-003-starter-kit-ownership-and-migrations.md)
