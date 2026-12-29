@@ -297,7 +297,7 @@
       "source": "scripts/verify-all.mjs",
       "module": "validation",
       "ownership": "managed",
-      "sha256": "5bf9ae54727753dc12c85d7991b321c4d4716cc2a14102757e6998835388e4d2"
+      "sha256": "4c95c086b0e6bdb88be45c328a91754260541c12bf92728648a2cbf34b9f2931"
     },
     {
       "path": "scripts/verify-boundaries.mjs",

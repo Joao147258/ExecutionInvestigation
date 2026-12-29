@@ -73,6 +73,7 @@ async function runOptionalLocalVerifier(filename, fnName, args, missingStatus = 
   else if (filename === 'verify-inline-docs.mjs') mod = await import('./verify-inline-docs.mjs');
   else if (filename === 'verify-skills.mjs') mod = await import('./verify-skills.mjs');
   else if (filename === 'verify-scripts.mjs') mod = await import('./verify-scripts.mjs');
+  else if (filename === 'verify-workflows.mjs') mod = await import('./verify-workflows.mjs');
   else if (filename === 'verify-meta.mjs') mod = await import('./verify-meta.mjs');
   else return { status: 'NOT_RUN', ok: false, reason: `UNKNOWN_VERIFIER:${filename}` };
   return mod[fnName](args);
@@ -222,6 +223,8 @@ async function main() {
       gates['QG-SKILL'] = checks.skills;
       checks.scripts = await runOptionalLocalVerifier('verify-scripts.mjs', 'verifyScripts', { target }, 'NOT_APPLICABLE');
       gates['QG-SCRIPT'] = checks.scripts;
+      checks.workflows = await runOptionalLocalVerifier('verify-workflows.mjs', 'verifyWorkflows', { target }, 'NOT_APPLICABLE');
+      gates['QG-CI'] = checks.workflows;
       checks.meta = await runOptionalLocalVerifier('verify-meta.mjs', 'verifyMeta', {}, 'NOT_APPLICABLE');
       gates['QG-META'] = checks.meta;
       runCont();
