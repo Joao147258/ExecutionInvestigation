@@ -1,0 +1,21 @@
+description = "Executar 1 Bloco (W*-B*) ou Issue #N respeitando FMA, contratos e fechamento atômico"
+prompt = """
+## Tarefa de Implementação de Bloco (ExecutionInvestigation)
+
+Escopo solicitado: {{args}}
+
+### Diretrizes de Execução:
+1. Inicie garantindo sincronia com `git pull --ff-only` (apenas 1 ambiente editando a branch por vez).
+2. Consulte `docs/contracts/evolution.contract.json`, `docs/contracts/status.current.json` e `fma.config.json`.
+3. Selecione o especialista adequado:
+   - Features FMA em `tools/*/`: `feature-engineer`
+   - Scripts e validadores em `scripts/`: `script-engineer`
+   - Empacotamento e distribuição do Starter Kit: `starter-kit-engineer`
+   - Workflows GitHub Actions: `ci-architect`
+4. Preserve Node.js 24+ ESM puro, zero dependências externas em `package.json`, exposição pública via `index.mjs`, separação `--plan`/`--apply`, JSDoc completo (`QG-INLINE`) e zero caminhos pessoais (`/home/<user>/`).
+5. Execute as verificações obrigatórias:
+   - `node scripts/build-starter-kit.mjs`
+   - `node scripts/verify-all.mjs --target . --profile full`
+   - `node --test tests/*/*.test.mjs`
+6. Feche o bloco atomicamente no mesmo commit com código/testes, `CHANGELOG.md`, `docs/contracts/status.current.json` e referência `Refs #N` / `Closes #N`.
+"""

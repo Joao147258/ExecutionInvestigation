@@ -5,6 +5,16 @@ Todas as mudanças relevantes do `ExecutionInvestigation` são registradas neste
 ## [Não lançado]
 
 ### Adicionado
+- **Onda 2 (`W2-D1`..`W2-D4`)**:
+  - Formalização da feature FMA `tools/starter-kit/` (`W2-D1`) com submódulos `contracts/`, `composition/`, `distribution/`, `installation/`, `migration/`, `ownership/`, `scaffolds/` e `skills/`, entrypoint público `tools/starter-kit/index.mjs` e registro em `fma.config.json`.
+  - Migração de `templates/starter-kit/` para `tools/starter-kit/{scaffolds,skills}/` com remoção definitiva do diretório raiz `templates/`.
+  - Desacoplamento de `bin/dev-base.mjs` (`W2-D2`), substituindo o import direto de `scripts/starter-kit/init.mjs` por `tools/starter-kit/index.mjs` (eliminando acoplamento `bin/ -> scripts/`).
+  - Redução de `scripts/build-starter-kit.mjs` e `scripts/starter-kit/init.mjs` a wrappers finos sobre `tools/starter-kit/index.mjs` (`W2-D3`).
+  - Empacotamento de contratos e scripts stack-neutral de runtime bootstrap (`tools/labs/contracts/lab-runtime.schema.json`, `runtime.example.json`) e inspeção unilateral Host → SBX (`sbx-inspect.sh`) no módulo `sandbox` do Starter Kit (`W2-D4`).
+  - Suíte `tests/distribution/starter-kit-feature.test.mjs` cobrindo API pública de `tools/starter-kit/index.mjs`, ausência de `bin/ -> scripts/`, remoção de `templates/`, artefatos `W2-D4` e consumo sintético isolado.
+- Comandos operacionais em `.agents/commands/ei/` (`implement.toml`, `review.toml`, `validate.toml`, `sync-sbx.toml`) alinhados ao fluxo de blocos `W*-B*`, auditoria read-only e sincronia Host ↔ SBX.
+- Novos subagentes e skill criados via Kernel de Capacidades: `.agents/agents/code-reviewer.md` (auditor read-only de código Node 24 ESM/FMA), `.agents/agents/feature-engineer.md` (implementação incremental de features FMA em `tools/*/`) e `.agents/skills/code-review/` (`SKILL.md` + `references/review-checklist.md`).
+- Validador determinístico de workflows do GitHub Actions (`QG-CI` / `PV-06`): `tools/validation/workflows/workflow-validator.mjs`, wrapper `scripts/verify-workflows.mjs`, integração em `scripts/verify-all.mjs` (`full`/`release`), regras `CI-001`..`CI-007` (bloqueio de caminhos pessoais/privados, SHA pinning, `permissions`, interpolação em `run:`, `self-hosted` e `timeout-minutes`), casos em `QG-META` e suíte `tests/validation/workflow-validator.test.mjs`.
 - Regra de sincronia de bloco (`W*-B*`) entre Host, SBX e GitHub em [AGENTS.md](AGENTS.md) e suporte a argumento posicional `<lab>` em `dev-base lab inspect` ([bin/dev-base.mjs](bin/dev-base.mjs)).
 - **Onda 1 (`W1-D1`..`W1-D5`)**:
   - Consolidação de `sandbox/` e `lab/docker-sandbox/` em `tools/sandbox/{configuration,provisioning,examples/docker-sandbox}` (`W1-D1`) com remoção dos diretórios legados da raiz e fallback de descoberta para projetos consumidores.
@@ -33,6 +43,7 @@ Todas as mudanças relevantes do `ExecutionInvestigation` são registradas neste
 - Regra mecânica de atualização do `CHANGELOG.md` (`CHANGELOG_NOT_UPDATED`) em `QG-PUB` (`tools/platform/quality-checks.mjs`) e validação de scripts de hooks em `QG-HARN`.
 
 ### Alterado
+- Aprimorado o workflow [.github/workflows/ci.yml](.github/workflows/ci.yml) com verificação de drift de `dist/starter-kit/`, gatilhos para `feat/**`/`fix/**` e `workflow_dispatch`, `concurrency`, resumo em `$GITHUB_STEP_SUMMARY`, job `consumer-smoke`, job `secrets-scan` (`gitleaks-action`) e adicionado [.github/dependabot.yml](.github/dependabot.yml).
 - Adicionada a entrega `W3-D3` (recortes de histórico por Issue com sanitização pública e publicação opcional no GitHub) na Onda 3 do contrato [docs/contracts/evolution.contract.json](docs/contracts/evolution.contract.json).
 - Revisado o contrato de roadmap [docs/contracts/evolution.contract.json](docs/contracts/evolution.contract.json) para incluir `W1-D4` (bootstrap declarativo de runtime por projeto na SBX), `W1-D5` (inspeção unilateral Host → SBX `dev-base lab inspect`) e `W2-D4` (empacotamento neutro de stack no módulo `sandbox` do Starter Kit), além dos respectivos critérios de saída em `wave-1`, `wave-2` e `wave-9`.
 - Estendido o confinamento portátil de perfis de laboratório em `integrations/docker-desktop-extension/host-bridge.mjs` para suportar `~/.ambiente/laboratories/` além de `.local/laboratories/`.

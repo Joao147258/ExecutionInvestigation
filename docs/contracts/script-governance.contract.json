@@ -189,7 +189,7 @@
       "verifiedPrinciples": ["FMA entrypoint boundary"],
       "associatedTests": ["tests/machine/", "tests/projects/", "tests/tree-project/", "tests/labs/"],
       "associatedQualityGates": ["QG-SCRIPT", "QG-CODE", "QG-ARCH"],
-      "knownLimitations": ["Ainda importa scripts/starter-kit/init.mjs diretamente (pendente Onda 2)"],
+      "knownLimitations": [],
       "relatedDocumentation": ["bin/README.md", "docs/reference/cli-contracts.md"]
     },
     {
@@ -266,7 +266,7 @@
       "category": "Distribution",
       "executionScope": "PORTABLE",
       "supportedEnvironments": ["linux", "ci"],
-      "inputs": ["templates/starter-kit/", "tools/", "scripts/", "package.json"],
+      "inputs": ["tools/starter-kit/", "tools/", "scripts/", "package.json"],
       "outputs": ["dist/starter-kit/", "dist/starter-kit/distribution-manifest.json"],
       "prerequisites": ["Node.js >= 24.0.0"],
       "requiredPermissions": ["escrita em dist/starter-kit/"],
@@ -1063,8 +1063,8 @@
     {
       "id": "PV-06",
       "targetGap": "Workflows inseguros (.github/workflows/*.yml: permissões, SHA pinning, interpolação de eventos)",
-      "integrationPoint": "novo módulo em tools/validation/ ou checkSecurity + wrapper scripts/verify-workflows.mjs",
-      "status": "PLANNED"
+      "integrationPoint": "tools/validation/workflows/workflow-validator.mjs + scripts/verify-workflows.mjs (QG-CI)",
+      "status": "IMPLEMENTED"
     },
     {
       "id": "PV-07",

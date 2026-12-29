@@ -4,9 +4,16 @@ on:
   push:
     branches:
       - main
+      - "feat/**"
+      - "fix/**"
   pull_request:
     branches:
       - main
+  workflow_dispatch: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -31,11 +38,74 @@ jobs:
       - name: Build Starter Kit distribution
         run: node scripts/build-starter-kit.mjs
 
-      - name: Run full quality gates
-        run: node scripts/verify-all.mjs --target . --profile full
+      - name: Check Starter Kit distribution drift
+        run: git diff --exit-code dist/starter-kit/
 
-      - name: Run release quality gates
-        run: node scripts/verify-all.mjs --target . --profile release
+      - name: Validate CI workflows (QG-CI)
+        run: node scripts/verify-workflows.mjs --target .
 
-      - name: Run all test suites
-        run: node --test tests/*/*.test.mjs
+      - name: Run release quality gates and publish summary
+        run: |
+          set +e
+          node scripts/verify-all.mjs --target . --profile release > /tmp/verify-release.json
+          EXIT_CODE=$?
+          set -e
+
+          node -e '
+            const fs = require("node:fs");
+            const data = JSON.parse(fs.readFileSync("/tmp/verify-release.json", "utf8"));
+            const s = data.summary || {};
+            const opt = (data.optionalToolsNotRun || []).map((o) => `${o.gate}:${o.tool}`).join(", ") || "nenhuma";
+            const lines = [
+              "### Quality Gates Summary (`--profile release`)",
+              "",
+              `| Status | PASS | FAIL | BLOCKED | NOT_RUN | Opcionais NOT_RUN |`,
+              `| :--- | :---: | :---: | :---: | :---: | :--- |`,
+              `| **${data.status}** | ${s.PASS ?? 0} | ${s.FAIL ?? 0} | ${s.BLOCKED ?? 0} | ${s.NOT_RUN ?? 0} | ${opt} |`,
+            ];
+            const summaryMd = lines.join("\n") + "\n";
+            process.stdout.write(summaryMd);
+            if (process.env.GITHUB_STEP_SUMMARY) {
+              fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summaryMd);
+            }
+          '
+          exit "$EXIT_CODE"
+
+  consumer-smoke:
+    name: Synthetic Consumer Homologation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js 24.x
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "24"
+
+      - name: Install Starter Kit in clean temporary consumer and verify
+        run: |
+          TMP_DIR=$(mktemp -d)
+          trap 'rm -rf "$TMP_DIR"' EXIT
+          git init -q "$TMP_DIR"
+          node bin/dev-base.mjs starter-kit --target "$TMP_DIR" --modules base,validation,sandbox --apply
+          node scripts/verify-all.mjs --target "$TMP_DIR" --profile consumer
+
+  secrets-scan:
+    name: Secret Scan (Gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Run Gitleaks
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

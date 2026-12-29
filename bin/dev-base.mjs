@@ -12,7 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { runStarterKitInit } from '../scripts/starter-kit/init.mjs';
+import { runStarterKitInit } from '../tools/starter-kit/index.mjs';
 import { collectInvestigationEvidence, writeInvestigationReport } from '../tools/investigation/index.mjs';
 import { collectMachineInventory, runMachineDoctor } from '../tools/machine/index.mjs';
 import {

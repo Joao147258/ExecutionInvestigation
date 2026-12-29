@@ -39,18 +39,18 @@ function parseFrontmatter(content) {
 }
 
 function detectSkillProfile(relPath, content) {
-  if (relPath.startsWith('templates/')) return 'template';
+  if (relPath.startsWith('templates/') || relPath.startsWith('tools/starter-kit/skills/')) return 'template';
   if (/crit[eé]rio|checklist|procedimento|passo|executar/i.test(content)) return 'operational';
   return 'governance';
 }
 
 /**
- * Valida todas as skills em `.agents/skills` e `templates/starter-kit/skills` do alvo.
+ * Valida todas as skills em `.agents/skills`, `tools/starter-kit/skills` e `templates/starter-kit/skills` do alvo.
  *
  * @param {{ target: string, skillRoots?: string[] }} options Opções com diretório raiz e raízes opcionais de skills.
  * @returns {object} Relatório estruturado com violações, cobertura por perfil e estado comportamental separado.
  */
-export function validateSkills({ target, skillRoots = ['.agents/skills', 'templates/starter-kit/skills'] }) {
+export function validateSkills({ target, skillRoots = ['.agents/skills', 'tools/starter-kit/skills', 'templates/starter-kit/skills'] }) {
   const root = path.resolve(target);
   if (!fs.existsSync(root)) {
     return { gateId: 'QG-SKILL', status: 'BLOCKED', ok: false, target: root, errors: [{ rule: 'TARGET_NOT_FOUND' }] };

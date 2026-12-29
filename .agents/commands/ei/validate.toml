@@ -1,0 +1,15 @@
+description = "Executar Quality Gates (verify-all) e suítes node:test reportando evidências reais"
+prompt = """
+## Tarefa de Validação e Quality Gates
+
+Perfil ou escopo solicitado (padrão `full` se vazio): {{args}}
+
+### Diretrizes de Execução:
+1. Execute deterministicamente:
+   - `node scripts/build-starter-kit.mjs`
+   - `node scripts/verify-workflows.mjs --target .`
+   - `node scripts/verify-all.mjs --target . --profile <perfil>` (use `full` quando não especificado)
+   - `node --test tests/*/*.test.mjs`
+2. Nunca trate ferramentas ausentes (`NOT_RUN`) ou casos simulados como comprovação de integração real.
+3. Apresente relatório objetivo com status exato (`PASS`, `FAIL`, `BLOCKED`, `NOT_RUN`, `NOT_APPLICABLE`), contagem de gates, ferramentas opcionais `NOT_RUN` e contagem de testes.
+"""
