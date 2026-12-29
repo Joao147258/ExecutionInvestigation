@@ -1,0 +1,14 @@
+description = "Inspecionar sandbox SBX (Host -> SBX) e sincronizar repositório via git pull --ff-only"
+prompt = """
+## Tarefa de Inspeção e Sincronia Host <-> SBX
+
+Laboratório / alvo solicitado: {{args}}
+
+### Diretrizes de Execução:
+1. Consulte `docs/contracts/sandbox-runtime-facts.json` antes de assumir caminhos ou ferramentas da imagem base.
+2. Inspecione em modo somente leitura via:
+   - `node bin/dev-base.mjs lab inspect <lab> --json` (ou `sbx ls` + `/workspace/repos/*` quando necessário).
+   - Nunca confunda `workspace-anchor/` no host com o clone ativo `/workspace/repos/*` dentro da SBX.
+3. Compare `git rev-parse --short HEAD` e `git status -sb` entre Host e `/workspace/repos/*`.
+4. Quando houver commits remotos pendentes e working tree limpo, sincronize com `git pull --ff-only` no lado desatualizado e reconfirme `HEAD` idêntico nos dois ambientes.
+"""

@@ -5,6 +5,7 @@ Todas as mudanças relevantes do `ExecutionInvestigation` são registradas neste
 ## [Não lançado]
 
 ### Adicionado
+- Comandos operacionais em `.agents/commands/ei/` (`implement.toml`, `review.toml`, `validate.toml`, `sync-sbx.toml`) alinhados ao fluxo de blocos `W*-B*`, auditoria read-only e sincronia Host ↔ SBX.
 - Novos subagentes e skill criados via Kernel de Capacidades: `.agents/agents/code-reviewer.md` (auditor read-only de código Node 24 ESM/FMA), `.agents/agents/feature-engineer.md` (implementação incremental de features FMA em `tools/*/`) e `.agents/skills/code-review/` (`SKILL.md` + `references/review-checklist.md`).
 - Validador determinístico de workflows do GitHub Actions (`QG-CI` / `PV-06`): `tools/validation/workflows/workflow-validator.mjs`, wrapper `scripts/verify-workflows.mjs`, integração em `scripts/verify-all.mjs` (`full`/`release`), regras `CI-001`..`CI-007` (bloqueio de caminhos pessoais/privados, SHA pinning, `permissions`, interpolação em `run:`, `self-hosted` e `timeout-minutes`), casos em `QG-META` e suíte `tests/validation/workflow-validator.test.mjs`.
 - Regra de sincronia de bloco (`W*-B*`) entre Host, SBX e GitHub em [AGENTS.md](AGENTS.md) e suporte a argumento posicional `<lab>` em `dev-base lab inspect` ([bin/dev-base.mjs](bin/dev-base.mjs)).

@@ -1,0 +1,18 @@
+description = "Auditoria técnica independente e estritamente read-only com classificação por severidade"
+prompt = """
+## Tarefa de Revisão Independente (Read-Only)
+
+Escopo solicitado: {{args}}
+
+### Diretrizes de Execução:
+1. Modo estritamente **READ-ONLY**: não altere código, testes, configurações, contratos ou documentação.
+2. Acione `code-reviewer` (e a skill `code-review` + `.agents/skills/code-review/references/review-checklist.md`) e, quando aplicável, `architecture-reviewer` ou `security-reviewer`.
+3. Avalie: fronteiras FMA (`fma.config.json`, `index.mjs`), Node.js 24+ ESM puro sem dependências externas, tratamento de erros e edge cases, confinamento de paths contra traversal, portabilidade (`QG-PORT`), JSDoc (`QG-INLINE`) e cobertura `node:test`.
+4. Emita os achados classificados em:
+   - `Problema Confirmado (Bloqueador)`
+   - `Risco Tecnicamente Demonstrável (Importante)`
+   - `Possível Melhoria`
+   - `Preferência Estilística`
+5. Para cada achado informe: `Arquivo#Linha`, Evidência, Impacto e Recomendação.
+6. Conclua com parecer inequívoco: `APROVADO`, `APROVADO COM RESSALVAS`, `ALTERAÇÕES NECESSÁRIAS` ou `BLOQUEADO`.
+"""
