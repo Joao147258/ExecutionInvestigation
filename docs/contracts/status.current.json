@@ -29,13 +29,13 @@
     "implementedIntegrations": 2,
     "plannedIntegrations": 1,
     "cliEntrypoints": 3,
-    "scriptsCount": 29,
+    "scriptsCount": 30,
     "starterKitFiles": 97,
-    "activeQualityGates": 18,
-    "passingQualityGates": 18,
-    "testFilesCount": 36,
-    "totalTests": 164,
-    "passingTests": 164,
+    "activeQualityGates": 19,
+    "passingQualityGates": 19,
+    "testFilesCount": 37,
+    "totalTests": 170,
+    "passingTests": 170,
     "completedDeliveriesCount": 12
   },
   "waves": [
@@ -432,20 +432,20 @@
   "evidences": [
     {
       "id": "EV-HOST-VERIFY-FULL",
-      "revision": "dc91e42",
+      "revision": "f5395e8",
       "mechanism": "node scripts/verify-all.mjs --target . --profile full",
       "executionContext": "host",
       "status": "PASS",
-      "summary": "18/18 gates PASS; optional tools NOT_RUN: tsc, gitleaks.",
+      "summary": "19/19 gates PASS; optional tools NOT_RUN: tsc, gitleaks.",
       "artifact": "scripts/verify-all.mjs"
     },
     {
       "id": "EV-HOST-NODE-TEST",
-      "revision": "dc91e42",
+      "revision": "f5395e8",
       "mechanism": "node --test tests/*/*.test.mjs",
       "executionContext": "host",
       "status": "PASS",
-      "summary": "164/164 tests PASS (36 test files).",
+      "summary": "170/170 tests PASS (37 test files).",
       "artifact": "tests/"
     },
     {
@@ -477,12 +477,12 @@
     ],
     "verifyAllFullHost": {
       "status": "PASS",
-      "passedGates": 18,
+      "passedGates": 19,
       "failedGates": 0,
       "blockedGates": 0,
       "skippedGates": 0,
       "notRunGates": 0,
-      "totalGates": 18,
+      "totalGates": 19,
       "optionalToolsStatus": {
         "shellcheck": "PASS",
         "sbx": "PASS",
@@ -493,8 +493,8 @@
     },
     "nodeTestSuiteHost": {
       "status": "PASS",
-      "total": 164,
-      "passed": 164,
+      "total": 170,
+      "passed": 170,
       "failed": 0,
       "skipped": 0
     },

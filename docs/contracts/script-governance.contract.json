@@ -1063,8 +1063,8 @@
     {
       "id": "PV-06",
       "targetGap": "Workflows inseguros (.github/workflows/*.yml: permissões, SHA pinning, interpolação de eventos)",
-      "integrationPoint": "novo módulo em tools/validation/ ou checkSecurity + wrapper scripts/verify-workflows.mjs",
-      "status": "PLANNED"
+      "integrationPoint": "tools/validation/workflows/workflow-validator.mjs + scripts/verify-workflows.mjs (QG-CI)",
+      "status": "IMPLEMENTED"
     },
     {
       "id": "PV-07",

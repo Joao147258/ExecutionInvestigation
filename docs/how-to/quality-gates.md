@@ -44,6 +44,7 @@ Flags adicionais:
 | `QG-INLINE` | `verify-inline-docs.mjs` | Documentação inline (`DOC-001`..`DOC-010`: `@fileoverview`, JSDoc, `@param`, `@returns`, efeitos, placeholders) com baseline de dívida e `strictPaths`. | `full`, `release` |
 | `QG-SKILL` | `verify-skills.mjs` | Integridade estrutural e contratual das skills por perfil (`SKL-001`..`SKL-014`), separada da avaliação comportamental LLM. | `full`, `release` |
 | `QG-SCRIPT` | `verify-scripts.mjs` | Contratos operacionais, classificação, sintaxe e portabilidade de scripts (`SCR-001`..`SCR-010`). | `full`, `release` |
+| `QG-CI` | `verify-workflows.mjs` | Portabilidade e segurança de workflows do GitHub Actions (`.github/workflows/*.{yml,yaml}`, `CI-001`..`CI-007`: bloqueio de caminhos pessoais/privados, SHA pinning, `permissions`, interpolação em `run:`, `self-hosted` e `timeout-minutes`). | `full`, `release` |
 | `QG-META` | `verify-meta.mjs` | Metaverificação determinística com fixtures sintéticas comprovando detecção de violações reais. | `full`, `release` |
 
 ## Semântica de Estados

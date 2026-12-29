@@ -5,6 +5,7 @@ Todas as mudanças relevantes do `ExecutionInvestigation` são registradas neste
 ## [Não lançado]
 
 ### Adicionado
+- Validador determinístico de workflows do GitHub Actions (`QG-CI` / `PV-06`): `tools/validation/workflows/workflow-validator.mjs`, wrapper `scripts/verify-workflows.mjs`, integração em `scripts/verify-all.mjs` (`full`/`release`), regras `CI-001`..`CI-007` (bloqueio de caminhos pessoais/privados, SHA pinning, `permissions`, interpolação em `run:`, `self-hosted` e `timeout-minutes`), casos em `QG-META` e suíte `tests/validation/workflow-validator.test.mjs`.
 - Regra de sincronia de bloco (`W*-B*`) entre Host, SBX e GitHub em [AGENTS.md](AGENTS.md) e suporte a argumento posicional `<lab>` em `dev-base lab inspect` ([bin/dev-base.mjs](bin/dev-base.mjs)).
 - **Onda 1 (`W1-D1`..`W1-D5`)**:
   - Consolidação de `sandbox/` e `lab/docker-sandbox/` em `tools/sandbox/{configuration,provisioning,examples/docker-sandbox}` (`W1-D1`) com remoção dos diretórios legados da raiz e fallback de descoberta para projetos consumidores.

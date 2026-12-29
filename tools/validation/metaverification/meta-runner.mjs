@@ -13,6 +13,7 @@ import { buildValidationReport } from '../contracts/policy.mjs';
 import { validateInlineDocumentation } from '../documentation/inline-validator.mjs';
 import { validateScripts } from '../scripts/script-validator.mjs';
 import { validateSkills } from '../skills/skill-validator.mjs';
+import { validateWorkflows } from '../workflows/workflow-validator.mjs';
 
 function makeCase(id, fn) {
   try {
@@ -126,6 +127,85 @@ export function runMetaverification() {
     cases.push(makeCase('META-SCRIPT-SCR-005', () => {
       const r = validateScripts({ target: tmp, strict: true, files: ['scripts/hardcoded.sh'] });
       return { ok: !r.ok && r.errors.some((e) => e.rule === 'SCR-005') };
+    }));
+
+    // 4. Workflow validator (QG-CI): válido vs caminhos locais vs inseguro
+    const ciValidDir = path.join(tmp, 'ci-valid', '.github', 'workflows');
+    const ciLocalDir = path.join(tmp, 'ci-local', '.github', 'workflows');
+    const ciUnsafeDir = path.join(tmp, 'ci-unsafe', '.github', 'workflows');
+    fs.mkdirSync(ciValidDir, { recursive: true });
+    fs.mkdirSync(ciLocalDir, { recursive: true });
+    fs.mkdirSync(ciUnsafeDir, { recursive: true });
+
+    fs.writeFileSync(
+      path.join(ciValidDir, 'ci.yml'),
+      [
+        'name: CI',
+        'on: [push]',
+        'permissions:',
+        '  contents: read',
+        'jobs:',
+        '  verify:',
+        '    runs-on: ubuntu-latest',
+        '    timeout-minutes: 15',
+        '    steps:',
+        '      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683',
+        '      - run: node scripts/verify-all.mjs --target . --profile full',
+      ].join('\n'),
+    );
+
+    const syntheticPriv = ['~', '/.ambiente'].join('');
+    fs.writeFileSync(
+      path.join(ciLocalDir, 'ci.yml'),
+      [
+        'name: CI Local',
+        'on: [push]',
+        'permissions:',
+        '  contents: read',
+        'jobs:',
+        '  verify:',
+        '    runs-on: ubuntu-latest',
+        '    timeout-minutes: 10',
+        '    steps:',
+        '      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683',
+        `      - run: ls ${syntheticHome}/repo ${syntheticPriv}/cfg`,
+      ].join('\n'),
+    );
+
+    fs.writeFileSync(
+      path.join(ciUnsafeDir, 'ci.yml'),
+      [
+        'name: CI Unsafe',
+        'on: [issues]',
+        'jobs:',
+        '  verify:',
+        '    runs-on: self-hosted',
+        '    steps:',
+        '      - uses: actions/checkout@v4',
+        '      - run: echo "${{ github.event.issue.title }}"',
+      ].join('\n'),
+    );
+
+    cases.push(makeCase('META-CI-VALID', () => {
+      const r = validateWorkflows({ target: path.join(tmp, 'ci-valid') });
+      return { ok: r.ok && r.status === 'PASS' };
+    }));
+    cases.push(makeCase('META-CI-LOCAL-PATH', () => {
+      const r = validateWorkflows({ target: path.join(tmp, 'ci-local') });
+      const rules = new Set(r.errors.map((e) => e.rule));
+      return { ok: !r.ok && rules.has('CI-001') && rules.has('CI-002') };
+    }));
+    cases.push(makeCase('META-CI-UNSAFE', () => {
+      const r = validateWorkflows({ target: path.join(tmp, 'ci-unsafe') });
+      const rules = new Set(r.errors.map((e) => e.rule));
+      return {
+        ok: !r.ok
+          && rules.has('CI-003')
+          && rules.has('CI-004')
+          && rules.has('CI-005')
+          && rules.has('CI-006')
+          && rules.has('CI-007'),
+      };
     }));
 
     const failedCases = cases.filter((c) => !c.passed);
