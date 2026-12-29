@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   verify:
-    name: Verify & Release Gates (Node 24.x)
+    name: Verify (Node 24.x)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
