@@ -166,7 +166,7 @@ export function buildStarterKit(options = {}) {
   }
 
   // 3. Scripts do consumidor (history + starter-kit)
-  for (const name of ['cli.mjs', 'on-stop.mjs', 'init.mjs']) {
+  for (const name of ['cli.mjs', 'on-stop.mjs', 'on-pre-invocation.mjs', 'init.mjs']) {
     mappings.push({
       sourceRel: `scripts/history/${name}`,
       distRel: `scripts/history/${name}`,

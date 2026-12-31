@@ -5,6 +5,11 @@ Todas as mudanças relevantes do `ExecutionInvestigation` são registradas neste
 ## [Não lançado]
 
 ### Adicionado
+- **Comando inline `/novase` (divisão lógica de sessões via `PreInvocation`)**:
+  - Store atômico `tools/execution-history/storage/session-splits.mjs` (`stateDir/session-splits.json`, permissão `0o600`, lock exclusivo, busca reversa por `logicalConversationId` e filtragem de janela `[startedAt, endedAt)` com remoção de `/novase` e `<!-- EH_CMD:novase -->`).
+  - Integração ao `pipeline.mjs` (suporte a `NEW_SESSION_AWAITING_FIRST_TURN`, recálculo de marcos temporais por segmento e `exactLogicalSegment`), `discovery.mjs` (prevenção de falsos `MISSING_SOURCE`/`OUTDATED`), `recovery.mjs`, `presentation/naming.mjs` e `tools/execution-history/index.mjs`.
+  - Suporte no hook `PreInvocation` (`scripts/history/on-pre-invocation.mjs` portável no Starter Kit + wrapper local `scripts/ambiente-on-pre-invocation.mjs`), bypass em `on-stop.mjs`/`ambiente-on-stop.mjs` para `TERMINAL_CUSTOM_HOOK`, comando `--new-session <id> [--title "<título>"]` em `scripts/history/cli.mjs` e registro automático de `PreInvocation` em `scripts/history/init.mjs` e `hooks.example.json`.
+  - Suíte `tests/core/session-splits-novase.test.mjs` cobrindo store, filtragem, fluxo ponta a ponta `PreInvocation` → `Stop`, CLI, `reconcileStorage`, `recoverConversations`, `init.mjs` e manifesto do Starter Kit.
 - **Onda 2 (`W2-D1`..`W2-D4`)**:
   - Formalização da feature FMA `tools/starter-kit/` (`W2-D1`) com submódulos `contracts/`, `composition/`, `distribution/`, `installation/`, `migration/`, `ownership/`, `scaffolds/` e `skills/`, entrypoint público `tools/starter-kit/index.mjs` e registro em `fma.config.json`.
   - Migração de `templates/starter-kit/` para `tools/starter-kit/{scaffolds,skills}/` com remoção definitiva do diretório raiz `templates/`.
@@ -55,6 +60,7 @@ Todas as mudanças relevantes do `ExecutionInvestigation` são registradas neste
 - Alinhada a documentação arquitetural (`docs/ARCHITECTURE.md`, `AGENTS.md`, `docs/reference/cli-contracts.md`, `tools/launcher/README.md`) às 6 features declaradas em `fma.config.json` e removidas menções a proposta autoral.
 
 ### Corrigido
+- Corrigido o suporte a `AMBIENTE_ALLOWED_WORKSPACES` no escopo `ambiente` em `scripts/history/on-pre-invocation.mjs` (evitando bloqueio `CONFLICTING_WORKSPACE_CLAIMS` ao gerar snapshots de `/corte` em sessões multi-workspace), adicionado suporte à flag neutra `--allowed-workspace <dir>` em `scripts/history/cli.mjs` e adicionado aviso explícito quando o snapshot não puder ser gerado.
 - Corrigido falso positivo em `QG-CONT` (`tools/platform/quality-checks.mjs`) para ignorar arquivos `*.dockerignore` na detecção de `Dockerfile`.
 - Adicionado suporte a `readOnlyWorkspaces` (`:ro`) em `tools/sandbox/backend.mjs` e bootstrap seguro de `/workspace` em `tools/labs/manager.mjs` (`createLab`) para provisionamento em microVMs SBX.
 - Mapeados agentes de laboratório não nativos do `sbx` (como `antigravity`) para o agente base `shell` em `tools/sandbox/backend.mjs` (`create`) mantendo os metadados do adaptador na camada `tools/labs/`.

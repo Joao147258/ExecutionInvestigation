@@ -35,6 +35,7 @@ import { NAMING_VERSION, resolveConversationTitle } from './presentation/naming.
 import { consolidateHierarchyEvents } from './processing/consolidator.mjs';
 import { normalizeSessionEvents } from './processing/normalizer.mjs';
 import { sanitizeDiagnostic, sanitizeValue } from './processing/sanitizer.mjs';
+import { parseTimestamp } from './processing/temporal.mjs';
 import { canonicalStringify, sha256Hex, atomicWriteFile } from './storage/atomic.mjs';
 import { withLock } from './storage/locks.mjs';
 import {
@@ -45,6 +46,11 @@ import {
   registerActiveSession,
 } from './storage/muted-sessions.mjs';
 import { persistCanonicalHistory, readRegistryReadOnly } from './storage/registry.mjs';
+import {
+  filterEventsForSessionSegment,
+  getActiveSessionSegment,
+  getSegmentByLogicalId,
+} from './storage/session-splits.mjs';
 import { resolveCanonicalCutRelPath, resolveConfinedPath } from './storage/structure.mjs';
 
 /**
@@ -133,6 +139,7 @@ export function runBootstrapPipeline({
   saveCutSnapshot = false,
   cutNumber = null,
   cutScope = null,
+  exactLogicalSegment = false,
   limits = {},
   externalVerification,
   externalGovernance,
@@ -224,18 +231,26 @@ export function runBootstrapPipeline({
     effectiveParentIndex,
   );
   const rootConversationId = rootInfo.rootId;
+  const splitMatch = exactLogicalSegment
+    ? (getSegmentByLogicalId(config.stateDir, rootConversationId) ||
+       getActiveSessionSegment(config.stateDir, rootConversationId))
+    : (getActiveSessionSegment(config.stateDir, rootConversationId) ||
+       getSegmentByLogicalId(config.stateDir, rootConversationId));
+  const activeSegment = splitMatch?.segment || null;
+  const physicalRootId = splitMatch?.physicalConversationId || rootConversationId;
+  const effectiveConversationId = activeSegment?.logicalConversationId || rootConversationId;
 
   if (!dryRun && !saveCutSnapshot) {
-    registerActiveSession(config.stateDir, rootConversationId, { now: nowFn });
+    registerActiveSession(config.stateDir, effectiveConversationId, { now: nowFn });
   }
 
   if (!ignoreMute && !saveCutSnapshot) {
-    const muteStatus = isConversationMutedOrSealed(config.stateDir, rootConversationId);
+    const muteStatus = isConversationMutedOrSealed(config.stateDir, effectiveConversationId);
     if (muteStatus.muted || muteStatus.sealed) {
       if (!dryRun) {
         appendDiagnostic(config.stateDir, {
           event: 'PIPELINE_SKIPPED_MUTED',
-          conversationId: rootConversationId,
+          conversationId: effectiveConversationId,
           status: muteStatus.status,
         });
       }
@@ -245,7 +260,7 @@ export function runBootstrapPipeline({
         blocked: false,
         dryRun,
         reason: muteStatus.sealed ? 'CONVERSATION_SEALED' : 'CONVERSATION_MUTED',
-        identity,
+        identity: { ...identity, conversationId: effectiveConversationId },
         cutState: muteStatus.state,
       };
     }
@@ -279,11 +294,14 @@ export function runBootstrapPipeline({
   let allIntegralSources = true;
 
   const hierarchy = resolveSessionHierarchy({
-    rootSessionId: rootConversationId,
+    rootSessionId: physicalRootId,
     loadSessionEvents: (sessionId) => {
       try {
         const explicitPath =
-          sessionId === identity.conversationId ? identity.transcriptPath : null;
+          sessionId === identity.conversationId ||
+          (sessionId === physicalRootId && identity.conversationId === effectiveConversationId)
+            ? identity.transcriptPath
+            : null;
         const readResult = providerAdapter.readSessionSources({
           providerSourceRoot: sourceRoot,
           sessionId,
@@ -295,7 +313,7 @@ export function runBootstrapPipeline({
           parsedResult,
           readResult,
           sessionId,
-          rootSessionId: rootConversationId,
+          rootSessionId: physicalRootId,
           providerVersion,
           maxEvents: limits.maxEvents,
         });
@@ -354,13 +372,13 @@ export function runBootstrapPipeline({
   });
 
   allLimitations.push(...hierarchy.limitations);
-  const rootLoaded = hierarchy.sessions.find((s) => s.sessionId === rootConversationId);
+  const rootLoaded = hierarchy.sessions.find((s) => s.sessionId === physicalRootId);
   if (!rootLoaded || !rootLoaded.available) {
     const errReason = `COLLECTION_ERROR:${rootLoaded?.limitations?.join(',') || 'ROOT_UNREADABLE'}`;
     if (!dryRun) {
       appendDiagnostic(config.stateDir, {
         event: 'COLLECTION_FAILED',
-        conversationId: rootConversationId,
+        conversationId: effectiveConversationId,
         error: errReason,
       });
     }
@@ -369,7 +387,7 @@ export function runBootstrapPipeline({
       blocked: false,
       dryRun,
       reason: errReason,
-      identity,
+      identity: { ...identity, conversationId: effectiveConversationId },
       states: computeStateDimensions({
         conversationState: 'UNKNOWN',
         turnState: 'UNKNOWN',
@@ -386,11 +404,55 @@ export function runBootstrapPipeline({
   }
 
   const consolidated = consolidateHierarchyEvents({
-    rootSessionId: rootConversationId,
+    rootSessionId: physicalRootId,
     sessions: hierarchy.sessions,
   });
 
-  const cutState = getSessionCutState(config.stateDir, rootConversationId);
+  if (activeSegment) {
+    const segFiltered = filterEventsForSessionSegment(consolidated.events, activeSegment);
+    consolidated.events = segFiltered.events;
+    if (segFiltered.omittedCount > 0) {
+      allLimitations.push(`SEGMENT_FILTERED:${activeSegment.segmentNumber}:${segFiltered.omittedCount}`);
+    }
+    if (consolidated.events.length === 0 && !saveCutSnapshot) {
+      return {
+        ok: true,
+        skipped: true,
+        blocked: false,
+        dryRun,
+        reason: 'NEW_SESSION_AWAITING_FIRST_TURN',
+        identity: { ...identity, conversationId: effectiveConversationId },
+        segment: activeSegment,
+      };
+    }
+
+    let segStartedAt = null;
+    let segLastActivityAt = null;
+    let segLastDirectHumanAt = null;
+    for (const ev of consolidated.events) {
+      const dt = parseTimestamp(ev.timestamp);
+      const ms = dt ? dt.getTime() : null;
+      if (ms !== null) {
+        if (segStartedAt === null || ms < segStartedAt.ms) segStartedAt = { ms, iso: ev.timestamp };
+        if (segLastActivityAt === null || ms > segLastActivityAt.ms) segLastActivityAt = { ms, iso: ev.timestamp };
+        if (
+          (!ev.sessionId || ev.sessionId === physicalRootId) &&
+          (ev.canonicalType === 'USER_INPUT' || ev.category === 'USER_REQUEST')
+        ) {
+          if (segLastDirectHumanAt === null || ms > segLastDirectHumanAt.ms) {
+            segLastDirectHumanAt = { ms, iso: ev.timestamp };
+          }
+        }
+      }
+    }
+    consolidated.startedAt = segStartedAt?.iso ?? activeSegment.startedAt ?? null;
+    consolidated.lastActivityAt = segLastActivityAt?.iso ?? null;
+    consolidated.lastDirectHumanActivityAt = segLastDirectHumanAt?.iso ?? null;
+    consolidated.totalCollected = consolidated.events.length;
+    consolidated.totalExported = consolidated.events.length;
+  }
+
+  const cutState = getSessionCutState(config.stateDir, effectiveConversationId);
   if (cutState?.ranges?.length > 0) {
     const filtered = filterEventsByMutedRanges(consolidated.events, cutState.ranges);
     consolidated.events = filtered.events;
@@ -421,7 +483,7 @@ export function runBootstrapPipeline({
   }
 
   const taskGraph = buildTaskGraph({
-    conversationId: rootConversationId,
+    conversationId: effectiveConversationId,
     events: consolidated.events,
     fullyIdle: payload.fullyIdle !== false,
   });
@@ -434,7 +496,7 @@ export function runBootstrapPipeline({
     if (!dryRun) {
       appendDiagnostic(config.stateDir, {
         event: 'HIERARCHY_OR_TASK_GRAPH_BLOCKED',
-        conversationId: rootConversationId,
+        conversationId: effectiveConversationId,
         limitations: blockingLimitations,
       });
     }
@@ -474,7 +536,7 @@ export function runBootstrapPipeline({
     sanitizedEventsRes = sanitizeValue(consolidated.events, { profile: 'internal' });
     sanitizedCompRes = sanitizeValue(complementaryOutputs, { profile: 'internal' });
     sanitizedIdentityRes = sanitizeValue(
-      { ...identity, conversationId: rootConversationId },
+      { ...identity, conversationId: effectiveConversationId },
       { profile: 'internal' },
     );
     sanitizedLimitationsRes = sanitizeValue([...new Set(allLimitations)], {
@@ -485,7 +547,7 @@ export function runBootstrapPipeline({
     if (!dryRun) {
       appendDiagnostic(config.stateDir, {
         event: 'SANITIZER_FAILED',
-        conversationId: rootConversationId,
+        conversationId: effectiveConversationId,
         error: msg,
       });
     }
@@ -533,7 +595,7 @@ export function runBootstrapPipeline({
   // Hash determinístico do conteúdo (exclui campos voláteis como exportedAt).
   const deterministicBasis = {
     projectIdentifier: config.projectIdentifier,
-    conversationId: rootConversationId,
+    conversationId: effectiveConversationId,
     startedAt: consolidated.startedAt,
     lastActivityAt: consolidated.lastActivityAt,
     lastDirectHumanActivityAt: consolidated.lastDirectHumanActivityAt,
@@ -551,10 +613,10 @@ export function runBootstrapPipeline({
   const contentHash = sha256Hex(canonicalStringify(deterministicBasis));
 
   const titleMeta = resolveConversationTitle({
-    userDefinedTitle: payload.userDefinedTitle || null,
+    userDefinedTitle: payload.userDefinedTitle || activeSegment?.title || null,
     providerTitle: payload.title || null,
     events: sanitizedEventsRes.sanitized,
-    rootSessionId: rootConversationId,
+    rootSessionId: physicalRootId,
   });
 
   const presentationModel = buildPresentationModel({
@@ -563,7 +625,7 @@ export function runBootstrapPipeline({
     projectId: sanitizedIdentityRes.sanitized.projectId,
     provider: config.provider,
     providerVersion,
-    conversationId: rootConversationId,
+    conversationId: effectiveConversationId,
     workspaceRoot: sanitizedIdentityRes.sanitized.canonicalWorkspaceRoot,
     title: payload.title || null,
     titleMeta,
@@ -636,7 +698,7 @@ export function runBootstrapPipeline({
     const cutRel = resolveCanonicalCutRelPath({
       directoryKey: config.directoryKey,
       projectIdentifier: config.projectIdentifier,
-      conversationId: rootConversationId,
+      conversationId: effectiveConversationId,
       cutAt: nowFn().toISOString(),
       timezone: config.timezone,
       titleSlug: titleMeta.slug,
@@ -675,7 +737,7 @@ export function runBootstrapPipeline({
     });
 
     updatePendingQueue(config, {
-      conversationId: rootConversationId,
+      conversationId: effectiveConversationId,
       pendingTaskIds: taskGraph.pendingTaskIds,
       reason: payload.fullyIdle === false ? 'STOP_BEFORE_FULLY_IDLE' : 'PENDING_SUBTASKS',
       now: nowFn,
@@ -705,7 +767,7 @@ export function runBootstrapPipeline({
     const msg = sanitizeDiagnostic(err);
     appendDiagnostic(config.stateDir, {
       event: 'PERSISTENCE_FAILED',
-      conversationId: rootConversationId,
+      conversationId: effectiveConversationId,
       error: msg,
     });
     return {

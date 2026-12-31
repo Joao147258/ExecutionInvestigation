@@ -573,3 +573,81 @@ test('on-pre-invocation.mjs parses /corte --last-turns 1 and scopes snapshot', (
     fs.rmSync(env.root, { recursive: true, force: true });
   }
 });
+
+test('on-pre-invocation.mjs honors AMBIENTE_ALLOWED_WORKSPACES in ambiente scope and warns when snapshot fails', () => {
+  const env = makeTempEnv();
+  const extraWorkspace = fs.mkdtempSync(path.join(os.tmpdir(), 'eh-extra-ws-'));
+  try {
+    const hookPath = path.join(REPO_ROOT, 'scripts', 'ambiente-on-pre-invocation.mjs');
+
+    // 1) Sem AMBIENTE_ALLOWED_WORKSPACES, workspace extra gera aviso explícito de falha do snapshot
+    const sidFail = 'conv-hook-amb-fail';
+    const transcriptFail = writeTranscript(env.sourceRoot, sidFail, [
+      { type: 'USER_INPUT', content: 'Sessao ambiente sem allowlist', created_at: '2026-12-29T21:00:00.000Z' },
+    ]);
+    appendHistoryEntry(env.sourceRoot, REPO_ROOT, sidFail, Date.parse('2026-12-29T21:00:00.000Z'));
+
+    const resFail = execFileSync(process.execPath, [hookPath], {
+      input: JSON.stringify({
+        invocationNum: 0,
+        conversationId: sidFail,
+        transcriptPath: transcriptFail,
+        lastUserInput: '/corte',
+        workspacePaths: [REPO_ROOT, extraWorkspace],
+      }),
+      env: {
+        ...process.env,
+        EH_SESSION_SCOPE: 'ambiente',
+        AMBIENTE_ALLOWED_WORKSPACES: '',
+        EH_STATE_DIR: env.stateDir,
+        EH_CENTRAL_DIR: env.centralDir,
+        EH_PROVIDER_SOURCE_ROOT: env.sourceRoot,
+        EH_EXPECTED_WORKSPACE_ROOT: REPO_ROOT,
+      },
+      encoding: 'utf8',
+    });
+    const outFail = JSON.parse(resFail);
+    const mdFail = outFail.injectSteps[0].systemMessage.metadata.user_markdown;
+    assert.ok(mdFail.includes('Aviso: snapshot não gerado'));
+    assert.ok(!mdFail.includes('Snapshot salvo em:'));
+
+    // 2) Com AMBIENTE_ALLOWED_WORKSPACES contendo o workspace extra, snapshot é salvo em cuts/
+    const sidOk = 'conv-hook-amb-ok';
+    const transcriptOk = writeTranscript(env.sourceRoot, sidOk, [
+      { type: 'USER_INPUT', content: 'Sessao ambiente autorizada', created_at: '2026-12-29T21:05:00.000Z' },
+    ]);
+    appendHistoryEntry(env.sourceRoot, REPO_ROOT, sidOk, Date.parse('2026-12-29T21:05:00.000Z'));
+
+    const resOk = execFileSync(process.execPath, [hookPath], {
+      input: JSON.stringify({
+        invocationNum: 0,
+        conversationId: sidOk,
+        transcriptPath: transcriptOk,
+        lastUserInput: '/corte',
+        workspacePaths: [REPO_ROOT, extraWorkspace],
+      }),
+      env: {
+        ...process.env,
+        EH_SESSION_SCOPE: 'ambiente',
+        AMBIENTE_ALLOWED_WORKSPACES: JSON.stringify([extraWorkspace]),
+        EH_STATE_DIR: env.stateDir,
+        EH_CENTRAL_DIR: env.centralDir,
+        EH_PROVIDER_SOURCE_ROOT: env.sourceRoot,
+        EH_EXPECTED_WORKSPACE_ROOT: REPO_ROOT,
+      },
+      encoding: 'utf8',
+    });
+    const outOk = JSON.parse(resOk);
+    const mdOk = outOk.injectSteps[0].systemMessage.metadata.user_markdown;
+    assert.ok(mdOk.includes('Snapshot salvo em:'));
+    assert.ok(!mdOk.includes('Aviso: snapshot não gerado'));
+
+    const stateOk = getSessionCutState(env.stateDir, sidOk);
+    assert.equal(stateOk.cuts.length, 1);
+    assert.match(stateOk.cuts[0].relativePath, /^cuts\/\d{4}\/\d{2}\/\d{2}\//);
+    assert.ok(fs.existsSync(path.join(env.centralDir, stateOk.cuts[0].relativePath)));
+  } finally {
+    fs.rmSync(env.root, { recursive: true, force: true });
+    fs.rmSync(extraWorkspace, { recursive: true, force: true });
+  }
+});

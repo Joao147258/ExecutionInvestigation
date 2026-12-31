@@ -2,14 +2,14 @@
   "schemaVersion": "2.0",
   "packageVersion": "0.4.0",
   "coreVersion": "0.3.0-native",
-  "fileCount": 107,
+  "fileCount": 109,
   "files": [
     {
       "path": ".agents/hooks.example.json",
       "source": "tools/starter-kit/scaffolds/legacy/.agents/hooks.example.json",
       "module": "execution-history",
       "ownership": "scaffold",
-      "sha256": "22b59dbcfe34d449199f598709ab8bf443681be7bd7f3344a04aeb1b2c2b1773"
+      "sha256": "24eb69711e1b0ed0014643bc67f0c27defd430d9f003e5bc9067b31d9d23bfff"
     },
     {
       "path": ".agents/skills/docker-environment-management/SKILL.md",
@@ -271,21 +271,28 @@
       "source": "scripts/history/cli.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "01096c2ddb284b043b47eec1177b82da7970e1517ed5a67544f047beecfbc8ac"
+      "sha256": "bc9cf173e50e8970ed81aff213d1ce60833d3b18dc38bb6e1fdfe0a5c7cfc601"
     },
     {
       "path": "scripts/history/init.mjs",
       "source": "scripts/history/init.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "d605e8f81c445d0c9ad9f22b94ad33e097a30239117b1994a2a549287fba81c1"
+      "sha256": "7960fb6ccbe24e110d5689801b58750fdf4111a0ecc3789b851ffbb719a16d1a"
+    },
+    {
+      "path": "scripts/history/on-pre-invocation.mjs",
+      "source": "scripts/history/on-pre-invocation.mjs",
+      "module": "execution-history",
+      "ownership": "managed",
+      "sha256": "80930b527feb710a7287d7ae69dd486e99e706261f22452f663f0a0ed22ebb48"
     },
     {
       "path": "scripts/history/on-stop.mjs",
       "source": "scripts/history/on-stop.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "85be8f867991f3b299f7e2a88faca4170b59d47e9f9d27443acec1f24f5214ac"
+      "sha256": "1ee49d45afe6550d2ad65d7dc34fc8c953e3a20b6922e2aaeb15d0b804d575b4"
     },
     {
       "path": "scripts/sandbox/manage.mjs",
@@ -411,7 +418,7 @@
       "source": "tools/execution-history/adapters/antigravity/discovery.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "b9cd4b1dbd1df5eed2dc845031bff309eed7ba03377ac7393fb319f8d0d143db"
+      "sha256": "cde8a73c9ed02883655f90c2fd2a64054945a37153604eac1880a2d29858413f"
     },
     {
       "path": "tools/execution-history/adapters/antigravity/index.mjs",
@@ -481,7 +488,7 @@
       "source": "tools/execution-history/index.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "1b49995779c291f5e2831d599e7492fd851160f712e438ab9bcb9c06f8dbea78"
+      "sha256": "bf4ab4033f301ad0ae5cc128b5935cbab0311a1bb4c298c7c5d11764e30786ea"
     },
     {
       "path": "tools/execution-history/migration.mjs",
@@ -495,7 +502,7 @@
       "source": "tools/execution-history/pipeline.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "bf09cdbb501f2cb35635892a6bd38fd3d9c9199c8150cc3ff041fef18b0ffb55"
+      "sha256": "621e3a05fb0219a3646872d4d71e990dbffe249f84a42389a654f448a5fa5949"
     },
     {
       "path": "tools/execution-history/presentation/content-store.mjs",
@@ -523,7 +530,7 @@
       "source": "tools/execution-history/presentation/naming.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "73fcbc6c14d7c396204e752dd4586da2ea0fa308ba960177413ff3606a349198"
+      "sha256": "0be99249838f398602108775a9ef09234652a87ad2b77013ddcc36448822b1f2"
     },
     {
       "path": "tools/execution-history/processing/consolidator.mjs",
@@ -565,7 +572,7 @@
       "source": "tools/execution-history/recovery.mjs",
       "module": "execution-history",
       "ownership": "managed",
-      "sha256": "5b94578f82c7853fa89e752a7626a9fbfbfb2bfc796061f33143e8a6af2d035d"
+      "sha256": "ebd98bfa7a85008e9009068bea6760c2801d78c71ef3a9c81a63674e76047cab"
     },
     {
       "path": "tools/execution-history/reorganize.mjs",
@@ -615,6 +622,13 @@
       "module": "execution-history",
       "ownership": "managed",
       "sha256": "e8e9d87337156a5ef6c6632a40bc9e2cb5e9e11636f04e309074bde24d527241"
+    },
+    {
+      "path": "tools/execution-history/storage/session-splits.mjs",
+      "source": "tools/execution-history/storage/session-splits.mjs",
+      "module": "execution-history",
+      "ownership": "managed",
+      "sha256": "20c69e5fb4ac4d2c0bec36a07c87bd38d69f8ba0a0eca2e00b07450b02c3633e"
     },
     {
       "path": "tools/execution-history/storage/structure.mjs",
@@ -747,7 +761,7 @@
       "source": "tools/starter-kit/distribution/builder.mjs",
       "module": "base",
       "ownership": "managed",
-      "sha256": "7cd3324b40e7ef2b6fdd51eb74fcb37f9b66673e127780bb068a3b0cf061e256"
+      "sha256": "bdf6ea9b2a1ade89330503a6445c7c4533f336d596c8a738a3969a4f63188b0a"
     },
     {
       "path": "tools/starter-kit/index.mjs",

@@ -67,6 +67,7 @@ export function recoverConversations({ config, conversationId = null, apply = fa
 
   const plan = targets.map((t) => ({
     conversationId: t.conversationId,
+    ...(t.segmentNumber ? { segmentNumber: t.segmentNumber } : {}),
     currentStatus: t.status,
     hasAnySource: t.hasAnySource,
     hasFullTranscript: t.hasFullTranscript,
@@ -99,6 +100,7 @@ export function recoverConversations({ config, conversationId = null, apply = fa
       config,
       dryRun: false,
       requireTranscriptPath: false,
+      exactLogicalSegment: Boolean(item.segmentNumber),
       triggerReason: 'retroactive-recovery',
     });
     if (!res.ok) allOk = false;

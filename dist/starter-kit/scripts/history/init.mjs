@@ -20,6 +20,13 @@ import {
 
 const HOOK_KEY = 'execution-history-bootstrap';
 const HOOK_ENTRY = {
+  PreInvocation: [
+    {
+      type: 'command',
+      command: 'node ../scripts/history/on-pre-invocation.mjs',
+      timeout: 15,
+    },
+  ],
   Stop: [
     {
       type: 'command',

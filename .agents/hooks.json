@@ -10,7 +10,7 @@
     "PreInvocation": [
       {
         "type": "command",
-        "command": "node ../scripts/history/on-pre-invocation.mjs",
+        "command": "node ../scripts/ambiente-on-pre-invocation.mjs",
         "timeout": 15
       }
     ],

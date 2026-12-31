@@ -1,5 +1,12 @@
 {
   "execution-history-bootstrap": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node ../scripts/history/on-pre-invocation.mjs",
+        "timeout": 15
+      }
+    ],
     "Stop": [
       {
         "type": "command",

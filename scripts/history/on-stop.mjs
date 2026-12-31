@@ -12,6 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   appendDiagnostic,
+  parseNovaseCommand,
   resolveBootstrapConfig,
   runBootstrapPipeline,
   sanitizeDiagnostic,
@@ -31,6 +32,11 @@ function main() {
         event: 'HOOK_STOP_INVALID_PAYLOAD',
         errors: shape.errors,
       });
+    } else if (
+      payload.terminationReason === 'TERMINAL_CUSTOM_HOOK' &&
+      parseNovaseCommand(payload.lastUserInput).matched
+    ) {
+      // Turno encerrado pelo hook PreInvocation (/novase); flush já executado antes do split.
     } else {
       const result = runBootstrapPipeline({
         payload,

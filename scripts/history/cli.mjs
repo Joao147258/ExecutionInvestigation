@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   discoverProjectConversations,
+  getSegmentByLogicalId,
   getSessionCutState,
   muteConversation,
   planFormatAndNamingMigration,
@@ -24,6 +25,7 @@ import {
   reorganizeLegacyLayout,
   resolveBootstrapConfig,
   runBootstrapPipeline,
+  startNewLogicalSession,
   unmuteConversation,
   validateBootstrapConfig,
   verifyBootstrapStorage,
@@ -38,6 +40,16 @@ function getArgValue(args, flag) {
     return args[nextIdx];
   }
   return null;
+}
+
+function getArgValues(args, flag) {
+  const values = [];
+  for (let i = 0; i < args.length; i += 1) {
+    if (args[i] === flag && args[i + 1] && !args[i + 1].startsWith('--')) {
+      values.push(args[i + 1]);
+    }
+  }
+  return values;
 }
 
 function buildConfigFromArgs(args) {
@@ -59,6 +71,8 @@ function buildConfigFromArgs(args) {
   if (args.includes('--no-mirror')) opts.noMirror = true;
   if (stateDir) opts.stateDir = stateDir;
   if (sourceRoot) opts.allowedSourceRoots = [sourceRoot];
+  const allowedWorkspaces = getArgValues(args, '--allowed-workspace');
+  if (allowedWorkspaces.length > 0) opts.allowedAdditionalWorkspaces = allowedWorkspaces;
   const baseConfig = resolveBootstrapConfig(opts);
   const scope = getArgValue(args, '--scope');
   if (scope === 'ambiente') {
@@ -352,8 +366,32 @@ function main() {
     return;
   }
 
+  if (args.includes('--new-session')) {
+    const id = getArgValue(args, '--new-session');
+    if (!id) {
+      process.stderr.write('Usage: node scripts/history/cli.mjs --new-session <conversationId> [--title "<title>"]\n');
+      process.exitCode = 1;
+      return;
+    }
+    const title = getArgValue(args, '--title');
+    const registry = readRegistryReadOnly(config.stateDir);
+    const parentIndex = registry?.parentIndex || {};
+    let current = id;
+    const seen = new Set([current]);
+    while (parentIndex[current] && !seen.has(parentIndex[current])) {
+      current = parentIndex[current];
+      seen.add(current);
+    }
+    const byLogical = getSegmentByLogicalId(config.stateDir, current);
+    const physicalRootId = byLogical?.physicalConversationId || current;
+    const res = startNewLogicalSession(config.stateDir, physicalRootId, { title });
+    process.stdout.write(`${JSON.stringify(res, null, 2)}\n`);
+    process.exitCode = res.ok ? 0 : 1;
+    return;
+  }
+
   process.stderr.write(
-    'Usage: node scripts/history/cli.mjs [--doctor | --list | --inspect <id> | --status | --verify | --export <id|file> [--dry-run] | --reconcile [--apply] | --recover [--id <id>] [--apply] | --reorganize [--apply] | --migrate-plan | --rename <id> --title "<title>" [--apply] | --mute <id> [--reason "<text>"] [--seal] | --unmute <id> [--force-sealed] | --list-muted] [--workspace <dir>] [--scope ambiente] [--no-mirror]\n',
+    'Usage: node scripts/history/cli.mjs [--doctor | --list | --inspect <id> | --status | --verify | --export <id|file> [--dry-run] | --reconcile [--apply] | --recover [--id <id>] [--apply] | --reorganize [--apply] | --migrate-plan | --rename <id> --title "<title>" [--apply] | --mute <id> [--reason "<text>"] [--seal] | --unmute <id> [--force-sealed] | --list-muted | --new-session <id> [--title "<title>"]] [--workspace <dir>] [--scope ambiente] [--no-mirror]\n',
   );
   process.exitCode = 1;
 }

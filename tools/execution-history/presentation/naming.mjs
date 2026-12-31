@@ -196,7 +196,7 @@ function isBootstrapOrControlPrompt(message) {
   ) {
     return true;
   }
-  if (/^(?:\/|!)(?:corte|retomar|compact|help|usage)(?:\s.*)?$/i.test(text) || text.includes('<!-- EH_CMD:')) {
+  if (/^(?:\/|!)(?:corte|retomar|novase|compact|help|usage)(?:\s.*)?$/i.test(text) || text.includes('<!-- EH_CMD:')) {
     return true;
   }
   return false;

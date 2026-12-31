@@ -25,6 +25,7 @@ import path from 'node:path';
 import { canonicalProjectId } from '../../config.mjs';
 import { isInsideDir, safeRealpath, validateSessionId } from '../../contracts/types.mjs';
 import { readMutedSessions } from '../../storage/muted-sessions.mjs';
+import { readSessionSplits } from '../../storage/session-splits.mjs';
 
 /**
  * Resolve diretórios internos de uma sessão específica dentro de `providerSourceRoot`,
@@ -230,11 +231,51 @@ export function discoverProjectConversations({ config, registry = null, allowUnr
   }
 
   const mutedStore = config?.stateDir ? readMutedSessions(config.stateDir) : { sessions: {} };
+  const splitsStore = config?.stateDir ? readSessionSplits(config.stateDir) : { physicalConversations: {} };
+  const logicalToSplit = new Map();
+  for (const [physicalId, entry] of Object.entries(splitsStore.physicalConversations || {})) {
+    if (!entry || !Array.isArray(entry.segments)) continue;
+    for (const seg of entry.segments) {
+      if (!seg?.logicalConversationId) continue;
+      logicalToSplit.set(seg.logicalConversationId, {
+        physicalConversationId: physicalId,
+        segment: seg,
+        isActive: entry.activeLogicalId === seg.logicalConversationId,
+      });
+    }
+    if (byId.has(physicalId) && entry.activeLogicalId && !byId.has(entry.activeLogicalId)) {
+      const activeSeg = entry.segments.find((s) => s.logicalConversationId === entry.activeLogicalId);
+      if (activeSeg) {
+        let activeMeta = null;
+        try {
+          activeMeta = inspectSessionSourcesMetadata(realRoot, physicalId);
+        } catch {
+          activeMeta = null;
+        }
+        const segStartedMs = activeSeg.startedAt ? Date.parse(activeSeg.startedAt) : NaN;
+        const hasNewActivity =
+          activeMeta?.hasAnySource &&
+          (!Number.isFinite(segStartedMs) ||
+            (activeMeta.bestSourceMtimeMs && activeMeta.bestSourceMtimeMs > segStartedMs + 1000));
+        if (hasNewActivity) {
+          byId.set(entry.activeLogicalId, {
+            conversationId: entry.activeLogicalId,
+            promptCount: 0,
+            firstPromptTs: Number.isFinite(segStartedMs) ? segStartedMs : null,
+            lastPromptTs: activeMeta.bestSourceMtimeMs || null,
+          });
+        }
+      }
+    }
+  }
+
   const conversations = [];
   for (const item of byId.values()) {
+    const splitInfo = logicalToSplit.get(item.conversationId) || null;
+    const sourceId = splitInfo?.physicalConversationId || item.conversationId;
     let meta;
     try {
-      meta = inspectSessionSourcesMetadata(realRoot, item.conversationId);
+      meta = inspectSessionSourcesMetadata(realRoot, sourceId);
     } catch {
       meta = { hasAnySource: false, hasFullTranscript: false, bestSourceMtimeMs: null };
     }
@@ -243,6 +284,12 @@ export function discoverProjectConversations({ config, registry = null, allowUnr
     const cutEntry = mutedStore.sessions?.[item.conversationId] || null;
     const isSealed = Boolean(cutEntry?.sealed || cutEntry?.status === 'SEALED');
     const isMuted = Boolean(!isSealed && cutEntry?.status === 'MUTED');
+
+    const endedMs = splitInfo?.segment?.endedAt ? Date.parse(splitInfo.segment.endedAt) : NaN;
+    const effectiveSourceMtimeMs =
+      meta.bestSourceMtimeMs && Number.isFinite(endedMs)
+        ? Math.min(meta.bestSourceMtimeMs, endedMs)
+        : meta.bestSourceMtimeMs;
 
     let status = 'UNEXPORTED';
     if (isSealed) {
@@ -256,9 +303,9 @@ export function discoverProjectConversations({ config, registry = null, allowUnr
     } else if (regEntry.collectionStatus === 'PARTIAL') {
       status = 'PARTIAL';
     } else if (
-      meta.bestSourceMtimeMs &&
+      effectiveSourceMtimeMs &&
       regEntry.lastExportedAt &&
-      meta.bestSourceMtimeMs > Date.parse(regEntry.lastExportedAt) + 1000
+      effectiveSourceMtimeMs > Date.parse(regEntry.lastExportedAt) + 1000
     ) {
       status = 'OUTDATED';
     } else {
@@ -267,6 +314,12 @@ export function discoverProjectConversations({ config, registry = null, allowUnr
 
     conversations.push({
       ...item,
+      ...(splitInfo
+        ? {
+            physicalConversationId: splitInfo.physicalConversationId,
+            segmentNumber: splitInfo.segment.segmentNumber,
+          }
+        : {}),
       hasAnySource: meta.hasAnySource,
       hasFullTranscript: meta.hasFullTranscript,
       bestSourceSize: meta.bestSourceSize || 0,

@@ -35,4 +35,13 @@ export {
 export { reconcileStorage } from './storage/reconciler.mjs';
 export { readRegistryReadOnly, renameConversationHistory } from './storage/registry.mjs';
 export { resolveCanonicalCutRelPath } from './storage/structure.mjs';
+export {
+  filterEventsForSessionSegment,
+  getActiveSessionSegment,
+  getSegmentByLogicalId,
+  NOVASE_COMMAND_MARKER,
+  parseNovaseCommand,
+  readSessionSplits,
+  startNewLogicalSession,
+} from './storage/session-splits.mjs';
 export { verifyBootstrapStorage } from './storage/verifier.mjs';

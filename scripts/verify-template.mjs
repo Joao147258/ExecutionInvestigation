@@ -20,17 +20,20 @@ const REQUIRED_FILES = [
   'execution-history.config.example.json',
   '.agents/hooks.example.json',
   'scripts/history/cli.mjs',
+  'scripts/history/on-pre-invocation.mjs',
   'scripts/history/on-stop.mjs',
   'scripts/history/init.mjs',
   'scripts/verify-config.mjs',
   'scripts/verify-integration.mjs',
   'tools/execution-history/config.mjs',
   'tools/execution-history/pipeline.mjs',
+  'tools/execution-history/storage/session-splits.mjs',
 ];
 
 const FORBIDDEN_PATHS = [
   'bin/eh-inspect.mjs',
   'bin/ambiente-launcher.mjs',
+  'scripts/ambiente-on-pre-invocation.mjs',
   'scripts/ambiente-on-stop.mjs',
   'tools/launcher',
   'records',

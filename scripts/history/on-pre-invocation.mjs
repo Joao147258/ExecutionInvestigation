@@ -1,10 +1,10 @@
 /**
- * @fileoverview Handler do lifecycle hook `PreInvocation` para `/corte` e `/retomar`.
+ * @fileoverview Handler do lifecycle hook `PreInvocation` para `/novase`, `/corte` e `/retomar`.
  *
  * Responsabilidade:
- * Interceptar comandos `/corte` (opcional `--final` / `--seal` e motivo) e `/retomar`
- * antes de chamar o modelo (`invocationNum === 0`, custo 0 tokens), executando o corte
- * ou retomada no `stateDir` correspondente e encerrando o turno com feedback inline.
+ * Interceptar comandos `/novase [título]`, `/corte` (opcional `--final` / `--seal` e motivo)
+ * e `/retomar` antes de chamar o modelo (`invocationNum === 0`, custo 0 tokens), executando
+ * a divisão lógica ou corte/retomada no `stateDir` correspondente e encerrando o turno.
  */
 
 import fs from 'node:fs';
@@ -12,11 +12,17 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   appendDiagnostic,
+  getActiveSessionSegment,
+  getSegmentByLogicalId,
   muteConversation,
+  NOVASE_COMMAND_MARKER,
+  parseNovaseCommand,
+  readRegistryReadOnly,
   registerActiveSession,
   resolveBootstrapConfig,
   runBootstrapPipeline,
   sanitizeDiagnostic,
+  startNewLogicalSession,
   unmuteConversation,
 } from '../../tools/execution-history/index.mjs';
 
@@ -26,32 +32,18 @@ function emptyResult() {
   return { injectSteps: [], terminationBehavior: '' };
 }
 
-function userNoticeResult(markdown) {
+function userNoticeResult(markdown, systemMessage = '') {
   return {
     injectSteps: [
       {
         systemMessage: {
-          systemMessage: '',
+          systemMessage,
           metadata: { user_markdown: markdown },
         },
       },
     ],
     terminationBehavior: 'terminate',
   };
-}
-
-function resolveActiveConfig() {
-  const baseConfig = resolveBootstrapConfig({ expectedWorkspaceRoot: WORKSPACE_ROOT_FROM_SCRIPT });
-  if (process.env.EH_SESSION_SCOPE === 'ambiente') {
-    return resolveBootstrapConfig({
-      expectedWorkspaceRoot: WORKSPACE_ROOT_FROM_SCRIPT,
-      projectName: `${baseConfig.projectName} (Ambiente)`,
-      projectIdentifier: `${baseConfig.projectIdentifier}-ambiente`,
-      directoryKey: `${baseConfig.directoryKey}-ambiente`,
-      mirrorDir: path.join(WORKSPACE_ROOT_FROM_SCRIPT, 'records', 'ambiente'),
-    });
-  }
-  return baseConfig;
 }
 
 function extractLastUserText(transcriptPath) {
@@ -121,22 +113,32 @@ function parseCorteArgs(rawArgs) {
   };
 }
 
-function main() {
+function resolvePhysicalRootId(stateDir, conversationId) {
+  const registry = readRegistryReadOnly(stateDir);
+  const parentIndex = registry?.parentIndex || {};
+  let current = conversationId;
+  const seen = new Set([current]);
+  while (parentIndex[current] && !seen.has(parentIndex[current])) {
+    current = parentIndex[current];
+    seen.add(current);
+  }
+  const byLogical = getSegmentByLogicalId(stateDir, current);
+  return byLogical?.physicalConversationId || current;
+}
+
+/**
+ * Processa o payload do hook `PreInvocation` usando a configuração informada.
+ *
+ * @param {any} payload Payload JSON recebido via `stdin`.
+ * @param {import('../../tools/execution-history/config.mjs').BootstrapConfig} config Configuração resolvida.
+ * @returns {{ injectSteps: any[], terminationBehavior: string }} Resultado no contrato `PreInvocationHookResult`.
+ */
+export function handlePreInvocation(payload, config) {
   let out = emptyResult();
-  const config = resolveActiveConfig();
 
   try {
-    const raw = fs.readFileSync(0, 'utf8');
-    const payload = raw.trim() ? JSON.parse(raw) : {};
-
-    if (Number(payload?.invocationNum || 0) > 0) {
-      process.stdout.write(`${JSON.stringify(out)}\n`);
-      process.exitCode = 0;
-      return;
-    }
-
-    if (payload?.conversationId) {
-      registerActiveSession(config.stateDir, payload.conversationId);
+    if (Number(payload?.invocationNum || 0) !== 0) {
+      return out;
     }
 
     const rawUserText =
@@ -145,60 +147,112 @@ function main() {
         : extractLastUserText(payload?.transcriptPath);
 
     const trimmed = String(rawUserText || '').trim();
+    const novase = parseNovaseCommand(trimmed);
     const isCorteMarker = trimmed.includes('<!-- EH_CMD:CORTE -->');
     const isRetomarMarker = trimmed.includes('<!-- EH_CMD:RETOMAR -->');
     const corteMatch = trimmed.match(/^(?:\/|!)corte(?:\s+(.*))?$/i);
     const retomarMatch = trimmed.match(/^(?:\/|!)retomar$/i);
 
-    if ((corteMatch || isCorteMarker) && payload?.conversationId) {
-      const { seal, reason, cutScope } = parseCorteArgs(corteMatch ? corteMatch[1] : '');
-      let cutSnapshot = null;
-      if (payload.transcriptPath) {
-        const cutRes = runBootstrapPipeline({
+    if (novase.matched && payload?.conversationId) {
+      try {
+        runBootstrapPipeline({
           payload,
           config,
-          saveCutSnapshot: true,
-          ignoreMute: true,
-          cutScope,
-          requireTranscriptPath: true,
-          triggerReason: 'hook-pre-invocation-cut',
+          dryRun: false,
+          waitFlushMs: 0,
+          requireTranscriptPath: Boolean(payload.transcriptPath),
+          triggerReason: 'pre-novase-flush',
         });
-        if (cutRes.ok && cutRes.cut) {
-          cutSnapshot = cutRes.cut;
+
+        const physicalRootId = resolvePhysicalRootId(config.stateDir, payload.conversationId);
+        const splitRes = startNewLogicalSession(config.stateDir, physicalRootId, {
+          title: novase.title,
+        });
+        if (splitRes.ok) {
+          return userNoticeResult(
+            `✅ **Execution History:** Nova sessão iniciada (\`${splitRes.shortId}\`). A sessão anterior foi preservada; as próximas interações serão registradas em um novo arquivo em \`sessions/\`.`,
+            NOVASE_COMMAND_MARKER,
+          );
         }
+        appendDiagnostic(config.stateDir, {
+          event: 'HOOK_PRE_INVOCATION_NOVASE_FAILED',
+          reason: splitRes.reason || 'UNKNOWN',
+        });
+      } catch (err) {
+        appendDiagnostic(config.stateDir, {
+          event: 'HOOK_PRE_INVOCATION_NOVASE_ERROR',
+          error: sanitizeDiagnostic(err),
+        });
       }
+      return emptyResult();
+    }
 
-      const muteRes = muteConversation(config.stateDir, payload.conversationId, {
-        reason,
-        seal,
-        cutRelativePath: cutSnapshot?.relativePath || null,
-      });
+    if (payload?.conversationId) {
+      const activeSplit = getActiveSessionSegment(config.stateDir, payload.conversationId);
+      const effectiveId = activeSplit?.activeLogicalId || payload.conversationId;
+      registerActiveSession(config.stateDir, effectiveId);
 
-      if (muteRes.ok) {
-        const loc = cutSnapshot?.relativePath ? `\n- Snapshot salvo em: \`${cutSnapshot.relativePath}\`` : '';
-        const scopeMode = cutSnapshot?.scope?.mode || cutScope?.mode || 'delta';
-        const scopeInfo = `\n- Escopo do snapshot: \`${scopeMode}\``;
-        const modeLabel = seal ? 'Corte **final (selado)**' : `Corte #${muteRes.session.cutCount}`;
-        out = userNoticeResult(
-          `${modeLabel} aplicado para a sessão \`${payload.conversationId}\`.${loc}${scopeInfo}\n- Novos turnos não serão gravados no Markdown até \`/retomar\`.`,
-        );
-      } else {
-        out = userNoticeResult(`Não foi possível aplicar \`/corte\`: \`${muteRes.reason}\`.`);
-      }
-    } else if ((retomarMatch || isRetomarMarker) && payload?.conversationId) {
-      const res = unmuteConversation(config.stateDir, payload.conversationId);
-      if (res.ok) {
-        out = userNoticeResult(
-          `Registro retomado para a sessão \`${payload.conversationId}\`. O trecho anterior ao \`/retomar\` permanece omitido no Markdown.`,
-        );
-      } else if (res.reason === 'SESSION_SEALED_CANNOT_RESUME') {
-        out = userNoticeResult(
-          `Retomada **bloqueada**: a sessão \`${payload.conversationId}\` está **selada** (\`${res.sealedReason || 'SEALED'}\`).`,
-        );
-      } else {
-        out = userNoticeResult(
-          `Nenhum corte ativo nesta sessão (\`${res.reason}\`).`,
-        );
+      if (corteMatch || isCorteMarker) {
+        const { seal, reason, cutScope } = parseCorteArgs(corteMatch ? corteMatch[1] : '');
+        let cutSnapshot = null;
+        let cutFailureReason = null;
+        if (payload.transcriptPath) {
+          const cutRes = runBootstrapPipeline({
+            payload,
+            config,
+            saveCutSnapshot: true,
+            ignoreMute: true,
+            cutScope,
+            requireTranscriptPath: true,
+            triggerReason: 'hook-pre-invocation-cut',
+          });
+          if (cutRes.ok && cutRes.cut) {
+            cutSnapshot = cutRes.cut;
+          } else {
+            cutFailureReason =
+              cutRes.reason ||
+              (Array.isArray(cutRes.limitations) && cutRes.limitations.length > 0
+                ? cutRes.limitations.join(',')
+                : null) ||
+              'CUT_SNAPSHOT_FAILED';
+          }
+        } else {
+          cutFailureReason = 'MISSING_TRANSCRIPT_PATH';
+        }
+
+        const muteRes = muteConversation(config.stateDir, effectiveId, {
+          reason,
+          seal,
+          cutRelativePath: cutSnapshot?.relativePath || null,
+        });
+
+        if (muteRes.ok) {
+          const loc = cutSnapshot?.relativePath ? `\n- Snapshot salvo em: \`${cutSnapshot.relativePath}\`` : '';
+          const failureNote = !cutSnapshot && cutFailureReason ? `\n- Aviso: snapshot não gerado (\`${cutFailureReason}\`).` : '';
+          const scopeMode = cutSnapshot?.scope?.mode || cutScope?.mode || 'delta';
+          const scopeInfo = `\n- Escopo do snapshot: \`${scopeMode}\``;
+          const modeLabel = seal ? 'Corte **final (selado)**' : `Corte #${muteRes.session.cutCount}`;
+          out = userNoticeResult(
+            `${modeLabel} aplicado para a sessão \`${effectiveId}\`.${loc}${failureNote}${scopeInfo}\n- Novos turnos não serão gravados no Markdown até \`/retomar\`.`,
+          );
+        } else {
+          out = userNoticeResult(`Não foi possível aplicar \`/corte\`: \`${muteRes.reason}\`.`);
+        }
+      } else if (retomarMatch || isRetomarMarker) {
+        const res = unmuteConversation(config.stateDir, effectiveId);
+        if (res.ok) {
+          out = userNoticeResult(
+            `Registro retomado para a sessão \`${effectiveId}\`. O trecho anterior ao \`/retomar\` permanece omitido no Markdown.`,
+          );
+        } else if (res.reason === 'SESSION_SEALED_CANNOT_RESUME') {
+          out = userNoticeResult(
+            `Retomada **bloqueada**: a sessão \`${effectiveId}\` está **selada** (\`${res.sealedReason || 'SEALED'}\`).`,
+          );
+        } else {
+          out = userNoticeResult(
+            `Nenhum corte ativo nesta sessão (\`${res.reason}\`).`,
+          );
+        }
       }
     }
   } catch (err) {
@@ -209,8 +263,28 @@ function main() {
     out = emptyResult();
   }
 
+  return out;
+}
+
+function main() {
+  const config = resolveBootstrapConfig({ expectedWorkspaceRoot: WORKSPACE_ROOT_FROM_SCRIPT });
+  let out = emptyResult();
+  try {
+    const raw = fs.readFileSync(0, 'utf8');
+    const payload = raw.trim() ? JSON.parse(raw) : {};
+    out = handlePreInvocation(payload, config);
+  } catch (err) {
+    appendDiagnostic(config.stateDir, {
+      event: 'HOOK_PRE_INVOCATION_STDIN_ERROR',
+      error: sanitizeDiagnostic(err),
+    });
+    out = emptyResult();
+  }
+
   process.stdout.write(`${JSON.stringify(out)}\n`);
   process.exitCode = 0;
 }
 
-main();
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main();
+}
